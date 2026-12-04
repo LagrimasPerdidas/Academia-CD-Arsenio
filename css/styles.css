@@ -147,7 +147,56 @@ button, input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+}
+
+.header-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.btn-voltar-header {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--washi-borda);
+  background: var(--washi);
+  color: var(--tinta);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-voltar-header:hover {
+  background: var(--ouro);
+  transform: translateX(-1px);
+}
+
+.btn-voltar-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--washi-borda);
+  background: var(--washi);
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-voltar-aba:hover {
+  border-color: var(--hinoki);
+  background: var(--ouro);
 }
 
 .brand-btn {
@@ -202,6 +251,7 @@ button, input {
   font-family: var(--font-display);
   font-size: 16px;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .brand-text small {
@@ -250,6 +300,8 @@ button, input {
   color: var(--tinta-clara);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease;
 }
@@ -1235,6 +1287,13 @@ button, input {
   margin-bottom: 12px;
 }
 
+.passos-controles .btn-secundario {
+  width: auto;
+  white-space: nowrap;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+
 .passo-ativo-banner {
   background: var(--tatame);
   border-left: 4px solid var(--ouro);
@@ -1854,12 +1913,24 @@ button, input {
 }
 
 @media (max-width: 480px) {
+  .brand-text strong {
+    font-size: 14px;
+  }
+
   .brand-text small {
     display: none;
   }
 
+  .status-pill {
+    padding: 5px 8px;
+  }
+
   .status-pill .status-label {
     display: none;
+  }
+
+  .btn-instrutor-top {
+    padding: 7px 10px;
   }
 
   .tecnicas-grid {
@@ -1875,4 +1946,327 @@ button, input {
   .btn-secundario {
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   Capa Visual do Vídeo do Kata + Player Integrado no Aplicativo
+   ========================================================================== */
+
+.kata-video-capa {
+  position: relative;
+  min-height: 250px;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: var(--radius-md, 14px);
+  overflow: hidden;
+  background: radial-gradient(circle at 75% 28%, rgba(245, 196, 0, 0.2), transparent 54%),
+              linear-gradient(145deg, #161310 0%, #241d16 55%, #120f0c 100%);
+  border: 1.5px solid rgba(245, 196, 0, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 18px;
+  box-shadow: 0 14px 32px rgba(15, 12, 9, 0.35);
+}
+
+.kata-capa-bg-kanji {
+  position: absolute;
+  right: 16px;
+  bottom: -10px;
+  font-family: var(--font-display);
+  font-size: clamp(78px, 18vw, 132px);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(245, 196, 0, 0.11);
+  pointer-events: none;
+  user-select: none;
+}
+
+.kata-capa-embusen {
+  position: absolute;
+  inset: 10px 14px;
+  opacity: 0.28;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kata-capa-embusen .embusen-svg {
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+.kata-capa-overlay {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 440px;
+  background: rgba(20, 16, 13, 0.72);
+  border: 1px solid rgba(245, 196, 0, 0.24);
+  backdrop-filter: blur(4px);
+  border-radius: 14px;
+  padding: 18px 20px;
+  color: #f9f5eb;
+}
+
+.kata-capa-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #f5c400;
+  margin-bottom: 6px;
+}
+
+.kata-capa-titulo {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4vw, 26px);
+  color: #ffffff;
+}
+
+.kata-capa-meta {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: rgba(249, 245, 235, 0.8);
+}
+
+.btn-play-capa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f5c400;
+  color: #191613;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(245, 196, 0, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.btn-play-capa:hover {
+  background: #ffd426;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(245, 196, 0, 0.48);
+}
+
+.btn-play-capa:active {
+  transform: scale(0.98);
+}
+
+.play-triangulo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #191613;
+  color: #f5c400;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  padding-left: 2px;
+}
+
+/* ==========================================================================
+   Teoria: Numeração Agrupada e Biografia Gichin Funakoshi
+   ========================================================================== */
+
+.numeracao-bloco {
+  margin-bottom: 16px;
+}
+
+.numeracao-bloco h3 {
+  margin: 4px 0 12px;
+  font-size: 19px;
+}
+
+.funakoshi-resumo {
+  font-size: 15px;
+  color: var(--tinta);
+  margin: 0 0 16px;
+  line-height: 1.55;
+}
+
+.funakoshi-topicos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.funakoshi-topico {
+  background: var(--tatame);
+  border: 1px solid var(--washi-borda);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.funakoshi-topico h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+  color: var(--hinoki);
+}
+
+.funakoshi-topico p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+  line-height: 1.5;
+}
+
+.preceitos-box {
+  background: linear-gradient(135deg, #191613, #27211a);
+  color: #f8f4ea;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 196, 0, 0.35);
+  padding: 16px;
+}
+
+.preceitos-box .rotulo-pequeno {
+  color: #f5c400;
+}
+
+.preceitos-box h3 {
+  margin: 4px 0 10px;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.preceitos-lista {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+  font-size: 13.5px;
+  color: rgba(248, 244, 234, 0.92);
+}
+
+@media (max-width: 768px) {
+  .funakoshi-topicos {
+    grid-template-columns: 1fr;
+  }
+
+  .kata-video-capa {
+    aspect-ratio: auto;
+    min-height: 235px;
+    padding: 16px 12px;
+  }
+
+  .btn-play-capa {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+}
+
+/* ==========================================================================
+   Subsecção Dojo Kun & Botão de Atualização do App Instalado
+   ========================================================================== */
+
+.dojo-kun-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.dojo-kun-kanji {
+  background: var(--hinoki);
+  color: var(--ouro);
+  border: 1.5px solid rgba(245, 196, 0, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dojo-kun-nota {
+  background: var(--tatame);
+  border-left: 4px solid var(--ouro);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: var(--tinta);
+}
+
+.dojo-kun-lista {
+  display: grid;
+  gap: 14px;
+}
+
+.dojo-kun-card-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dojo-kun-badge {
+  display: inline-block;
+  background: var(--hinoki);
+  color: var(--ouro);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.dojo-kun-jp-kanji {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ouro-texto);
+}
+
+.dojo-kun-traducao {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--hinoki);
+}
+
+.dojo-kun-romaji,
+.dojo-kun-pronuncia {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--tinta);
+}
+
+.dojo-kun-significado {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--washi-borda);
+  font-size: 13.5px;
+  color: var(--tinta-suave);
+  line-height: 1.5;
+}
+
+.btn-instalar-app.is-atualizar {
+  background: var(--hinoki);
+  color: var(--ouro);
+  border: 1.5px solid rgba(245, 196, 0, 0.5);
+}
+
+.btn-instalar-app.is-atualizar.tem-nova-versao {
+  background: #f5c400;
+  color: #191613;
+  border-color: #191613;
+  box-shadow: 0 6px 18px rgba(245, 196, 0, 0.42);
+}
+
+.btn-instalar-app:disabled {
+  opacity: 0.72;
+  cursor: wait;
 }

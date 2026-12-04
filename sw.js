@@ -8,11 +8,12 @@
  * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v13";
+const CACHE_SHELL = "cd-arsenio-shell-v14";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [
   "./",
+  "./index.html",
   "./manifest.json",
   "./css/sites-incriveis.css",
   "./css/styles.css",
@@ -61,6 +62,45 @@ self.addEventListener("activate", (event) => {
     )
   );
   self.clients.claim();
+});
+
+// Atualização direta solicitada pelo botão "Atualizar App" dentro do aplicativo
+self.addEventListener("message", (event) => {
+  if (!event.data) return;
+
+  if (event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+
+  if (event.data.type === "FORCAR_ATUALIZACAO") {
+    const responder = (ok) => {
+      if (event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ ok: Boolean(ok), versao: CACHE_SHELL });
+      }
+    };
+
+    event.waitUntil(
+      caches
+        .open(CACHE_SHELL)
+        .then((cache) =>
+          Promise.all(
+            SHELL_ASSETS.map((url) =>
+              fetch(url, { cache: "no-store" })
+                .then((res) => {
+                  const limpa = limparRedirecionamento(res);
+                  return limpa && limpa.ok ? cache.put(url, limpa) : null;
+                })
+                .catch(() => null)
+            )
+          )
+        )
+        .then(() => self.skipWaiting())
+        .then(() => self.clients.claim())
+        .then(() => responder(true))
+        .catch(() => responder(false))
+    );
+  }
 });
 
 self.addEventListener("fetch", (event) => {

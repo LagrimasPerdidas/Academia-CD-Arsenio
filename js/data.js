@@ -3872,71 +3872,180 @@ window.DOJO_DATA = (function () {
     { id: "chk-heian1", titulo: "Heian Shodan completo com ritmo e olhar (Chakugan)", categoria: "Katas" }
   ];
 
-  // ==================== SEÇÃO TEORIA (Termos, Numeração, História e Estilos) ====================
+  // ==================== SEÇÃO TEORIA (Termos, Numeração 1-1000, História, Funakoshi e Estilos) ====================
   var TEORIA = {
     termos: [
+      // Etiqueta & Dojo
       { termo: "Karate-do", kanji: "空手道", categoria: "Etiqueta", traducao: "Caminho das Mãos Vazias", significado: "Arte marcial de autodefesa sem armas cujo fim maior é a formação do caráter através da disciplina." },
       { termo: "Dojo", kanji: "道場", categoria: "Etiqueta", traducao: "Lugar do Caminho", significado: "Espaço sagrado de treino onde o praticante aperfeiçoa técnica, respeito e autocontrolo." },
       { termo: "Oss (Osu)", kanji: "押忍", categoria: "Etiqueta", traducao: "Pressionar e Suportar (Perseverar)", significado: "Saudação de respeito, confirmação e disposição inabalável de treinar com humildade." },
-      { termo: "Rei", kanji: "礼", categoria: "Etiqueta", traducao: "Saudação / Respeito", significado: "Vénia feita em pé (Ritsurei) ou em Seiza (Zarei). O Karaté começa e termina com respeito." },
+      { termo: "Rei (Ritsurei / Zarei)", kanji: "礼", categoria: "Etiqueta", traducao: "Saudação / Respeito", significado: "Vénia feita em pé (Ritsurei) ou ajoelhado em Seiza (Zarei). O Karaté começa e termina com respeito." },
+      { termo: "Shomen ni Rei", kanji: "正面に礼", categoria: "Comandos", traducao: "Saudação à Frente de Honra", significado: "Vénia direcionada à parede principal do dojo (Kamiza), em respeito aos mestres e à tradição." },
+      { termo: "Sensei ni Rei / Otagai ni Rei", kanji: "先生に礼・お互いに礼", categoria: "Comandos", traducao: "Saudação ao Mestre / Entre Praticantes", significado: "Momento formal de gratidão ao professor (Sensei) e aos colegas de treino antes e depois da aula." },
       { termo: "Sensei", kanji: "先生", categoria: "Etiqueta", traducao: "Aquele que nasceu antes", significado: "Mestre ou professor que guia os alunos pelo caminho técnico e ético do dojo." },
-      { termo: "Sempai / Kohai", kanji: "先輩・後輩", categoria: "Etiqueta", traducao: "Mais antigo / Mais novo", significado: "Relação de cuidado e exemplo entre alunos mais graduados e iniciantes." },
+      { termo: "Sempai / Kohai", kanji: "先輩・後輩", categoria: "Etiqueta", traducao: "Mais antigo / Mais novo", significado: "Relação de cuidado, respeito e exemplo entre alunos mais graduados e iniciantes." },
       { termo: "Mokuso", kanji: "黙想", categoria: "Etiqueta", traducao: "Contemplação Silenciosa", significado: "Momento em Seiza antes e depois do treino para esvaziar a mente e focar no presente." },
-      { termo: "Dojo Kun", kanji: "道場訓", categoria: "Etiqueta", traducao: "Lema / Preceitos do Dojo", significado: "Os 5 princípios recitados no fim da aula: Caráter, Sinceridade, Esforço, Etiqueta e Autocontrolo." },
+      { termo: "Dojo Kun", kanji: "道場訓", categoria: "Etiqueta", traducao: "Preceitos do Dojo", significado: "Os 5 princípios recitados no fim da aula: Caráter, Sinceridade, Esforço, Etiqueta e Autocontrolo." },
+      { termo: "Karate-gi / Obi", kanji: "空手着・帯", categoria: "Etiqueta", traducao: "Uniforme e Faixa", significado: "Vestimenta tradicional branca (simboliza pureza e igualdade) e faixa que representa o grau de dedicação." },
+
+      // Comandos & Arbitragem
+      { termo: "Yoi / Kamaete", kanji: "用意・構えて", categoria: "Comandos", traducao: "Preparar / Em Guarda", significado: "Comandos para assumir a postura de prontidão (Heiko-dachi) ou a posição inicial de combate." },
+      { termo: "Hajime / Yame", kanji: "始め・止め", categoria: "Comandos", traducao: "Começar / Parar", significado: "Ordens diretas para iniciar imediatamente um exercício, kata ou combate, e para interromper retornando ao Yoi." },
+      { termo: "Mawate", kanji: "回って", categoria: "Comandos", traducao: "Virar / Dar Meia-Volta", significado: "Comando para girar 180° no Kihon mantendo a base e a guarda prontas na direção oposta." },
+      { termo: "Yasume / Kiritsu", kanji: "休め・起立", categoria: "Comandos", traducao: "Descansar / Levantar", significado: "Permissão para relaxar a postura após uma série intensa (Yasume) ou levantar-se após Seiza (Kiritsu)." },
+      { termo: "Ippon / Waza-ari", kanji: "一本・技あり", categoria: "Comandos", traducao: "Ponto Inteiro / Meio Ponto", significado: "Pontuação oficial em Kumite tradicional (Shobu Ippon): técnica decisiva vale Ippon; técnica quase decisiva vale Waza-ari." },
+      { termo: "Hantei / Hikiwake", kanji: "判定・引き分け", categoria: "Comandos", traducao: "Decisão / Empate", significado: "Chamada do árbitro para julgamento final ou declaração de empate após tempo regulamentar." },
+
+      // Kihon, Corpo & Conceitos Técnicos
       { termo: "Kihon", kanji: "基本", categoria: "Kihon & Corpo", traducao: "Fundamento / Raiz", significado: "Treino repetitivo das bases, defesas, socos e chutes isolados para construir precisão." },
+      { termo: "Kime", kanji: "決め", categoria: "Kihon & Corpo", traducao: "Foco / Decisão Total", significado: "Concentração instantânea de toda a energia muscular, base e respiração no ponto exato do impacto." },
+      { termo: "Chakugan", kanji: "着眼", categoria: "Kihon & Corpo", traducao: "Olhar Direcionado", significado: "Olhar firme para o próximo alvo antes mesmo de girar o corpo ou avançar o passo." },
+      { termo: "Hikite", kanji: "引手", categoria: "Kihon & Corpo", traducao: "Mão que Puxa", significado: "Recolha vigorosa do punho oposto à cintura, gerando torque na anca e potência ao braço que ataca." },
+      { termo: "Tanden / Koshi", kanji: "丹田・腰", categoria: "Kihon & Corpo", traducao: "Centro Vital / Anca", significado: "Ponto abaixo do umbigo onde nasce o equilíbrio, a respiração e a rotação explosiva." },
+      { termo: "Hiki-ashi / Kake-ashi", kanji: "引き足・掛け足", categoria: "Kihon & Corpo", traducao: "Recolha da Perna / Elevação do Joelho", significado: "Câmara rápida do joelho antes e depois de cada chute para evitar que a perna seja agarrada." },
+      { termo: "Tai-sabaki", kanji: "体捌き", categoria: "Kihon & Corpo", traducao: "Esquiva / Gestão do Corpo", significado: "Deslocamento angular do corpo para sair da linha de ataque criando ângulo vantajoso." },
+      { termo: "Ibuki / Nogare", kanji: "息吹・逃れ", categoria: "Kihon & Corpo", traducao: "Respiração Sonora / Suave", significado: "Ibuki é a expiração tensa e abdominal (Hangetsu); Nogare é a respiração silenciosa e fluida." },
+
+      // Kata & Combate
       { termo: "Kata", kanji: "型・形", categoria: "Kata & Combate", traducao: "Forma / Molde", significado: "Combate imaginário codificado que preserva técnicas, ritmo, respiração e estratégia tradicional." },
       { termo: "Kumite", kanji: "組手", categoria: "Kata & Combate", traducao: "Encontro das Mãos (Combate)", significado: "Aplicação prática das técnicas com parceiro, do Kihon Ippon ao combate livre (Jiyu Kumite)." },
       { termo: "Embusen", kanji: "演武線", categoria: "Kata & Combate", traducao: "Linha de Execução do Kata", significado: "Mapa geométrico no tatame que o praticante percorre do início (Yoi) ao encerramento (Yame)." },
       { termo: "Bunkai", kanji: "分解", categoria: "Kata & Combate", traducao: "Análise / Desmontagem", significado: "Estudo prático de defesa pessoal por trás de cada movimento de um Kata." },
       { termo: "Kiai", kanji: "気合", categoria: "Kata & Combate", traducao: "União de Energia e Espírito", significado: "Grito curto e explosivo vindo do baixo abdómen (Tanden) que liberta potência máxima no golpe decisivo." },
-      { termo: "Kime", kanji: "決め", categoria: "Kihon & Corpo", traducao: "Foco / Decisão Total", significado: "Concentração instantânea de toda a energia muscular, base e respiração no ponto exato do impacto." },
       { termo: "Zanshin", kanji: "残心", categoria: "Kata & Combate", traducao: "Mente Alerta Remanescente", significado: "Estado de vigilância contínua após finalizar um golpe ou Kata — nunca baixar a guarda cedo." },
-      { termo: "Chakugan", kanji: "着眼", categoria: "Kihon & Corpo", traducao: "Olhar Direcionado", significado: "Olhar firme para o próximo alvo antes mesmo de girar o corpo ou avançar o passo." },
-      { termo: "Hikite", kanji: "引手", categoria: "Kihon & Corpo", traducao: "Mão que Puxa", significado: "Recolha vigorosa do punho oposto à cintura, gerando torque na anca e potência ao braço que ataca." },
-      { termo: "Tanden / Koshi", kanji: "丹田・腰", categoria: "Kihon & Corpo", traducao: "Centro Vital / Anca", significado: "Ponto abaixo do umbigo onde nasce o equilíbrio, a respiração e a rotação explosiva." },
-      { termo: "Jodan / Chudan / Gedan", kanji: "上段・中段・下段", categoria: "Níveis & Alvos", traducao: "Nível Alto / Médio / Baixo", significado: "As três zonas de ataque e defesa: cabeça/pescoço (Jodan), tronco/plexo (Chudan) e abdómen baixo/pernas (Gedan)." },
-      { termo: "Yoi / Hajime / Yame", kanji: "用意・始め・止め", categoria: "Etiqueta", traducao: "Preparar / Começar / Parar", significado: "Comandos essenciais dados pelo Sensei ou árbitro no início e fim dos exercícios e katas." },
-      { termo: "Mawate", kanji: "回って", categoria: "Etiqueta", traducao: "Virar / Dar Meia-Volta", significado: "Comando para girar 180° mantendo a base e a guarda prontas na direção oposta." }
+      { termo: "Ma-ai", kanji: "間合い", categoria: "Kata & Combate", traducao: "Distância e Tempo de Combate", significado: "Intervalo espacial e temporal exato entre dois lutadores onde um ataque pode atingir ou ser evitado." },
+      { termo: "Sen no Sen / Go no Sen", kanji: "先の先・後の先", categoria: "Kata & Combate", traducao: "Antecipação / Contra-Ataque", significado: "Sen no Sen ataca no instante da intenção do oponente; Go no Sen defende/esquiva e contragolpeia imediatamente." },
+      { termo: "Mushin / Fudoshin", kanji: "無心・不動心", categoria: "Kata & Combate", traducao: "Mente Vazia / Mente Imóvel", significado: "Estado mental livre de medo ou hesitação que reage naturalmente ao movimento do adversário." },
+
+      // Armas Naturais & Níveis
+      { termo: "Jodan / Chudan / Gedan", kanji: "上段・中段・下段", categoria: "Níveis & Armas", traducao: "Nível Alto / Médio / Baixo", significado: "As três zonas de ataque e defesa: cabeça/pescoço (Jodan), tronco/plexo (Chudan) e abdómen baixo/pernas (Gedan)." },
+      { termo: "Seiken", kanji: "正拳", categoria: "Níveis & Armas", traducao: "Punho Frontal Correto", significado: "Superfície de impacto formada pelos nós dos dedos indicador e médio com pulso alinhado." },
+      { termo: "Uraken / Tettsui", kanji: "裏拳・鉄槌", categoria: "Níveis & Armas", traducao: "Dorso do Punho / Martelo", significado: "Uraken golpeia com a parte superior dos nós; Tettsui atinge com a base lateral carnuda do punho fechado." },
+      { termo: "Shuto / Haito", kanji: "手刀・背刀", categoria: "Níveis & Armas", traducao: "Faca Externa / Sabre Interno", significado: "Shuto usa o bordo externo (dedo mínimo); Haito usa o bordo interno da mão aberta (com polegar dobrado)." },
+      { termo: "Teisho / Haishu", kanji: "掌底・背手", categoria: "Níveis & Armas", traducao: "Base da Palma / Dorso da Mão", significado: "Teisho golpeia ou defende com o calcanhar da palma; Haishu usa as costas da mão aberta." },
+      { termo: "Nukite", kanji: "貫手", categoria: "Níveis & Armas", traducao: "Mão em Lança", significado: "Estocada penetrante com as pontas dos dedos unidos (Shihon 4 dedos, Nihon 2 dedos, Ippon 1 dedo)." },
+      { termo: "Koshi (Pé) / Haisoku", kanji: "虎趾・背足", categoria: "Níveis & Armas", traducao: "Almofada Plantar / Peito do Pé", significado: "Koshi é a base dos dedos usada no Mae-geri; Haisoku é o dorso do pé usado em Mawashi-geri." },
+      { termo: "Sokuto / Kakato", kanji: "足刀・踵", categoria: "Níveis & Armas", traducao: "Faca do Pé / Calcanhar", significado: "Sokuto é o bordo externo do pé (Yoko-geri); Kakato é o calcanhar usado em Ushiro-geri e pisões." },
+      { termo: "Empi / Hiza / Sune", kanji: "猿臂・膝・脛", categoria: "Níveis & Armas", traducao: "Cotovelo / Joelho / Canela", significado: "Armas naturais de curta distância para ataques e bloqueios fechados." },
+      { termo: "Hidari / Migi", kanji: "左・右", categoria: "Comandos", traducao: "Esquerda / Direita", significado: "Indica o lado de execução (ex.: Hidari Zenkutsu-dachi = base avançada esquerda)." }
     ],
-    numeracao: [
-      { num: "1", kanji: "一", romaji: "Ichi", pronuncia: "Ití", uso: "1º tempo · Ippon (1 ponto)" },
-      { num: "2", kanji: "二", romaji: "Ni", pronuncia: "Ní", uso: "Nidan (2º nível / Kata)" },
-      { num: "3", kanji: "三", romaji: "San", pronuncia: "Sân", uso: "Sandan (3º nível) · Sanbon-zuki" },
-      { num: "4", kanji: "四", romaji: "Shi / Yon", pronuncia: "Xí / Iôn", uso: "Yondan (4º nível)" },
-      { num: "5", kanji: "五", romaji: "Go", pronuncia: "Gô", uso: "Godan (5º nível) · Gohon Kumite" },
-      { num: "6", kanji: "六", romaji: "Roku", pronuncia: "Rôku", uso: "Rokudan (6º nível · Taikyoku 6)" },
-      { num: "7", kanji: "七", romaji: "Shichi / Nana", pronuncia: "Xití / Naná", uso: "Shichidan (7º Dan) · 7º Kyu" },
-      { num: "8", kanji: "八", romaji: "Hachi", pronuncia: "Hatí", uso: "Hachidan (8º Dan) · Hachiji-dachi" },
-      { num: "9", kanji: "九", romaji: "Ku / Kyu", pronuncia: "Kú / Kiú", uso: "Kudan (9º Dan) · 9º Kyu" },
-      { num: "10", kanji: "十", romaji: "Ju", pronuncia: "Djú", uso: "Judan (10º Dan) · Jitte (Dez Mãos)" },
-      { num: "24 / 54", kanji: "二十四・五十四", romaji: "Niju-shi / Goju-shi", pronuncia: "Nidjú-xi / Godjú-xi", uso: "Nijushiho (24 passos) · Gojushiho (54 passos)" },
-      { num: "Kyu / Dan", kanji: "級・段", romaji: "Kyu / Dan", pronuncia: "Kiú / Dân", uso: "Kyu: faixas coloridas (9º ao 1º) · Dan: graus da Faixa Preta (1º ao 10º)" }
-    ],
+    numeracao: {
+      ate30: [
+        { num: "1", kanji: "一", romaji: "Ichi", pronuncia: "Ití", uso: "1º tempo · Ippon (1 ponto)" },
+        { num: "2", kanji: "二", romaji: "Ni", pronuncia: "Ní", uso: "Nidan (2º nível / Kata)" },
+        { num: "3", kanji: "三", romaji: "San", pronuncia: "Sân", uso: "Sandan (3º nível) · Sanbon-zuki" },
+        { num: "4", kanji: "四", romaji: "Shi / Yon", pronuncia: "Xí / Iôn", uso: "Yondan (4º nível)" },
+        { num: "5", kanji: "五", romaji: "Go", pronuncia: "Gô", uso: "Godan (5º nível) · Gohon Kumite" },
+        { num: "6", kanji: "六", romaji: "Roku", pronuncia: "Rôku", uso: "Rokudan (6º nível · Taikyoku 6)" },
+        { num: "7", kanji: "七", romaji: "Shichi / Nana", pronuncia: "Xití / Naná", uso: "Shichidan (7º Dan) · 7º Kyu" },
+        { num: "8", kanji: "八", romaji: "Hachi", pronuncia: "Hatí", uso: "Hachidan (8º Dan) · Hachiji-dachi" },
+        { num: "9", kanji: "九", romaji: "Ku / Kyu", pronuncia: "Kú / Kiú", uso: "Kudan (9º Dan) · 9º Kyu" },
+        { num: "10", kanji: "十", romaji: "Ju", pronuncia: "Djú", uso: "Judan (10º Dan) · Jitte (Dez Mãos)" },
+        { num: "11", kanji: "十一", romaji: "Ju-ichi", pronuncia: "Djú-ití", uso: "10 + 1" },
+        { num: "12", kanji: "十二", romaji: "Ju-ni", pronuncia: "Djú-ní", uso: "10 + 2" },
+        { num: "13", kanji: "十三", romaji: "Ju-san", pronuncia: "Djú-sân", uso: "10 + 3" },
+        { num: "14", kanji: "十四", romaji: "Ju-yon / Ju-shi", pronuncia: "Djú-iôn", uso: "10 + 4" },
+        { num: "15", kanji: "十五", romaji: "Ju-go", pronuncia: "Djú-gô", uso: "10 + 5" },
+        { num: "16", kanji: "十六", romaji: "Ju-roku", pronuncia: "Djú-rôku", uso: "10 + 6" },
+        { num: "17", kanji: "十七", romaji: "Ju-nana / Ju-shichi", pronuncia: "Djú-naná", uso: "10 + 7" },
+        { num: "18", kanji: "十八", romaji: "Ju-hachi", pronuncia: "Djú-hatí", uso: "10 + 8" },
+        { num: "19", kanji: "十九", romaji: "Ju-kyu / Ju-ku", pronuncia: "Djú-kiú", uso: "10 + 9" },
+        { num: "20", kanji: "二十", romaji: "Ni-ju", pronuncia: "Ní-djú", uso: "2 × 10 (Total de mov. nos Taikyoku)" },
+        { num: "21", kanji: "二十一", romaji: "Ni-ju-ichi", pronuncia: "Ní-djú-ití", uso: "20 + 1 (Mov. de Heian Shodan)" },
+        { num: "22", kanji: "二十二", romaji: "Ni-ju-ni", pronuncia: "Ní-djú-ní", uso: "20 + 2" },
+        { num: "23", kanji: "二十三", romaji: "Ni-ju-san", pronuncia: "Ní-djú-sân", uso: "20 + 3 (Mov. de Heian Godan)" },
+        { num: "24", kanji: "二十四", romaji: "Ni-ju-yon / Ni-ju-shi", pronuncia: "Ní-djú-xí", uso: "Nijushiho (24 passos)" },
+        { num: "25", kanji: "二十五", romaji: "Ni-ju-go", pronuncia: "Ní-djú-gô", uso: "20 + 5" },
+        { num: "26", kanji: "二十六", romaji: "Ni-ju-roku", pronuncia: "Ní-djú-rôku", uso: "20 + 6 (Mov. de Heian Nidan)" },
+        { num: "27", kanji: "二十七", romaji: "Ni-ju-nana / Ni-ju-shichi", pronuncia: "Ní-djú-naná", uso: "20 + 7 (Mov. de Heian Yondan)" },
+        { num: "28", kanji: "二十八", romaji: "Ni-ju-hachi", pronuncia: "Ní-djú-hatí", uso: "20 + 8" },
+        { num: "29", kanji: "二十九", romaji: "Ni-ju-kyu", pronuncia: "Ní-djú-kiú", uso: "20 + 9 (Mov. de Tekki Shodan)" },
+        { num: "30", kanji: "三十", romaji: "San-ju", pronuncia: "Sân-djú", uso: "3 × 10" }
+      ],
+      dezenas100: [
+        { num: "40", kanji: "四十", romaji: "Yon-ju / Shi-ju", pronuncia: "Iôn-djú", uso: "4 × 10 (Mov. de Sochin)" },
+        { num: "50", kanji: "五十", romaji: "Go-ju", pronuncia: "Gô-djú", uso: "5 × 10 (Base do nome Gojushiho)" },
+        { num: "60", kanji: "六十", romaji: "Roku-ju", pronuncia: "Rôku-djú", uso: "6 × 10" },
+        { num: "70", kanji: "七十", romaji: "Nana-ju / Shichi-ju", pronuncia: "Naná-djú", uso: "7 × 10" },
+        { num: "80", kanji: "八十", romaji: "Hachi-ju", pronuncia: "Hatí-djú", uso: "8 × 10" },
+        { num: "90", kanji: "九十", romaji: "Kyu-ju", pronuncia: "Kiú-djú", uso: "9 × 10" },
+        { num: "100", kanji: "百", romaji: "Hyaku", pronuncia: "Riáku", uso: "1 centena (ex.: 100 socos de Kihon)" }
+      ],
+      centenas1000: [
+        { num: "200", kanji: "二百", romaji: "Ni-hyaku", pronuncia: "Ní-riáku", uso: "2 × 100" },
+        { num: "300", kanji: "三百", romaji: "San-byaku", pronuncia: "Sân-biáku", uso: "3 × 100 (atenção: som 'byaku')" },
+        { num: "400", kanji: "四百", romaji: "Yon-hyaku", pronuncia: "Iôn-riáku", uso: "4 × 100" },
+        { num: "500", kanji: "五百", romaji: "Go-hyaku", pronuncia: "Gô-riáku", uso: "5 × 100" },
+        { num: "600", kanji: "六百", romaji: "Rop-pyaku", pronuncia: "Rôp-piáku", uso: "6 × 100 (atenção: som 'ppyaku')" },
+        { num: "700", kanji: "七百", romaji: "Nana-hyaku", pronuncia: "Naná-riáku", uso: "7 × 100" },
+        { num: "800", kanji: "八百", romaji: "Hap-pyaku", pronuncia: "Ráp-piáku", uso: "8 × 100 (atenção: som 'ppyaku')" },
+        { num: "900", kanji: "九百", romaji: "Kyu-hyaku", pronuncia: "Kiú-riáku", uso: "9 × 100" },
+        { num: "1000", kanji: "千", romaji: "Sen", pronuncia: "Sên", uso: "Mil (ex.: 1000 repetições de treino)" }
+      ],
+      graus: [
+        { num: "Kyu", kanji: "級", romaji: "Kyu (9º ao 1º)", pronuncia: "Kiú", uso: "Faixas coloridas (ordem decrescente até 1º Kyu)" },
+        { num: "Dan", kanji: "段", romaji: "Shodan a Judan", pronuncia: "Dân", uso: "Graus de Faixa Preta (1º ao 10º Dan) e ordem dos Katas (Shodan=1º, Nidan=2º, Sandan=3º, Yondan=4º, Godan=5º, Rokudan=6º)" }
+      ]
+    },
+    funakoshi: {
+      titulo: "Mestre Gichin Funakoshi (1868–1957)",
+      subtitulo: "O Pai do Karaté Moderno e Fundador do Shotokan",
+      resumo: "Nascido em Shuri (Okinawa) em 1868, Gichin Funakoshi transformou uma arte marcial secreta de ilha num caminho educativo universal de disciplina e formação humana.",
+      topicos: [
+        {
+          titulo: "Infância frágil e treino secreto em Okinawa",
+          texto: "Criança de saúde delicada, iniciou-se ainda jovem com o mestre Anko Azato e depois com Anko Itosu. Como o treino era proibido/secreto, treinava à noite no quintal de Azato repetindo um único kata — como Naihanchi (Tekki) — durante anos até o mestre aprovar."
+        },
+        {
+          titulo: "Professor, poeta e a origem de 'Shoto'",
+          texto: "Professor primário de profissão e amante da caligrafia e poesia clássica, Funakoshi assinava seus poemas com o pseudónimo 'Shoto' (ondas nos pinheiros — inspirado pelo som do vento nas copas do Monte Torao onde caminhava). Em 1936/1939, seus alunos batizaram o primeiro dojo em Tóquio de Shotokan ('Casa de Shoto')."
+        },
+        {
+          titulo: "1922: A apresentação em Tóquio e Jigoro Kano",
+          texto: "Em 1922, viajou ao Japão para a Primeira Exibição Nacional de Educação Física e foi convidado pelo criador do Judo, Jigoro Kano, a demonstrar no lendário Kodokan. A receção foi tão marcante que Funakoshi permaneceu no Japão ensinando em universidades como Keio, Waseda e Takushoku."
+        },
+        {
+          titulo: "De 'Mão Chinesa' para 'Mão Vazia' (Karaté-Do)",
+          texto: "Nos anos 1930, propôs alterar a escrita de 唐手 ('Mão da China/Tang') para 空手 ('Mão Vazia') e acrescentar 道 ('Do' — Caminho), enfatizando que o praticante não usa armas e deve esvaziar a mente do ego, da arrogância e da violência gratuita."
+        },
+        {
+          titulo: "O livro 'Karate-Do Kyohan' e os 20 Preceitos",
+          texto: "Publicou obras históricas culminando no 'Karate-Do Kyohan' (Texto Mestre) e deixou os 'Niju Kun' (20 Preceitos), começando por: 'O Karaté começa e termina com respeito' e 'No Karaté não existe primeiro ataque' (Karate ni sente nashi)."
+        }
+      ],
+      preceitosDestaque: [
+        "1. Não esqueça que o Karaté começa com respeito e termina com respeito.",
+        "2. No Karaté não existe atitude ofensiva (Karate ni sente nashi).",
+        "4. Conheça primeiro a si mesmo; depois conheça os outros.",
+        "9. O treino do Karaté dura toda a vida.",
+        "19. Nunca esqueça a força e a fraqueza da potência, a extensão e contração do corpo e a rapidez e lentidão da técnica."
+      ]
+    },
     historiaShotokan: [
       {
         periodo: "Séc. XVII – XIX · Okinawa",
         titulo: "As Raízes no Tode e nas Três Escolas",
-        texto: "Proibidos de portar armas após a invasão de Satsuma em 1609, mestres de Okinawa desenvolveram o Te / Tode combinando luta local e kung-fu chinês, dando origem ao Shuri-te, Naha-te e Tomari-te."
+        texto: "Proibidos de portar armas após a invasão de Satsuma em 1609, mestres de Okinawa desenvolveram o Te / Tode combinando luta local e artes chinesas, dando origem ao Shuri-te, Naha-te e Tomari-te."
       },
       {
         periodo: "1868 – 1922 · Gichin Funakoshi",
-        titulo: "O Pai do Karaté Moderno",
-        texto: "Aluno dos mestres Anko Azato e Anko Itosu em Okinawa, Gichin Funakoshi apresentou oficialmente o Karaté em Tóquio em 1922 e escreveu o tratado clássico 'Karate-Do Kyohan', trocando o kanji de 'Mão Chinesa' para 'Mão Vazia' (Karaté)."
+        titulo: "De Okinawa para Tóquio",
+        texto: "Formado por Anko Azato e Anko Itosu, Funakoshi sistematizou 15 katas iniciais e levou o Karaté ao Japão continental em 1922, introduzindo também o uniforme branco (gi) e o sistema de faixas inspirado no Judo."
       },
       {
-        periodo: "1936 – 1945 · O Nome Shotokan",
+        periodo: "1936 – 1945 · O Primeiro Dojo Shotokan",
         titulo: "A Casa dos Pinheiros Ondulantes",
-        texto: "Funakoshi assinava seus poemas como 'Shoto' (ondas nos pinheiros — som do vento nas árvores onde meditava). Quando os alunos inauguraram o primeiro dojo dedicado em Tóquio, chamaram-no 'Shoto-kan' (Casa de Shoto)."
+        texto: "Construído em Mejiro (Tóquio) com apoio de alunos e admiradores, o dojo Shotokan consolidou o estilo antes de ser destruído nos bombardeamentos de 1945 e reconstruído pela nova geração."
       },
       {
         periodo: "1935 – 1957 · Yoshitaka Funakoshi",
         titulo: "Bases Baixas, Chutes Altos e Dinâmica",
-        texto: "Yoshitaka (Gigo) Funakoshi, filho do mestre, transformou a prática com bases mais baixas e longas (Zenkutsu, Kiba, Fudo), o chute Yoko-geri e a transição entre ataque à distância e kime explosivo."
+        texto: "Yoshitaka (Gigo) Funakoshi, filho do fundador, modernizou a mecânica com bases baixas e alongadas (Zenkutsu, Kiba, Fudo), o chute Yoko-geri e a transição explosiva com rotação de anca."
       },
       {
-        periodo: "1949 – Hoje · JKA e Tradição Global",
-        titulo: "Da JKA ao Tatame da C.D. Arsénio",
-        texto: "Sob direção de Masatoshi Nakayama e da Japan Karate Association (JKA), o Shotokan padronizou os 26 katas clássicos e a metodologia de Kihon, Kata e Kumite praticada hoje na Academia C.D. Arsénio Shotokan."
+        periodo: "1949 – Hoje · JKA e Academia C.D. Arsénio",
+        titulo: "Padronização Global e Tradição no Dojo",
+        texto: "Sob liderança de Masatoshi Nakayama e da Japan Karate Association (JKA), o Shotokan estruturou os 26+ katas clássicos e a tríade Kihon–Kata–Kumite ensinada hoje na Academia C.D. Arsénio Shotokan."
       }
     ],
     estilos: {
@@ -3969,6 +4078,55 @@ window.DOJO_DATA = (function () {
         "Uechi-ryu (Kanbun Uechi) — Escola de Okinawa baseada no Tigre, Garça e Dragão com calejamento.",
         "Isshin-ryu (Tatsuo Shimabuku) — Síntese de Shorin e Goju com punho vertical característico."
       ]
+    },
+    dojoKun: {
+      titulo: "Dojo Kun — Os Cinco Preceitos do Dojo",
+      subtitulo: "Código Ético do Karaté Shotokan",
+      kanji: "道場訓",
+      intro: "Recitado em Seiza no final do treino em resposta ao Sempai ou Sensei. Cada preceito começa pela palavra japonesa 'Hitotsu' ('Primeiro'), ensinando que os cinco valores têm exatamente o mesmo peso e não existe hierarquia entre eles.",
+      preceitos: [
+        {
+          ordem: "1º Hitotsu",
+          kanji: "一、人格完成に努むること",
+          japones: "Hitotsu! Jinkaku kansei ni tsutomuru koto.",
+          pronuncia: "Ritótsu! Djinkáku kansêi ni tsutômuru kôto.",
+          traducao: "Esforçar-se para a formação do caráter.",
+          significado: "A técnica física sem caráter não tem valor marcial. O treino diário molda humildade, autodomínio, coragem e honestidade fora do tatame."
+        },
+        {
+          ordem: "2º Hitotsu",
+          kanji: "一、誠の道を守ること",
+          japones: "Hitotsu! Makoto no michi wo mamoru koto.",
+          pronuncia: "Ritótsu! Makôto no mití ô mamôru kôto.",
+          traducao: "Fidelidade para com o verdadeiro caminho da razão.",
+          significado: "Agir com sinceridade, lealdade aos colegas, professores e princípios justos, defendendo a verdade mesmo quando ninguém está a observar."
+        },
+        {
+          ordem: "3º Hitotsu",
+          kanji: "一、努力の精神を養うこと",
+          japones: "Hitotsu! Doryoku no seishin wo yashinau koto.",
+          pronuncia: "Ritótsu! Dorióku no sêishin ô iachináu kôto.",
+          traducao: "Criar o intuito de esforço (perseverança).",
+          significado: "Superar a preguiça e as dificuldades pela prática constante. No Karaté não existem atalhos: cada repetição constrói resistência mental e física."
+        },
+        {
+          ordem: "4º Hitotsu",
+          kanji: "一、礼儀を重んずること",
+          japones: "Hitotsu! Reigi wo omonzuru koto.",
+          pronuncia: "Ritótsu! Rêigui ô omonzúru kôto.",
+          traducao: "Respeito acima de tudo.",
+          significado: "O Karaté começa e termina com cortesia (Rei). Respeitar os mais velhos, os graduados, os iniciantes, o espaço do dojo e a si próprio."
+        },
+        {
+          ordem: "5º Hitotsu",
+          kanji: "一、血気の勇を戒むること",
+          japones: "Hitotsu! Kekki no yu wo imashimuru koto.",
+          pronuncia: "Ritótsu! Kék-ki no iú ô imachimúru kôto.",
+          traducao: "Conter o espírito de agressão.",
+          significado: "Dominar impulsos violentos, provocações e orgulho. A verdadeira coragem está em evitar o conflito e usar o Karaté apenas para defesa legítima."
+        }
+      ],
+      regraOuro: "Em japonês, todos os 5 preceitos começam por 'Hitotsu' ('Um / Primeiro') e não por 1º, 2º, 3º — porque todos são prioritários no mesmo nível."
     }
   };
 

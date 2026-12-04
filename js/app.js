@@ -16,6 +16,7 @@
 
   var state = {
     abaAtiva: "inicio",
+    historicoAbas: [],
     grupoFiltro: "todas",
     buscaTexto: "",
     tecnicaAtivaId: DATA.TECNICAS[0].id,
@@ -48,18 +49,44 @@
     if (label) label.textContent = online ? "Online" : "Offline";
   }
 
+  var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var promptInstalacao = null;
-  var appInstalado =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
+  var swReg = null;
+  var atualizacaoDisponivel = false;
+  var atualizandoAgora = false;
 
-  function atualizarBotoesInstalar() {
+  function verificarSeAppInstalado() {
+    if (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    ) {
+      return true;
+    }
+    try {
+      return localStorage.getItem(CHAVE_PWA_INSTALADO) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var appInstalado = verificarSeAppInstalado();
+
+  function atualizarBotoesInstalar(msgTemporaria) {
+    appInstalado = verificarSeAppInstalado();
     ["btn-instalar-hero", "btn-instalar-rodape"].forEach(function (id) {
       var btn = document.getElementById(id);
       if (!btn) return;
       btn.classList.toggle("is-instalado", appInstalado);
-      if (appInstalado) {
-        btn.textContent = "✓ App Instalado";
+      btn.classList.toggle("is-atualizar", appInstalado);
+      btn.classList.toggle("tem-nova-versao", appInstalado && atualizacaoDisponivel);
+      btn.disabled = atualizandoAgora;
+
+      if (msgTemporaria) {
+        btn.textContent = msgTemporaria;
+      } else if (atualizandoAgora) {
+        btn.textContent = "↻ A atualizar...";
+      } else if (appInstalado) {
+        btn.textContent = atualizacaoDisponivel ? "↻ Atualizar App (Nova versão)" : "↻ Atualizar App";
       } else if (promptInstalacao) {
         btn.textContent = id === "btn-instalar-hero" ? "↓ Instalar App Agora" : "↓ Instalar App no Telemóvel";
       } else {
@@ -68,12 +95,100 @@
     });
   }
 
+  function solicitarRefreshNoServiceWorker() {
+    return new Promise(function (resolve) {
+      if (!("serviceWorker" in navigator)) {
+        resolve(false);
+        return;
+      }
+
+      var alvo = navigator.serviceWorker.controller || (swReg && (swReg.active || swReg.waiting || swReg.installing));
+      if (!alvo) {
+        resolve(false);
+        return;
+      }
+
+      var concluido = false;
+      var timer = setTimeout(function () {
+        if (!concluido) {
+          concluido = true;
+          resolve(true);
+        }
+      }, 6000);
+
+      try {
+        var canal = new MessageChannel();
+        canal.port1.onmessage = function () {
+          if (!concluido) {
+            concluido = true;
+            clearTimeout(timer);
+            resolve(true);
+          }
+        };
+        alvo.postMessage({ type: "FORCAR_ATUALIZACAO" }, [canal.port2]);
+      } catch (e) {
+        clearTimeout(timer);
+        resolve(false);
+      }
+    });
+  }
+
+  function executarAtualizacaoApp() {
+    if (atualizandoAgora) return;
+    if (!navigator.onLine) {
+      atualizarBotoesInstalar("Sem internet para atualizar");
+      setTimeout(function () { atualizarBotoesInstalar(); }, 2600);
+      return;
+    }
+
+    atualizandoAgora = true;
+    atualizarBotoesInstalar("↻ A procurar atualizações...");
+
+    var passoUpdate = Promise.resolve();
+    if (swReg && typeof swReg.update === "function") {
+      passoUpdate = swReg.update().catch(function () { return null; });
+    } else if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistration) {
+      passoUpdate = navigator.serviceWorker.getRegistration().then(function (r) {
+        if (r) {
+          swReg = r;
+          return r.update().catch(function () { return null; });
+        }
+        return null;
+      }).catch(function () { return null; });
+    }
+
+    passoUpdate
+      .then(function () {
+        atualizarBotoesInstalar("↻ A descarregar versão nova...");
+        return solicitarRefreshNoServiceWorker();
+      })
+      .then(function () {
+        atualizacaoDisponivel = false;
+        atualizandoAgora = false;
+        atualizarBotoesInstalar("✓ Atualizado! A abrir...");
+        setTimeout(function () {
+          window.location.reload();
+        }, 450);
+      })
+      .catch(function () {
+        atualizandoAgora = false;
+        atualizarBotoesInstalar();
+        window.location.reload();
+      });
+  }
+
   function abrirModalInstalar() {
     var modal = document.getElementById("modal-instalar");
+    var titulo = document.getElementById("instalar-titulo");
     var statusBox = document.getElementById("instalar-status-box");
     var urlInput = document.getElementById("instalar-url-input");
     var avisoHttps = document.getElementById("instalar-aviso-https");
     if (!modal) return;
+
+    appInstalado = verificarSeAppInstalado();
+    if (titulo) {
+      titulo.textContent = appInstalado ? "Atualizar App C.D. Arsénio" : "Instalar App C.D. Arsénio";
+    }
 
     var urlAtual = window.location.href.split("#")[0];
     if (urlInput) urlInput.value = urlAtual;
@@ -84,13 +199,17 @@
       avisoHttps.textContent = ehHttps
         ? "Ligação segura (HTTPS) ativa — este link pode ser partilhado com qualquer aluno para instalar no telemóvel."
         : ehLocal
-          ? "Está em servidor local (localhost). Para instalar noutros telemóveis fora deste computador, publique a pasta num endereço HTTPS (ex.: Netlify, Cloudflare Pages ou domínio da academia)."
+          ? "Está em servidor local (localhost). Para instalar noutros telemóveis fora deste computador, publique a pasta num endereço HTTPS (ex.: Vercel, Netlify ou Cloudflare Pages)."
           : "Para o instalador nativo funcionar no Android/iOS, o link precisa estar publicado em HTTPS.";
     }
 
     if (statusBox) {
       if (appInstalado) {
-        statusBox.innerHTML = "<strong>✓ Aplicativo já instalado!</strong> Está a usar a versão PWA com suporte offline.";
+        statusBox.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
+          "  <span><strong>✓ Aplicativo instalado!</strong> Atualize aqui dentro sem desinstalar nem baixar de novo.</span>" +
+          '  <button type="button" class="btn-primario" id="btn-forcar-atualizacao-modal">↻ Atualizar App Agora</button>' +
+          "</div>";
       } else if (promptInstalacao) {
         statusBox.innerHTML =
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
@@ -106,6 +225,14 @@
     modal.hidden = false;
     document.body.style.overflow = "hidden";
 
+    var btnAtualizarModal = document.getElementById("btn-forcar-atualizacao-modal");
+    if (btnAtualizarModal) {
+      btnAtualizarModal.addEventListener("click", function () {
+        fecharModalInstalar();
+        executarAtualizacaoApp();
+      });
+    }
+
     var btnPrompt = document.getElementById("btn-disparar-prompt-pwa");
     if (btnPrompt) {
       btnPrompt.addEventListener("click", function () {
@@ -113,6 +240,7 @@
         promptInstalacao.prompt();
         promptInstalacao.userChoice.then(function (choice) {
           if (choice && choice.outcome === "accepted") {
+            try { localStorage.setItem(CHAVE_PWA_INSTALADO, "1"); } catch (e) { /* noop */ }
             appInstalado = true;
             promptInstalacao = null;
             atualizarBotoesInstalar();
@@ -134,24 +262,39 @@
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault();
       promptInstalacao = e;
+      if (!window.matchMedia("(display-mode: standalone)").matches && window.navigator.standalone !== true) {
+        try { localStorage.removeItem(CHAVE_PWA_INSTALADO); } catch (err) { /* noop */ }
+      }
       atualizarBotoesInstalar();
     });
 
     window.addEventListener("appinstalled", function () {
+      try { localStorage.setItem(CHAVE_PWA_INSTALADO, "1"); } catch (err) { /* noop */ }
       appInstalado = true;
       promptInstalacao = null;
       atualizarBotoesInstalar();
       fecharModalInstalar();
     });
 
+    var mqStandalone = window.matchMedia("(display-mode: standalone)");
+    if (mqStandalone && mqStandalone.addEventListener) {
+      mqStandalone.addEventListener("change", function () {
+        atualizarBotoesInstalar();
+      });
+    }
+
     ["btn-instalar-hero", "btn-instalar-rodape"].forEach(function (id) {
       var btn = document.getElementById(id);
       if (!btn) return;
       btn.addEventListener("click", function () {
-        if (promptInstalacao && !appInstalado) {
+        appInstalado = verificarSeAppInstalado();
+        if (appInstalado) {
+          executarAtualizacaoApp();
+        } else if (promptInstalacao) {
           promptInstalacao.prompt();
           promptInstalacao.userChoice.then(function (choice) {
             if (choice && choice.outcome === "accepted") {
+              try { localStorage.setItem(CHAVE_PWA_INSTALADO, "1"); } catch (err) { /* noop */ }
               appInstalado = true;
               promptInstalacao = null;
               atualizarBotoesInstalar();
@@ -197,9 +340,33 @@
   function registrarServiceWorker() {
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {
-          /* Em ambientes sem HTTPS/SW, o app segue funcionando normalmente */
-        });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then(function (reg) {
+            swReg = reg;
+            if (reg.waiting) {
+              atualizacaoDisponivel = true;
+              atualizarBotoesInstalar();
+            }
+            reg.addEventListener("updatefound", function () {
+              var nova = reg.installing;
+              if (!nova) return;
+              nova.addEventListener("statechange", function () {
+                if (nova.state === "installed" && navigator.serviceWorker.controller) {
+                  atualizacaoDisponivel = true;
+                  atualizarBotoesInstalar();
+                }
+              });
+            });
+          })
+          .catch(function () {
+            /* Em ambientes sem HTTPS/SW, o app segue funcionando normalmente */
+          });
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && swReg && navigator.onLine) {
+          swReg.update().catch(function () { /* noop */ });
+        }
       });
     }
   }
@@ -207,7 +374,40 @@
   /* ========================================================================
      2. Navegação por Abas
      ======================================================================== */
-  function irParaAba(aba) {
+  var NOMES_ABAS = {
+    inicio: "Início",
+    tecnicas: "Técnicas",
+    katas: "Katas",
+    teoria: "Teoria",
+    treino: "Treino / Quiz"
+  };
+
+  function atualizarBotaoVoltar() {
+    var destino = state.historicoAbas.length
+      ? state.historicoAbas[state.historicoAbas.length - 1]
+      : "inicio";
+    var mostrar = state.abaAtiva !== "inicio" || state.historicoAbas.length > 0;
+    var nomeDestino = NOMES_ABAS[destino] || "Início";
+
+    var btnHeader = document.getElementById("btn-voltar-header");
+    if (btnHeader) {
+      btnHeader.hidden = !mostrar;
+      btnHeader.setAttribute("aria-label", "Voltar para " + nomeDestino);
+      btnHeader.setAttribute("title", "Voltar para " + nomeDestino);
+    }
+
+    document.querySelectorAll(".btn-voltar-aba").forEach(function (btn) {
+      btn.hidden = !mostrar;
+      btn.textContent = "← Voltar para " + nomeDestino;
+    });
+  }
+
+  function irParaAba(aba, opcoes) {
+    var semHistorico = opcoes && opcoes.semHistorico;
+    if (!semHistorico && state.abaAtiva && state.abaAtiva !== aba) {
+      state.historicoAbas.push(state.abaAtiva);
+      if (state.historicoAbas.length > 15) state.historicoAbas.shift();
+    }
     state.abaAtiva = aba;
     ["inicio", "tecnicas", "katas", "teoria", "treino"].forEach(function (id) {
       var sec = document.getElementById("view-" + id);
@@ -225,11 +425,18 @@
       else btn.removeAttribute("aria-current");
     });
 
+    atualizarBotaoVoltar();
     window.scrollTo({ top: 0, behavior: "instant" });
     if (aba === "inicio") {
       window.dispatchEvent(new Event("resize"));
       window.dispatchEvent(new Event("scroll"));
     }
+  }
+
+  function voltarAbaAnterior() {
+    var anterior = state.historicoAbas.length ? state.historicoAbas.pop() : "inicio";
+    if (anterior === state.abaAtiva) anterior = "inicio";
+    irParaAba(anterior, { semHistorico: true });
   }
 
   /* ========================================================================
@@ -382,18 +589,22 @@
     });
   }
 
-  function renderTecnicas() {
-    var grid = document.getElementById("tecnicas-grid");
-    if (!grid) return;
-
+  function obterTecnicasFiltradas() {
     var termo = state.buscaTexto.trim().toLowerCase();
-    var filtradas = DATA.TECNICAS.filter(function (t) {
+    return DATA.TECNICAS.filter(function (t) {
       var bateGrupo = state.grupoFiltro === "todas" || t.grupo === state.grupoFiltro;
       if (!bateGrupo) return false;
       if (!termo) return true;
       var texto = (t.nome + " " + t.traducao + " " + t.execucao + " " + t.grupoLabel + " " + (t.katas || "")).toLowerCase();
       return texto.indexOf(termo) !== -1;
     });
+  }
+
+  function renderTecnicas() {
+    var grid = document.getElementById("tecnicas-grid");
+    if (!grid) return;
+
+    var filtradas = obterTecnicasFiltradas();
 
     if (!filtradas.length) {
       grid.innerHTML =
@@ -437,7 +648,12 @@
   function renderDetalheTecnica() {
     var painel = document.getElementById("tecnica-detalhe");
     if (!painel) return;
-    var t = DATA.TECNICAS.find(function (item) { return item.id === state.tecnicaAtivaId; }) || DATA.TECNICAS[0];
+    var filtradas = obterTecnicasFiltradas();
+    var listaNav = filtradas.length ? filtradas : DATA.TECNICAS;
+    var idxAtual = listaNav.findIndex(function (item) { return item.id === state.tecnicaAtivaId; });
+    if (idxAtual < 0) idxAtual = 0;
+    var t = listaNav[idxAtual];
+    state.tecnicaAtivaId = t.id;
 
     var midiaHtml = "";
     if (state.tecnicaModoMidia === "foto") {
@@ -493,6 +709,11 @@
       '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "foto" ? "is-active" : "") + '" data-midia="foto">Fotografia Real</button>' +
       "</div>" +
       midiaHtml +
+      '<div class="passos-controles">' +
+      '  <button type="button" class="btn-secundario" id="btn-tec-ant" ' + (idxAtual === 0 ? "disabled" : "") + ">← Anterior</button>" +
+      '  <strong class="tabular">' + (idxAtual + 1) + " / " + listaNav.length + "</strong>" +
+      '  <button type="button" class="btn-secundario" id="btn-tec-prox" ' + (idxAtual >= listaNav.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
+      "</div>" +
       "<p><strong>Execução:</strong> " + t.execucao + "</p>" +
       (t.katas ? "<p style='font-size:13px;color:var(--ouro-texto);font-weight:600;'><strong>Presente nos Katas:</strong> " + t.katas + "</p>" : "") +
       '<h3 style="font-size:17px;">Pontos-Chave (Kyohan)</h3>' +
@@ -535,6 +756,25 @@
       btnVoltarSvg.addEventListener("click", function () {
         state.tecnicaModoMidia = "svg";
         renderDetalheTecnica();
+      });
+    }
+
+    var btnTecAnt = document.getElementById("btn-tec-ant");
+    var btnTecProx = document.getElementById("btn-tec-prox");
+    if (btnTecAnt) {
+      btnTecAnt.addEventListener("click", function () {
+        if (idxAtual > 0) {
+          state.tecnicaAtivaId = listaNav[idxAtual - 1].id;
+          renderTecnicas();
+        }
+      });
+    }
+    if (btnTecProx) {
+      btnTecProx.addEventListener("click", function () {
+        if (idxAtual < listaNav.length - 1) {
+          state.tecnicaAtivaId = listaNav[idxAtual + 1].id;
+          renderTecnicas();
+        }
       });
     }
   }
@@ -643,48 +883,32 @@
     var passoAtual = passos[state.kataPassoIdx];
 
     var corpoSubAba = "";
-    if (state.kataSubAba === "video") {
-      var ytId = extrairYoutubeId(k.videoUrl);
-      var avisoOffline = !navigator.onLine
-        ? '<p style="color:var(--erro);font-weight:700;margin-bottom:6px;">Sem ligação à internet neste momento.</p>'
-        : "";
+    var ytId = extrairYoutubeId(k.videoUrl);
+    var avisoOffline = !navigator.onLine
+      ? '<p style="color:#ffd166;font-weight:700;margin:0 0 8px;">Sem ligação à internet neste momento.</p>'
+      : "";
 
-      if (ytId) {
-        if (!navigator.onLine) {
-          corpoSubAba =
-            '<div class="midia-palco">' +
-            '  <div class="midia-fallback">' +
-            avisoOffline +
-            "    <strong>Vídeo do YouTube indisponível offline</strong>" +
-            "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Conecte-se à internet para assistir ao vídeo de <strong>" + k.nome + "</strong>. O Mapa Embusen e todos os " + passos.length + " passos continuam disponíveis offline.</p>" +
-            "  </div>" +
-            "</div>";
-        } else {
-          corpoSubAba =
-            '<div class="midia-palco">' +
-            '  <div class="youtube-embed-wrap">' +
-            '    <iframe src="https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0" title="Vídeo do Kata ' + k.nome + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>' +
-            "  </div>" +
-            '  <div class="video-barra-link">' +
-            "    <span>Reprodução via YouTube</span>" +
-            '    <a href="' + k.videoUrl + '" target="_blank" rel="noopener noreferrer" class="link-acao">Abrir no YouTube ↗</a>' +
-            "  </div>" +
-            "</div>";
-        }
-      } else {
-        corpoSubAba =
-          '<div class="midia-palco">' +
-          '  <video controls playsinline preload="metadata" class="kata-video-player" id="kata-video-el">' +
-          '    <source src="' + k.videoUrl + '" type="video/mp4">' +
-          "  </video>" +
-          '  <div class="midia-fallback" id="kata-video-fallback" hidden>' +
-          avisoOffline +
-          "    <strong>Vídeo do Kata ainda não disponível</strong>" +
-          "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Adicione o ficheiro MP4 do kata na pasta abaixo (ou adicione o link do YouTube em js/data.js). O Embusen e os passos continuam 100% funcionais offline.</p>" +
-          "    <code>" + k.videoUrl + "</code>" +
-          "  </div>" +
-          "</div>";
-      }
+    if (state.kataSubAba === "video") {
+      var kiaiRef = (k.kiais && k.kiais.length) ? k.kiais[0] : 1;
+      var origemLabel = ytId ? "Vídeo integrado · Reprodução no aplicativo" : "Vídeo do Dojo · Reprodução no aplicativo";
+      corpoSubAba =
+        '<div class="midia-palco" id="kata-video-stage">' +
+        '  <div class="kata-video-capa" id="kata-video-capa">' +
+        '    <div class="kata-capa-bg-kanji" aria-hidden="true">' + k.kanji + "</div>" +
+        '    <div class="kata-capa-embusen" aria-hidden="true">' +
+        construirSvgEmbusen(k, kiaiRef) +
+        "    </div>" +
+        '    <div class="kata-capa-overlay">' +
+        '      <span class="kata-capa-tag">' + k.nivelLabel + " · " + k.faixaRecomendada + "</span>" +
+        '      <h3 class="kata-capa-titulo">' + k.nome + "</h3>" +
+        '      <p class="kata-capa-meta">' + passos.length + " movimentos · " + origemLabel + "</p>" +
+        '      <button type="button" class="btn-play-capa" id="btn-kata-play">' +
+        '        <span class="play-triangulo" aria-hidden="true">▶</span>' +
+        "        <span>Reproduzir Vídeo do Kata</span>" +
+        "      </button>" +
+        "    </div>" +
+        "  </div>" +
+        "</div>";
     } else if (state.kataSubAba === "passos") {
       corpoSubAba =
         '<div class="passos-controles">' +
@@ -765,20 +989,71 @@
       });
     });
 
-    var videoEl = document.getElementById("kata-video-el");
-    var videoFb = document.getElementById("kata-video-fallback");
-    if (videoEl && videoFb) {
-      var sourceEl = videoEl.querySelector("source");
-      var falhou = function () {
-        videoEl.hidden = true;
-        videoFb.hidden = false;
-      };
-      videoEl.addEventListener("error", falhou);
-      if (sourceEl) sourceEl.addEventListener("error", falhou);
-      // Testa disponibilidade leve se o navegador demorar ou estiver offline
-      if (!navigator.onLine) {
-        fetch(k.videoUrl, { method: "HEAD" }).catch(falhou);
-      }
+    var btnPlayCapa = document.getElementById("btn-kata-play");
+    var videoStage = document.getElementById("kata-video-stage");
+    if (btnPlayCapa && videoStage) {
+      btnPlayCapa.addEventListener("click", function () {
+        if (ytId) {
+          if (!navigator.onLine) {
+            videoStage.innerHTML =
+              '<div class="midia-fallback">' +
+              avisoOffline +
+              "  <strong>Vídeo indisponível offline</strong>" +
+              "  <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Conecte-se à internet para reproduzir o vídeo de <strong>" + k.nome + "</strong> dentro do aplicativo. O Mapa Embusen e todos os " + passos.length + " passos continuam disponíveis offline.</p>" +
+              '  <button type="button" class="btn-secundario" id="btn-kata-voltar-capa" style="margin-top:12px;">Voltar à capa</button>' +
+              "</div>";
+          } else {
+            videoStage.innerHTML =
+              '<div class="youtube-embed-wrap">' +
+              '  <iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Vídeo do Kata ' + k.nome + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+              "</div>" +
+              '<div class="video-barra-link">' +
+              "  <span>A reproduzir dentro do aplicativo</span>" +
+              '  <button type="button" class="link-acao" id="btn-kata-voltar-capa">Mostrar capa</button>' +
+              "</div>";
+          }
+          var voltarBtn = document.getElementById("btn-kata-voltar-capa");
+          if (voltarBtn) voltarBtn.addEventListener("click", renderDetalheKata);
+        } else {
+          videoStage.innerHTML =
+            '<video controls playsinline autoplay preload="auto" class="kata-video-player" id="kata-video-el">' +
+            '  <source src="' + k.videoUrl + '" type="video/mp4">' +
+            "</video>" +
+            '<div class="midia-fallback" id="kata-video-fallback" hidden>' +
+            avisoOffline +
+            "  <strong>Vídeo do Kata ainda não disponível</strong>" +
+            "  <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Adicione o ficheiro MP4 do kata na pasta abaixo (ou adicione o link do vídeo em js/data.js). O Embusen e os passos continuam 100% funcionais offline.</p>" +
+            "  <code>" + k.videoUrl + "</code>" +
+            '  <div><button type="button" class="btn-secundario" id="btn-kata-voltar-capa" style="margin-top:12px;">Voltar à capa</button></div>' +
+            "</div>" +
+            '<div class="video-barra-link" id="kata-video-bar">' +
+            "  <span>A reproduzir dentro do aplicativo</span>" +
+            '  <button type="button" class="link-acao" id="btn-kata-voltar-capa-local">Mostrar capa</button>' +
+            "</div>";
+
+          var videoEl = document.getElementById("kata-video-el");
+          var videoFb = document.getElementById("kata-video-fallback");
+          var videoBar = document.getElementById("kata-video-bar");
+          var voltarLocal = document.getElementById("btn-kata-voltar-capa-local");
+          if (voltarLocal) voltarLocal.addEventListener("click", renderDetalheKata);
+
+          if (videoEl && videoFb) {
+            var sourceEl = videoEl.querySelector("source");
+            var falhou = function () {
+              videoEl.hidden = true;
+              if (videoBar) videoBar.hidden = true;
+              videoFb.hidden = false;
+              var voltarFb = document.getElementById("btn-kata-voltar-capa");
+              if (voltarFb) voltarFb.addEventListener("click", renderDetalheKata);
+            };
+            videoEl.addEventListener("error", falhou);
+            if (sourceEl) sourceEl.addEventListener("error", falhou);
+            if (!navigator.onLine) {
+              fetch(k.videoUrl, { method: "HEAD" }).catch(falhou);
+            }
+          }
+        }
+      });
     }
   }
 
@@ -794,38 +1069,79 @@
     });
 
     if (state.teoriaSubAba === "numeracao") {
+      var numData = DATA.TEORIA.numeracao;
+      function montarTabelaNumeracao(titulo, subtitulo, linhas) {
+        return (
+          '<div class="painel-card numeracao-bloco">' +
+          '  <span class="rotulo-pequeno">' + subtitulo + "</span>" +
+          "  <h3>" + titulo + "</h3>" +
+          '  <div class="tabela-wrap">' +
+          '    <table class="tabela-dojo">' +
+          "      <thead><tr><th>Nº</th><th>Kanji</th><th>Japonês</th><th>Pronúncia</th><th>Aplicação no Karaté</th></tr></thead>" +
+          "      <tbody>" +
+          linhas.map(function (n) {
+            return (
+              "<tr>" +
+              '  <td class="tabular"><strong>' + n.num + "</strong></td>" +
+              '  <td class="kanji-cel">' + n.kanji + "</td>" +
+              "  <td><strong>" + n.romaji + "</strong></td>" +
+              "  <td>" + n.pronuncia + "</td>" +
+              "  <td>" + n.uso + "</td>" +
+              "</tr>"
+            );
+          }).join("") +
+          "      </tbody>" +
+          "    </table>" +
+          "  </div>" +
+          "</div>"
+        );
+      }
+
       box.innerHTML =
-        '<div class="painel-card">' +
+        '<div class="painel-card" style="margin-bottom:16px;">' +
         '  <span class="rotulo-pequeno">Contagem Oficial do Dojo</span>' +
-        "  <h2>Numeração Japonesa e Tradução</h2>" +
-        '  <p style="color:var(--tinta-suave);">Usada para contar golpes no Kihon, nomear a ordem dos Katas (Shodan a Rokudan) e marcar graduações Kyu e Dan.</p>' +
-        '  <div class="tabela-wrap">' +
-        '    <table class="tabela-dojo">' +
-        "      <thead><tr><th>Nº</th><th>Kanji</th><th>Japonês</th><th>Pronúncia</th><th>Aplicação no Karaté</th></tr></thead>" +
-        "      <tbody>" +
-        DATA.TEORIA.numeracao.map(function (n) {
-          return (
-            "<tr>" +
-            '  <td class="tabular"><strong>' + n.num + "</strong></td>" +
-            '  <td class="kanji-cel">' + n.kanji + "</td>" +
-            "  <td><strong>" + n.romaji + "</strong></td>" +
-            "  <td>" + n.pronuncia + "</td>" +
-            "  <td>" + n.uso + "</td>" +
-            "</tr>"
-          );
-        }).join("") +
-        "      </tbody>" +
-        "    </table>" +
-        "  </div>" +
-        "</div>";
+        "  <h2>Numeração Japonesa (1 a 1000)</h2>" +
+        '  <p style="color:var(--tinta-suave);margin-bottom:0;">Contagem passo a passo de 1 a 30, dezenas até 100 (Hyaku), centenas até 1000 (Sen) e graus Kyu/Dan.</p>' +
+        "</div>" +
+        montarTabelaNumeracao("Contagem de 1 a 30", "Unidades e Dezenas Iniciais (Ichi a San-ju)", numData.ate30 || []) +
+        montarTabelaNumeracao("Dezenas de 40 até 100", "Múltiplos de Dez (Yon-ju a Hyaku)", numData.dezenas100 || []) +
+        montarTabelaNumeracao("Centenas de 200 até 1000", "Contagem Avançada (Ni-hyaku a Sen)", numData.centenas1000 || []) +
+        montarTabelaNumeracao("Graus do Dojo (Kyu e Dan)", "Ordem das Faixas e Katas", numData.graus || []);
       return;
     }
 
     if (state.teoriaSubAba === "historia") {
+      var fnk = DATA.TEORIA.funakoshi;
+      var blocoFunakoshi = fnk
+        ? '<div class="painel-card funakoshi-box" style="margin-bottom:18px;">' +
+          '  <span class="rotulo-pequeno">' + fnk.subtitulo + "</span>" +
+          "  <h2>" + fnk.titulo + "</h2>" +
+          '  <p class="funakoshi-resumo">' + fnk.resumo + "</p>" +
+          '  <div class="funakoshi-topicos">' +
+          fnk.topicos.map(function (t) {
+            return (
+              '<article class="funakoshi-topico">' +
+              "  <h3>" + t.titulo + "</h3>" +
+              "  <p>" + t.texto + "</p>" +
+              "</article>"
+            );
+          }).join("") +
+          "  </div>" +
+          '  <div class="preceitos-box">' +
+          '    <span class="rotulo-pequeno">Filosofia Niju Kun</span>' +
+          "    <h3>Destaques dos 20 Preceitos de Funakoshi</h3>" +
+          '    <ul class="preceitos-lista">' +
+          fnk.preceitosDestaque.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
+          "    </ul>" +
+          "  </div>" +
+          "</div>"
+        : "";
+
       box.innerHTML =
+        blocoFunakoshi +
         '<div class="painel-card">' +
         '  <span class="rotulo-pequeno">De Okinawa ao Dojo Moderno</span>' +
-        "  <h2>História do Karaté Shotokan</h2>" +
+        "  <h2>Linha do Tempo: História do Karaté Shotokan</h2>" +
         '  <div class="timeline-dojo">' +
         DATA.TEORIA.historiaShotokan.map(function (h) {
           return (
@@ -866,6 +1182,39 @@
         '  <ul class="lista-pontos">' +
         est.outrosNotaveis.map(function (o) { return "<li>" + o + "</li>"; }).join("") +
         "  </ul>" +
+        "</div>";
+      return;
+    }
+
+    if (state.teoriaSubAba === "dojokun" && DATA.TEORIA.dojoKun) {
+      var dk = DATA.TEORIA.dojoKun;
+      box.innerHTML =
+        '<div class="painel-card dojo-kun-hero" style="margin-bottom:18px;">' +
+        '  <div class="dojo-kun-cabecalho">' +
+        "    <div>" +
+        '      <span class="rotulo-pequeno">' + dk.subtitulo + "</span>" +
+        "      <h2>" + dk.titulo + "</h2>" +
+        "    </div>" +
+        '    <span class="dojo-kun-kanji" aria-label="Dojo Kun em Kanji">' + dk.kanji + "</span>" +
+        "  </div>" +
+        '  <p style="margin:0 0 12px;color:var(--tinta-suave);line-height:1.55;">' + dk.intro + "</p>" +
+        '  <div class="dojo-kun-nota">' + dk.regraOuro + "</div>" +
+        "</div>" +
+        '<div class="dojo-kun-lista">' +
+        dk.preceitos.map(function (p) {
+          return (
+            '<article class="painel-card dojo-kun-card">' +
+            '  <div class="dojo-kun-card-topo">' +
+            '    <span class="dojo-kun-badge">' + p.ordem + "</span>" +
+            '    <span class="dojo-kun-jp-kanji">' + p.kanji + "</span>" +
+            "  </div>" +
+            '  <h3 class="dojo-kun-traducao">' + p.traducao + "</h3>" +
+            '  <p class="dojo-kun-romaji"><strong>Japonês:</strong> ' + p.japones + "</p>" +
+            '  <p class="dojo-kun-pronuncia"><strong>Pronúncia:</strong> ' + p.pronuncia + "</p>" +
+            '  <p class="dojo-kun-significado">' + p.significado + "</p>" +
+            "</article>"
+          );
+        }).join("") +
         "</div>";
       return;
     }
@@ -1031,6 +1380,12 @@
      ======================================================================== */
   function iniciarEventos() {
     document.addEventListener("click", function (ev) {
+      var voltarBtn = ev.target.closest("[data-voltar-aba]");
+      if (voltarBtn) {
+        voltarAbaAnterior();
+        return;
+      }
+
       var nav = ev.target.closest("[data-nav-aba]");
       if (nav) {
         irParaAba(nav.getAttribute("data-nav-aba"));
