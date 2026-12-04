@@ -2,7 +2,7 @@
   "name": "C.D. Arsénio Shotokan — Guia Técnico",
   "short_name": "C.D. Arsénio",
   "description": "Guia Técnico de Karaté Shotokan da Academia C.D. Arsénio: Bases (Dachi), Ataques, Defesas, Katas Taikyoku 1-5, Heian 1-5 e Superiores.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

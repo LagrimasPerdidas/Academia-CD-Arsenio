@@ -1,18 +1,18 @@
 /**
  * Service Worker — C.D. Arsénio Shotokan (Guia Técnico PWA)
  * Estratégia:
- * - App Shell (HTML, CSS, JS, logo, ícones): Cache-First com atualização em background.
- * - Fotografias leves de técnicas: Stale-While-Revalidate (guardadas em cache separado).
- * - Vídeos MP4/streams de Katas: Network-First / Pass-through sem estourar o armazenamento móvel
- *   nem bloquear a instalação offline do PWA.
+ * - Nunca devolve nem guarda respostas `redirected: true` em navegações
+ *   (evita ERR_FAILED no Chrome/Android ao abrir o app instalado).
+ * - App Shell: Cache-First com atualização em background + fallback limpo.
+ * - Fotografias leves: Stale-While-Revalidate em cache separado.
+ * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v10";
+const CACHE_SHELL = "cd-arsenio-shell-v11";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./css/sites-incriveis.css",
   "./css/styles.css",
@@ -25,12 +25,23 @@ const SHELL_ASSETS = [
   "./assets/icons/icon-512.png"
 ];
 
+function limparRedirecionamento(res) {
+  if (!res || !res.redirected) return res;
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: new Headers(res.headers)
+  });
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_SHELL).then((cache) => {
       return Promise.allSettled(
         SHELL_ASSETS.map((url) =>
-          cache.add(url).catch(() => null)
+          fetch(url, { cache: "no-store" })
+            .then((res) => (res && res.ok && !res.redirected ? cache.put(url, res) : null))
+            .catch(() => null)
         )
       );
     })
@@ -58,7 +69,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Vídeos de Katas ou requisições com Range: vão direto à rede para não encher cache
+  // Vídeos de Katas ou requisições com Range: vão direto à rede
   if (
     req.headers.get("range") ||
     url.pathname.includes("/assets/videos/") ||
@@ -75,6 +86,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Navegações (ex.: abrir o ícone do app instalado): garante resposta 200 sem redirect
+  if (req.mode === "navigate" && url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const limpa = limparRedirecionamento(res);
+          if (limpa && limpa.ok) {
+            const copy = limpa.clone();
+            caches.open(CACHE_SHELL).then((c) => c.put("./", copy));
+          }
+          return limpa;
+        })
+        .catch(() =>
+          caches.match("./").then((cached) => cached || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
   // Fotografias de técnicas: Cache sob demanda + atualização em segundo plano
   if (url.pathname.includes("/assets/fotos/")) {
     event.respondWith(
@@ -82,7 +112,7 @@ self.addEventListener("fetch", (event) => {
         cache.match(req).then((cached) => {
           const networkFetch = fetch(req)
             .then((res) => {
-              if (res && res.ok) {
+              if (res && res.ok && !res.redirected) {
                 cache.put(req, res.clone());
               }
               return res;
@@ -95,15 +125,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Shell da aplicação (mesma origem): Cache-First com fallback seguro para index.html
+  // Shell da aplicação (mesma origem): Cache-First seguro
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        if (cached) {
-          // Atualiza em segundo plano sem atrasar a resposta
+        if (cached && !cached.redirected) {
           fetch(req)
             .then((res) => {
-              if (res && res.ok) {
+              if (res && res.ok && !res.redirected) {
                 caches.open(CACHE_SHELL).then((c) => c.put(req, res));
               }
             })
@@ -112,18 +141,14 @@ self.addEventListener("fetch", (event) => {
         }
         return fetch(req)
           .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
+            const limpa = limparRedirecionamento(res);
+            if (limpa && limpa.ok) {
+              const copy = limpa.clone();
               caches.open(CACHE_SHELL).then((c) => c.put(req, copy));
             }
-            return res;
+            return limpa;
           })
-          .catch(() => {
-            if (req.mode === "navigate") {
-              return caches.match("./index.html");
-            }
-            return new Response("Offline", { status: 503 });
-          });
+          .catch(() => caches.match("./"));
       })
     );
   }
