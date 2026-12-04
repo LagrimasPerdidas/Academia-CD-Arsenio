@@ -1,0 +1,1131 @@
+/**
+ * C.D. Arsénio Shotokan — Controlador Principal da Aplicação PWA
+ * Integra:
+ * - Navegação mobile em 4 abas (Início, Técnicas, Katas, Treino/Quiz)
+ * - Movimento-assinatura sincronizado à rolagem (Lente de Alinhamento do Sensei)
+ * - Biblioteca de Técnicas (SVG Correto/Erro + Lente interativa + Foto real com fallback)
+ * - Estúdio de Katas (Taikyoku 1–5, Heian 1–5, Superiores: Vídeo, Mapa Embusen, Passos)
+ * - Modo Instrutor (Dojo) em ecrã inteiro com alto contraste
+ */
+
+(function () {
+  "use strict";
+
+  var DATA = window.DOJO_DATA;
+  if (!DATA) return;
+
+  var state = {
+    abaAtiva: "inicio",
+    grupoFiltro: "todas",
+    buscaTexto: "",
+    tecnicaAtivaId: DATA.TECNICAS[0].id,
+    tecnicaModoMidia: "svg",   // "svg" | "foto"
+    tecnicaModoPostura: "correto", // "correto" | "erro"
+    lenteProgresso: 100,       // 0 (erro) -> 100 (correto)
+
+    kataNivelFiltro: "todos",
+    kataAtivoId: DATA.KATAS[0].id,
+    kataSubAba: "embusen",     // "embusen" | "passos" | "video"
+    kataPassoIdx: 0,
+
+    teoriaSubAba: "termos",    // "termos" | "numeracao" | "historia" | "estilos"
+    teoriaBusca: "",
+
+    instrutorTipo: "kata",     // "kata" | "tecnica"
+    instrutorId: DATA.KATAS[0].id,
+    instrutorPassoIdx: 0
+  };
+
+  /* ========================================================================
+     1. Estado de Ligação & Service Worker
+     ======================================================================== */
+  function atualizarStatusConexao() {
+    var pill = document.getElementById("status-conexao");
+    if (!pill) return;
+    var online = navigator.onLine;
+    pill.classList.toggle("is-offline", !online);
+    var label = pill.querySelector(".status-label");
+    if (label) label.textContent = online ? "Online" : "Offline";
+  }
+
+  var promptInstalacao = null;
+  var appInstalado =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  function atualizarBotoesInstalar() {
+    ["btn-instalar-hero", "btn-instalar-rodape"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.toggle("is-instalado", appInstalado);
+      if (appInstalado) {
+        btn.textContent = "✓ App Instalado";
+      } else if (promptInstalacao) {
+        btn.textContent = id === "btn-instalar-hero" ? "↓ Instalar App Agora" : "↓ Instalar App no Telemóvel";
+      } else {
+        btn.textContent = id === "btn-instalar-hero" ? "↓ Instalar App" : "↓ Instalar App no Telemóvel";
+      }
+    });
+  }
+
+  function abrirModalInstalar() {
+    var modal = document.getElementById("modal-instalar");
+    var statusBox = document.getElementById("instalar-status-box");
+    var urlInput = document.getElementById("instalar-url-input");
+    var avisoHttps = document.getElementById("instalar-aviso-https");
+    if (!modal) return;
+
+    var urlAtual = window.location.href.split("#")[0];
+    if (urlInput) urlInput.value = urlAtual;
+
+    if (avisoHttps) {
+      var ehLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+      var ehHttps = window.location.protocol === "https:";
+      avisoHttps.textContent = ehHttps
+        ? "Ligação segura (HTTPS) ativa — este link pode ser partilhado com qualquer aluno para instalar no telemóvel."
+        : ehLocal
+          ? "Está em servidor local (localhost). Para instalar noutros telemóveis fora deste computador, publique a pasta num endereço HTTPS (ex.: Netlify, Cloudflare Pages ou domínio da academia)."
+          : "Para o instalador nativo funcionar no Android/iOS, o link precisa estar publicado em HTTPS.";
+    }
+
+    if (statusBox) {
+      if (appInstalado) {
+        statusBox.innerHTML = "<strong>✓ Aplicativo já instalado!</strong> Está a usar a versão PWA com suporte offline.";
+      } else if (promptInstalacao) {
+        statusBox.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
+          "  <span><strong>Instalação direta disponível</strong> neste navegador.</span>" +
+          '  <button type="button" class="btn-primario" id="btn-disparar-prompt-pwa">Instalar Agora →</button>' +
+          "</div>";
+      } else {
+        statusBox.innerHTML =
+          "<strong>Instale em 2 toques no seu navegador</strong> seguindo as instruções abaixo ou copie o link para abrir no telemóvel.";
+      }
+    }
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    var btnPrompt = document.getElementById("btn-disparar-prompt-pwa");
+    if (btnPrompt) {
+      btnPrompt.addEventListener("click", function () {
+        if (!promptInstalacao) return;
+        promptInstalacao.prompt();
+        promptInstalacao.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") {
+            appInstalado = true;
+            promptInstalacao = null;
+            atualizarBotoesInstalar();
+            fecharModalInstalar();
+          }
+        });
+      });
+    }
+  }
+
+  function fecharModalInstalar() {
+    var modal = document.getElementById("modal-instalar");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function iniciarInstalacaoPWA() {
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      promptInstalacao = e;
+      atualizarBotoesInstalar();
+    });
+
+    window.addEventListener("appinstalled", function () {
+      appInstalado = true;
+      promptInstalacao = null;
+      atualizarBotoesInstalar();
+      fecharModalInstalar();
+    });
+
+    ["btn-instalar-hero", "btn-instalar-rodape"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (promptInstalacao && !appInstalado) {
+          promptInstalacao.prompt();
+          promptInstalacao.userChoice.then(function (choice) {
+            if (choice && choice.outcome === "accepted") {
+              appInstalado = true;
+              promptInstalacao = null;
+              atualizarBotoesInstalar();
+            } else {
+              abrirModalInstalar();
+            }
+          });
+        } else {
+          abrirModalInstalar();
+        }
+      });
+    });
+
+    var btnFechar = document.getElementById("btn-fechar-instalar");
+    if (btnFechar) btnFechar.addEventListener("click", fecharModalInstalar);
+
+    var modal = document.getElementById("modal-instalar");
+    if (modal) {
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) fecharModalInstalar();
+      });
+    }
+
+    var btnCopiar = document.getElementById("btn-copiar-link-app");
+    if (btnCopiar) {
+      btnCopiar.addEventListener("click", function () {
+        var input = document.getElementById("instalar-url-input");
+        var texto = input ? input.value : window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).catch(function () { /* noop */ });
+        } else if (input) {
+          input.select();
+          document.execCommand("copy");
+        }
+        btnCopiar.textContent = "✓ Copiado!";
+        setTimeout(function () { btnCopiar.textContent = "Copiar Link"; }, 2200);
+      });
+    }
+
+    atualizarBotoesInstalar();
+  }
+
+  function registrarServiceWorker() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {
+          /* Em ambientes sem HTTPS/SW, o app segue funcionando normalmente */
+        });
+      });
+    }
+  }
+
+  /* ========================================================================
+     2. Navegação por Abas
+     ======================================================================== */
+  function irParaAba(aba) {
+    state.abaAtiva = aba;
+    ["inicio", "tecnicas", "katas", "teoria", "treino"].forEach(function (id) {
+      var sec = document.getElementById("view-" + id);
+      if (sec) sec.hidden = id !== aba;
+    });
+
+    // Garante fundo tatame claro e tinta escura fora das cenas escuras do Início
+    document.documentElement.style.setProperty("--fx-fundo", "#F3EDE0");
+    document.documentElement.style.setProperty("--fx-tinta", "#191613");
+
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(function (btn) {
+      var ativo = btn.getAttribute("data-nav-aba") === aba;
+      btn.classList.toggle("is-active", ativo);
+      if (ativo) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (aba === "inicio") {
+      window.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new Event("scroll"));
+    }
+  }
+
+  /* ========================================================================
+     3. Aba Início — Grupos, Destaque & Movimento-Assinatura (Scroll Lente)
+     ======================================================================== */
+  function renderInicio() {
+    var grid = document.getElementById("inicio-grupos-grid");
+    if (grid) {
+      grid.innerHTML = DATA.GRUPOS_TECNICOS.map(function (g) {
+        var qtd = DATA.TECNICAS.filter(function (t) { return t.grupo === g.id; }).length;
+        return (
+          '<button type="button" class="pilar-card" data-ir-grupo="' + g.id + '">' +
+          '  <div>' +
+          '    <div class="pilar-topo">' +
+          '      <span class="rotulo-pequeno">' + qtd + ' técnicas</span>' +
+          '      <span class="pilar-kanji" aria-hidden="true">' + g.kanji + "</span>" +
+          "    </div>" +
+          "    <h3>" + g.nome + "</h3>" +
+          "    <p>" + g.resumo + "</p>" +
+          "  </div>" +
+          '  <span class="pilar-rodape">Ver ilustrações →</span>' +
+          "</button>"
+        );
+      }).join("");
+
+      grid.querySelectorAll("[data-ir-grupo]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.grupoFiltro = btn.getAttribute("data-ir-grupo");
+          var primeira = DATA.TECNICAS.find(function (t) { return t.grupo === state.grupoFiltro; });
+          if (primeira) state.tecnicaAtivaId = primeira.id;
+          atualizarFiltrosTecnicasUI();
+          renderTecnicas();
+          irParaAba("tecnicas");
+        });
+      });
+    }
+
+    // Técnica em Destaque
+    var destaque = document.getElementById("inicio-tecnica-destaque");
+    if (destaque) {
+      var t = DATA.TECNICAS[0]; // Kiba-dachi como destaque inicial
+      destaque.innerHTML =
+        "<div>" +
+        '  <span class="eyebrow eyebrow-ouro">Técnica em Destaque · ' + t.grupoLabel + "</span>" +
+        "  <h3>" + t.nome + " <small style='font-size:16px;color:var(--ouro);'>(" + t.kanji + ")</small></h3>" +
+        "  <p>" + t.execucao + "</p>" +
+        '  <button type="button" class="btn-ouro-pequeno" data-abrir-tecnica="' + t.id + '">Abrir Ficha Completa →</button>' +
+        "</div>" +
+        '<div class="destaque-svg-wrap">' + t.svgCorreto + "</div>";
+    }
+  }
+
+  function iniciarMovimentoAssinaturaScroll() {
+    var cena = document.getElementById("cena-pico-lente");
+    var camadaErro = document.getElementById("lente-camada-erro");
+    var camadaCorreta = document.getElementById("lente-camada-correta");
+    var feixe = document.getElementById("lente-feixe");
+    var pctEl = document.getElementById("pico-lente-pct");
+    var barraEl = document.getElementById("pico-lente-barra");
+    if (!cena || !camadaErro || !camadaCorreta || !feixe) return;
+
+    var STORAGE_PICO = "cd_arsenio_pico_ultimo_v1";
+    var pool = DATA.TECNICAS;
+    var ultimoId = "";
+    try {
+      ultimoId = localStorage.getItem(STORAGE_PICO) || "";
+    } catch (e) {
+      ultimoId = "";
+    }
+
+    function escolherTecnicaDiferente(anteriorId) {
+      var candidatas = pool.filter(function (t) { return t.id !== anteriorId; });
+      if (!candidatas.length) candidatas = pool;
+      return candidatas[Math.floor(Math.random() * candidatas.length)];
+    }
+
+    var tecnicaAtual = escolherTecnicaDiferente(ultimoId);
+
+    function aplicarTecnicaPico(t) {
+      tecnicaAtual = t;
+      try {
+        localStorage.setItem(STORAGE_PICO, t.id);
+      } catch (e) { /* noop */ }
+
+      camadaErro.innerHTML = t.svgErro;
+      camadaCorreta.innerHTML = t.svgCorreto;
+
+      var nomeEl = document.getElementById("pico-tec-nome");
+      var kanjiEl = document.getElementById("pico-tec-kanji");
+      var angEl = document.getElementById("pico-tec-angulo");
+      var btnAbrir = document.getElementById("btn-pico-abrir-tecnica");
+      if (nomeEl) nomeEl.textContent = t.nome;
+      if (kanjiEl) kanjiEl.textContent = t.kanji;
+      if (angEl) angEl.textContent = t.guiaAlinhamento.anguloTexto;
+      if (btnAbrir) btnAbrir.setAttribute("data-abrir-tecnica", t.id);
+
+      var e1t = document.getElementById("pico-etapa-1-titulo");
+      var e1p = document.getElementById("pico-etapa-1-texto");
+      var e2t = document.getElementById("pico-etapa-2-titulo");
+      var e2p = document.getElementById("pico-etapa-2-texto");
+      var e3t = document.getElementById("pico-etapa-3-titulo");
+      var e3p = document.getElementById("pico-etapa-3-texto");
+      if (e1t) e1t.textContent = t.nome + " — Erro Comum";
+      if (e1p) e1p.textContent = t.guiaAlinhamento.erroNota;
+      if (e2t) e2t.textContent = t.guiaAlinhamento.titulo;
+      if (e2p) e2p.textContent = t.pontosChave[0] || t.execucao;
+      if (e3t) e3t.textContent = t.nome + " — Postura Correta";
+      if (e3p) e3p.textContent = t.guiaAlinhamento.corretoNota;
+    }
+
+    aplicarTecnicaPico(tecnicaAtual);
+
+    var btnTrocar = document.getElementById("btn-pico-trocar");
+    if (btnTrocar) {
+      btnTrocar.addEventListener("click", function () {
+        aplicarTecnicaPico(escolherTecnicaDiferente(tecnicaAtual.id));
+      });
+    }
+
+    function sincronizarLente() {
+      var reduzido = document.documentElement.classList.contains("fx-reduzido");
+      var prog = reduzido
+        ? 1
+        : parseFloat(getComputedStyle(cena).getPropertyValue("--progresso") || "0");
+      if (isNaN(prog)) prog = 0;
+
+      // Entre 0.12 e 0.84 do scroll da cena fixa, a lente varre do Erro (0%) para Correta (100%)
+      var t = Math.max(0, Math.min(1, (prog - 0.12) / 0.72));
+      var pct = Math.round(t * 100);
+      camadaCorreta.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
+      feixe.style.left = pct + "%";
+
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (barraEl) barraEl.style.width = pct + "%";
+    }
+
+    window.addEventListener("scroll", function () {
+      requestAnimationFrame(sincronizarLente);
+    }, { passive: true });
+    window.addEventListener("resize", sincronizarLente);
+    sincronizarLente();
+  }
+
+  /* ========================================================================
+     4. Aba Técnicas
+     ======================================================================== */
+  function atualizarFiltrosTecnicasUI() {
+    document.querySelectorAll("#tecnicas-filtros .pill").forEach(function (pill) {
+      pill.classList.toggle("is-active", pill.getAttribute("data-grupo") === state.grupoFiltro);
+    });
+  }
+
+  function renderTecnicas() {
+    var grid = document.getElementById("tecnicas-grid");
+    if (!grid) return;
+
+    var termo = state.buscaTexto.trim().toLowerCase();
+    var filtradas = DATA.TECNICAS.filter(function (t) {
+      var bateGrupo = state.grupoFiltro === "todas" || t.grupo === state.grupoFiltro;
+      if (!bateGrupo) return false;
+      if (!termo) return true;
+      var texto = (t.nome + " " + t.traducao + " " + t.execucao + " " + t.grupoLabel + " " + (t.katas || "")).toLowerCase();
+      return texto.indexOf(termo) !== -1;
+    });
+
+    if (!filtradas.length) {
+      grid.innerHTML =
+        '<div class="painel-card" style="grid-column:1/-1;"><p>Nenhuma técnica encontrada para “' +
+        state.buscaTexto +
+        '”. Tente outro termo ou limpe os filtros.</p></div>';
+      return;
+    }
+
+    if (!filtradas.some(function (t) { return t.id === state.tecnicaAtivaId; })) {
+      state.tecnicaAtivaId = filtradas[0].id;
+    }
+
+    grid.innerHTML = filtradas.map(function (t) {
+      var sel = t.id === state.tecnicaAtivaId ? " is-selected" : "";
+      return (
+        '<button type="button" class="tecnica-card' + sel + '" data-tecnica-id="' + t.id + '">' +
+        '  <div class="tecnica-card-thumb">' + t.svgCorreto + "</div>" +
+        "  <div>" +
+        '    <span class="rotulo-pequeno">' + t.grupoLabel + "</span>" +
+        "    <h3>" + t.nome + "</h3>" +
+        "    <small>" + t.traducao + "</small>" +
+        "  </div>" +
+        "</button>"
+      );
+    }).join("");
+
+    grid.querySelectorAll("[data-tecnica-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tecnicaAtivaId = btn.getAttribute("data-tecnica-id");
+        renderTecnicas();
+        if (window.innerWidth <= 900) {
+          document.getElementById("tecnica-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    renderDetalheTecnica();
+  }
+
+  function renderDetalheTecnica() {
+    var painel = document.getElementById("tecnica-detalhe");
+    if (!painel) return;
+    var t = DATA.TECNICAS.find(function (item) { return item.id === state.tecnicaAtivaId; }) || DATA.TECNICAS[0];
+
+    var midiaHtml = "";
+    if (state.tecnicaModoMidia === "foto") {
+      midiaHtml =
+        '<div class="midia-palco">' +
+        '  <img src="' + t.fotoUrl + '" alt="Fotografia real de ' + t.nome + '" class="foto-real-img" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">' +
+        '  <div class="midia-fallback" hidden>' +
+        "    <strong>Fotografia ainda não adicionada</strong>" +
+        "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Guarde a foto real da academia no caminho abaixo para vê-la aqui automaticamente (inclusive offline após carregar):</p>" +
+        "    <code>" + t.fotoUrl + "</code>" +
+        '    <div style="margin-top:12px;">' +
+        '      <button type="button" class="btn-secundario" id="btn-voltar-svg">Ver Ilustração SVG</button>' +
+        "    </div>" +
+        "  </div>" +
+        "</div>";
+    } else {
+      // Modo SVG com Lente de Alinhamento do Sensei (sobreposição proporcional entre Erro e Correto)
+      var opCorreto = (state.lenteProgresso / 100).toFixed(2);
+      var opErro = (1 - state.lenteProgresso / 100).toFixed(2);
+      var mostrarCorreto = state.tecnicaModoPostura === "correto";
+      var notaLente = state.lenteProgresso >= 55 ? t.guiaAlinhamento.corretoNota : t.guiaAlinhamento.erroNota;
+
+      midiaHtml =
+        '<div class="segmento-tabs" role="group" aria-label="Alternar Postura">' +
+        '  <button type="button" class="seg-btn ' + (mostrarCorreto ? "is-active" : "") + '" data-postura="correto">Postura Correta</button>' +
+        '  <button type="button" class="seg-btn is-erro ' + (!mostrarCorreto ? "is-active" : "") + '" data-postura="erro">Erro Comum</button>' +
+        "</div>" +
+        '<div class="midia-palco" style="min-height:220px;">' +
+        '  <div style="opacity:' + opErro + ';transition:opacity 0.2s;">' + t.svgErro + "</div>" +
+        '  <div style="position:absolute;inset:0;opacity:' + opCorreto + ';transition:opacity 0.2s;">' + t.svgCorreto + "</div>" +
+        "</div>" +
+        '<div class="lente-controle-box">' +
+        '  <div class="lente-controle-topo">' +
+        "    <span>Lente do Sensei: " + t.guiaAlinhamento.titulo + "</span>" +
+        '    <span class="rotulo-pequeno" style="color:var(--ouro-texto);">' + t.guiaAlinhamento.anguloTexto + "</span>" +
+        "  </div>" +
+        '  <input type="range" min="0" max="100" value="' + state.lenteProgresso + '" class="lente-slider" id="slider-lente-tecnica" aria-label="Deslizar entre Erro Comum e Postura Correta">' +
+        '  <p class="lente-nota" id="lente-nota-tecnica">' + notaLente + "</p>" +
+        "</div>";
+    }
+
+    painel.innerHTML =
+      '<div class="detalhe-topo">' +
+      "  <div>" +
+      '    <span class="eyebrow">' + t.grupoLabel + " · " + t.faixa + "</span>" +
+      "    <h2>" + t.nome + "</h2>" +
+      "    <p style='margin:0;color:var(--tinta-suave);font-size:14px;'>" + t.traducao + "</p>" +
+      "  </div>" +
+      '  <span class="detalhe-kanji">' + t.kanji + "</span>" +
+      "</div>" +
+      '<div class="segmento-tabs" role="group" aria-label="Modo de visualização">' +
+      '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "svg" ? "is-active" : "") + '" data-midia="svg">Ilustração SVG</button>' +
+      '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "foto" ? "is-active" : "") + '" data-midia="foto">Fotografia Real</button>' +
+      "</div>" +
+      midiaHtml +
+      "<p><strong>Execução:</strong> " + t.execucao + "</p>" +
+      (t.katas ? "<p style='font-size:13px;color:var(--ouro-texto);font-weight:600;'><strong>Presente nos Katas:</strong> " + t.katas + "</p>" : "") +
+      '<h3 style="font-size:17px;">Pontos-Chave (Kyohan)</h3>' +
+      '<ul class="lista-pontos">' +
+      t.pontosChave.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
+      "</ul>" +
+      '<div class="bloco-erros">' +
+      '  <strong style="color:var(--erro);font-size:14px;">Erros a Evitar:</strong>' +
+      '  <ul class="lista-pontos" style="margin:6px 0 0;">' +
+      t.errosEvitar.map(function (e) { return "<li>" + e + "</li>"; }).join("") +
+      "  </ul>" +
+      "</div>";
+
+    painel.querySelectorAll("[data-midia]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tecnicaModoMidia = btn.getAttribute("data-midia");
+        renderDetalheTecnica();
+      });
+    });
+
+    painel.querySelectorAll("[data-postura]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tecnicaModoPostura = btn.getAttribute("data-postura");
+        state.lenteProgresso = state.tecnicaModoPostura === "correto" ? 100 : 0;
+        renderDetalheTecnica();
+      });
+    });
+
+    var slider = document.getElementById("slider-lente-tecnica");
+    if (slider) {
+      slider.addEventListener("input", function () {
+        state.lenteProgresso = parseInt(slider.value, 10);
+        state.tecnicaModoPostura = state.lenteProgresso >= 50 ? "correto" : "erro";
+        renderDetalheTecnica();
+      });
+    }
+
+    var btnVoltarSvg = document.getElementById("btn-voltar-svg");
+    if (btnVoltarSvg) {
+      btnVoltarSvg.addEventListener("click", function () {
+        state.tecnicaModoMidia = "svg";
+        renderDetalheTecnica();
+      });
+    }
+  }
+
+  /* ========================================================================
+     5. Aba Katas (Taikyoku 1–5, Heian 1–5, Superiores)
+     ======================================================================== */
+  function atualizarFiltrosKatasUI() {
+    document.querySelectorAll("#katas-niveis .pill").forEach(function (pill) {
+      pill.classList.toggle("is-active", pill.getAttribute("data-nivel") === state.kataNivelFiltro);
+    });
+  }
+
+  function renderKatas() {
+    var lista = document.getElementById("katas-lista");
+    if (!lista) return;
+
+    var niveis = [
+      { id: "iniciacao", titulo: "Iniciação · Série Taikyoku Completa (1 a 6)" },
+      { id: "formacao", titulo: "Formação · Série Heian (1 a 5)" },
+      { id: "superiores", titulo: "Superiores · Sentei & Avançados (21 Katas)" }
+    ];
+
+    var katasVisiveis = DATA.KATAS.filter(function (k) {
+      return state.kataNivelFiltro === "todos" || k.nivel === state.kataNivelFiltro;
+    });
+
+    if (!katasVisiveis.some(function (k) { return k.id === state.kataAtivoId; })) {
+      state.kataAtivoId = katasVisiveis[0].id;
+      state.kataPassoIdx = 0;
+    }
+
+    var html = "";
+    niveis.forEach(function (nv) {
+      var grupo = katasVisiveis.filter(function (k) { return k.nivel === nv.id; });
+      if (!grupo.length) return;
+      html += '<div class="kata-grupo-titulo">' + nv.titulo + "</div>";
+      grupo.forEach(function (k) {
+        var sel = k.id === state.kataAtivoId ? " is-selected" : "";
+        html +=
+          '<button type="button" class="kata-item-card' + sel + '" data-kata-id="' + k.id + '">' +
+          '  <div class="kata-item-topo">' +
+          "    <h3>" + k.nome + "</h3>" +
+          '    <span class="detalhe-kanji" style="font-size:16px;">' + k.kanji + "</span>" +
+          "  </div>" +
+          '  <div class="kata-meta">' + k.faixaRecomendada + " · " + k.movimentos + " mov. · " + k.kiais.length + " Kiais</div>" +
+          '  <p class="kata-diferenca"><strong>Foco:</strong> ' + k.diferencaChave + "</p>" +
+          "</button>";
+      });
+    });
+
+    lista.innerHTML = html;
+    lista.querySelectorAll("[data-kata-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.kataAtivoId = btn.getAttribute("data-kata-id");
+        state.kataPassoIdx = 0;
+        renderKatas();
+        if (window.innerWidth <= 900) {
+          document.getElementById("kata-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    renderDetalheKata();
+  }
+
+  function construirSvgEmbusen(kata, passoAtualNum) {
+    var pontosHtml = kata.embusen.pontos.map(function (pt) {
+      var ativo = pt.passo === passoAtualNum;
+      var raio = ativo ? 10 : pt.kiai ? 7 : 4.5;
+      var fill = ativo ? "#F5C400" : pt.kiai ? "#E06D5E" : "#F3EDE0";
+      var stroke = ativo ? "#FFFFFF" : "#161310";
+      return (
+        "<g>" +
+        '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="' + raio + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>' +
+        (pt.kiai
+          ? '<text x="' + pt.x + '" y="' + (pt.y - 13) + '" fill="#F5C400" font-size="10" font-weight="700" text-anchor="middle">KIAI (' + pt.passo + ")</text>"
+          : "") +
+        "</g>"
+      );
+    }).join("");
+
+    return (
+      '<svg viewBox="' + kata.embusen.viewBox + '" class="embusen-svg" role="img" aria-label="Mapa Embusen de ' + kata.nome + '">' +
+      '<line x1="130" y1="20" x2="130" y2="200" stroke="rgba(243,237,224,0.12)" stroke-dasharray="4 4"/>' +
+      '<line x1="25" y1="110" x2="235" y2="110" stroke="rgba(243,237,224,0.12)" stroke-dasharray="4 4"/>' +
+      '<path d="' + kata.embusen.path + '" stroke="rgba(243,237,224,0.45)" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+      pontosHtml +
+      '<text x="130" y="210" fill="rgba(243,237,224,0.6)" font-size="10" text-anchor="middle">FRENTE (SHOMEN ↑)</text>' +
+      "</svg>"
+    );
+  }
+
+  function extrairYoutubeId(url) {
+    if (!url || typeof url !== "string") return null;
+    var m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function renderDetalheKata() {
+    var box = document.getElementById("kata-detalhe");
+    if (!box) return;
+    var k = DATA.KATAS.find(function (item) { return item.id === state.kataAtivoId; }) || DATA.KATAS[0];
+    var passos = k.passos;
+    if (state.kataPassoIdx >= passos.length) state.kataPassoIdx = 0;
+    var passoAtual = passos[state.kataPassoIdx];
+
+    var corpoSubAba = "";
+    if (state.kataSubAba === "video") {
+      var ytId = extrairYoutubeId(k.videoUrl);
+      var avisoOffline = !navigator.onLine
+        ? '<p style="color:var(--erro);font-weight:700;margin-bottom:6px;">Sem ligação à internet neste momento.</p>'
+        : "";
+
+      if (ytId) {
+        if (!navigator.onLine) {
+          corpoSubAba =
+            '<div class="midia-palco">' +
+            '  <div class="midia-fallback">' +
+            avisoOffline +
+            "    <strong>Vídeo do YouTube indisponível offline</strong>" +
+            "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Conecte-se à internet para assistir ao vídeo de <strong>" + k.nome + "</strong>. O Mapa Embusen e todos os " + passos.length + " passos continuam disponíveis offline.</p>" +
+            "  </div>" +
+            "</div>";
+        } else {
+          corpoSubAba =
+            '<div class="midia-palco">' +
+            '  <div class="youtube-embed-wrap">' +
+            '    <iframe src="https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0" title="Vídeo do Kata ' + k.nome + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>' +
+            "  </div>" +
+            '  <div class="video-barra-link">' +
+            "    <span>Reprodução via YouTube</span>" +
+            '    <a href="' + k.videoUrl + '" target="_blank" rel="noopener noreferrer" class="link-acao">Abrir no YouTube ↗</a>' +
+            "  </div>" +
+            "</div>";
+        }
+      } else {
+        corpoSubAba =
+          '<div class="midia-palco">' +
+          '  <video controls playsinline preload="metadata" class="kata-video-player" id="kata-video-el">' +
+          '    <source src="' + k.videoUrl + '" type="video/mp4">' +
+          "  </video>" +
+          '  <div class="midia-fallback" id="kata-video-fallback" hidden>' +
+          avisoOffline +
+          "    <strong>Vídeo do Kata ainda não disponível</strong>" +
+          "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Adicione o ficheiro MP4 do kata na pasta abaixo (ou adicione o link do YouTube em js/data.js). O Embusen e os passos continuam 100% funcionais offline.</p>" +
+          "    <code>" + k.videoUrl + "</code>" +
+          "  </div>" +
+          "</div>";
+      }
+    } else if (state.kataSubAba === "passos") {
+      corpoSubAba =
+        '<div class="passos-controles">' +
+        '  <button type="button" class="btn-secundario" id="btn-kata-ant" ' + (state.kataPassoIdx === 0 ? "disabled" : "") + ">← Anterior</button>" +
+        '  <strong class="tabular">Passo ' + passoAtual.numero + " (" + (state.kataPassoIdx + 1) + "/" + passos.length + ")</strong>" +
+        '  <button type="button" class="btn-secundario" id="btn-kata-prox" ' + (state.kataPassoIdx === passos.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
+        "</div>" +
+        '<div class="passo-ativo-banner">' +
+        "  <strong>" + passoAtual.tecnica + "</strong> · " + passoAtual.base +
+        (passoAtual.kiai ? ' <span class="tag-kiai">KIAI!</span>' : "") +
+        "  <div style='font-size:13px;color:var(--tinta-suave);margin-top:4px;'>Direção: " + passoAtual.direcao + "</div>" +
+        "</div>" +
+        '<div class="passos-lista">' +
+        passos.map(function (p, idx) {
+          var active = idx === state.kataPassoIdx ? " is-active" : "";
+          return (
+            '<button type="button" class="passo-row' + active + '" data-passo-idx="' + idx + '">' +
+            "  <span><strong>#" + p.numero + "</strong> · " + p.tecnica + " <small>(" + p.base + ")</small></span>" +
+            (p.kiai ? '<span class="tag-kiai">KIAI</span>' : "") +
+            "</button>"
+          );
+        }).join("") +
+        "</div>";
+    } else {
+      // Embusen + passo ativo
+      corpoSubAba =
+        '<div class="embusen-box">' +
+        construirSvgEmbusen(k, passoAtual.numero) +
+        "</div>" +
+        '<div class="passos-controles">' +
+        '  <button type="button" class="btn-secundario" id="btn-kata-ant" ' + (state.kataPassoIdx === 0 ? "disabled" : "") + ">← Anterior</button>" +
+        '  <strong class="tabular">Movimento #' + passoAtual.numero + "</strong>" +
+        '  <button type="button" class="btn-secundario" id="btn-kata-prox" ' + (state.kataPassoIdx === passos.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
+        "</div>" +
+        '<div class="passo-ativo-banner">' +
+        "  <strong>" + passoAtual.tecnica + "</strong> — " + passoAtual.base +
+        (passoAtual.kiai ? ' <span class="tag-kiai">KIAI!</span>' : "") +
+        "  <div style='font-size:13px;color:var(--tinta-suave);margin-top:4px;'>" + passoAtual.direcao + "</div>" +
+        "</div>";
+    }
+
+    box.innerHTML =
+      '<div class="detalhe-topo">' +
+      "  <div>" +
+      '    <span class="eyebrow">' + k.nivelLabel + " · " + k.faixaRecomendada + "</span>" +
+      "    <h2>" + k.nome + "</h2>" +
+      "    <p style='margin:0;color:var(--tinta-suave);font-size:14px;'>" + k.resumo + "</p>" +
+      "  </div>" +
+      '  <span class="detalhe-kanji">' + k.kanji + "</span>" +
+      "</div>" +
+      '<div class="segmento-tabs" role="group" aria-label="Visualização do Kata">' +
+      '  <button type="button" class="seg-btn ' + (state.kataSubAba === "embusen" ? "is-active" : "") + '" data-kata-sub="embusen">Mapa Embusen</button>' +
+      '  <button type="button" class="seg-btn ' + (state.kataSubAba === "passos" ? "is-active" : "") + '" data-kata-sub="passos">Passos (' + passos.length + ")</button>" +
+      '  <button type="button" class="seg-btn ' + (state.kataSubAba === "video" ? "is-active" : "") + '" data-kata-sub="video">Vídeo do Kata</button>' +
+      "</div>" +
+      corpoSubAba;
+
+    box.querySelectorAll("[data-kata-sub]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.kataSubAba = btn.getAttribute("data-kata-sub");
+        renderDetalheKata();
+      });
+    });
+
+    var ant = document.getElementById("btn-kata-ant");
+    var prox = document.getElementById("btn-kata-prox");
+    if (ant) ant.addEventListener("click", function () {
+      if (state.kataPassoIdx > 0) { state.kataPassoIdx--; renderDetalheKata(); }
+    });
+    if (prox) prox.addEventListener("click", function () {
+      if (state.kataPassoIdx < passos.length - 1) { state.kataPassoIdx++; renderDetalheKata(); }
+    });
+
+    box.querySelectorAll("[data-passo-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.kataPassoIdx = parseInt(btn.getAttribute("data-passo-idx"), 10);
+        renderDetalheKata();
+      });
+    });
+
+    var videoEl = document.getElementById("kata-video-el");
+    var videoFb = document.getElementById("kata-video-fallback");
+    if (videoEl && videoFb) {
+      var sourceEl = videoEl.querySelector("source");
+      var falhou = function () {
+        videoEl.hidden = true;
+        videoFb.hidden = false;
+      };
+      videoEl.addEventListener("error", falhou);
+      if (sourceEl) sourceEl.addEventListener("error", falhou);
+      // Testa disponibilidade leve se o navegador demorar ou estiver offline
+      if (!navigator.onLine) {
+        fetch(k.videoUrl, { method: "HEAD" }).catch(falhou);
+      }
+    }
+  }
+
+  /* ========================================================================
+     6. Aba Teoria (Termos Japoneses, Numeração, História e Estilos)
+     ======================================================================== */
+  function renderTeoria() {
+    var box = document.getElementById("teoria-conteudo");
+    if (!box || !DATA.TEORIA) return;
+
+    document.querySelectorAll("#teoria-subabas .pill").forEach(function (pill) {
+      pill.classList.toggle("is-active", pill.getAttribute("data-teoria-aba") === state.teoriaSubAba);
+    });
+
+    if (state.teoriaSubAba === "numeracao") {
+      box.innerHTML =
+        '<div class="painel-card">' +
+        '  <span class="rotulo-pequeno">Contagem Oficial do Dojo</span>' +
+        "  <h2>Numeração Japonesa e Tradução</h2>" +
+        '  <p style="color:var(--tinta-suave);">Usada para contar golpes no Kihon, nomear a ordem dos Katas (Shodan a Rokudan) e marcar graduações Kyu e Dan.</p>' +
+        '  <div class="tabela-wrap">' +
+        '    <table class="tabela-dojo">' +
+        "      <thead><tr><th>Nº</th><th>Kanji</th><th>Japonês</th><th>Pronúncia</th><th>Aplicação no Karaté</th></tr></thead>" +
+        "      <tbody>" +
+        DATA.TEORIA.numeracao.map(function (n) {
+          return (
+            "<tr>" +
+            '  <td class="tabular"><strong>' + n.num + "</strong></td>" +
+            '  <td class="kanji-cel">' + n.kanji + "</td>" +
+            "  <td><strong>" + n.romaji + "</strong></td>" +
+            "  <td>" + n.pronuncia + "</td>" +
+            "  <td>" + n.uso + "</td>" +
+            "</tr>"
+          );
+        }).join("") +
+        "      </tbody>" +
+        "    </table>" +
+        "  </div>" +
+        "</div>";
+      return;
+    }
+
+    if (state.teoriaSubAba === "historia") {
+      box.innerHTML =
+        '<div class="painel-card">' +
+        '  <span class="rotulo-pequeno">De Okinawa ao Dojo Moderno</span>' +
+        "  <h2>História do Karaté Shotokan</h2>" +
+        '  <div class="timeline-dojo">' +
+        DATA.TEORIA.historiaShotokan.map(function (h) {
+          return (
+            '<article class="timeline-item">' +
+            '  <span class="rotulo-pequeno" style="color:var(--ouro-texto);">' + h.periodo + "</span>" +
+            "  <h3>" + h.titulo + "</h3>" +
+            "  <p>" + h.texto + "</p>" +
+            "</article>"
+          );
+        }).join("") +
+        "  </div>" +
+        "</div>";
+      return;
+    }
+
+    if (state.teoriaSubAba === "estilos") {
+      var est = DATA.TEORIA.estilos;
+      box.innerHTML =
+        '<div class="painel-card" style="margin-bottom:18px;">' +
+        '  <span class="rotulo-pequeno">Linhagens e Federação Mundial (WKF)</span>' +
+        "  <h2>Quantos Estilos de Karaté Existem?</h2>" +
+        "  <p>" + est.resumoGeral + "</p>" +
+        '  <div class="estilos-grid">' +
+        est.quatroPrincipais.map(function (item) {
+          return (
+            '<article class="estilo-card">' +
+            "  <h3>" + item.nome + "</h3>" +
+            '  <small class="estilo-fundador">' + item.fundador + "</small>" +
+            "  <p>" + item.foco + "</p>" +
+            "</article>"
+          );
+        }).join("") +
+        "  </div>" +
+        "</div>" +
+        '<div class="painel-card">' +
+        '  <span class="rotulo-pequeno">Outras Escolas Históricas Reconhecidas</span>' +
+        "  <h3>Linhagens Tradicionais e de Contato</h3>" +
+        '  <ul class="lista-pontos">' +
+        est.outrosNotaveis.map(function (o) { return "<li>" + o + "</li>"; }).join("") +
+        "  </ul>" +
+        "</div>";
+      return;
+    }
+
+    // Sub-aba padrão: Termos Japoneses (com diagrama Kanji + busca)
+    var q = state.teoriaBusca.trim().toLowerCase();
+    var termosFiltrados = DATA.TEORIA.termos.filter(function (t) {
+      if (!q) return true;
+      return (t.termo + " " + t.traducao + " " + t.significado + " " + t.categoria).toLowerCase().indexOf(q) !== -1;
+    });
+
+    box.innerHTML =
+      '<div class="barra-pesquisa-wrap">' +
+      '  <label for="teoria-busca-input" class="sr-only">Pesquisar termo japonês</label>' +
+      '  <input type="search" id="teoria-busca-input" class="campo-busca" value="' + state.teoriaBusca.replace(/"/g, "&quot;") + '" placeholder="Pesquisar termo japonês (ex.: Kime, Zanshin, Hikite, Rei)...">' +
+      "</div>" +
+      '<div class="termos-grid">' +
+      termosFiltrados.map(function (t) {
+        return (
+          '<article class="termo-card">' +
+          '  <div class="termo-selo" aria-label="Diagrama Kanji ' + t.termo + '">' +
+          "    <span>" + t.kanji + "</span>" +
+          "  </div>" +
+          '  <div class="termo-info">' +
+          '    <span class="rotulo-pequeno" style="color:var(--ouro-texto);">' + t.categoria + "</span>" +
+          "    <h3>" + t.termo + "</h3>" +
+          '    <p class="termo-trad"><strong>Tradução:</strong> ' + t.traducao + "</p>" +
+          '    <p class="termo-sig">' + t.significado + "</p>" +
+          "  </div>" +
+          "</article>"
+        );
+      }).join("") +
+      "</div>";
+
+    var inputBusca = document.getElementById("teoria-busca-input");
+    if (inputBusca) {
+      inputBusca.addEventListener("input", function () {
+        state.teoriaBusca = inputBusca.value;
+        var pos = inputBusca.selectionStart;
+        renderTeoria();
+        var novo = document.getElementById("teoria-busca-input");
+        if (novo) {
+          novo.focus();
+          if (typeof pos === "number") novo.setSelectionRange(pos, pos);
+        }
+      });
+    }
+  }
+
+  /* ========================================================================
+     7. Modo Instrutor (Dojo) — Alto Contraste em Ecrã Inteiro
+     ======================================================================== */
+  function abrirModoInstrutor() {
+    var modal = document.getElementById("modo-instrutor");
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderModoInstrutor();
+  }
+
+  function fecharModoInstrutor() {
+    var modal = document.getElementById("modo-instrutor");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function renderModoInstrutor() {
+    var corpo = document.getElementById("instrutor-conteudo");
+    if (!corpo) return;
+
+    var opcoesKatas = DATA.KATAS.map(function (k) {
+      return '<option value="kata:' + k.id + '" ' + (state.instrutorTipo === "kata" && state.instrutorId === k.id ? "selected" : "") + ">Kata · " + k.nome + "</option>";
+    }).join("");
+    var opcoesTec = DATA.TECNICAS.map(function (t) {
+      return '<option value="tecnica:' + t.id + '" ' + (state.instrutorTipo === "tecnica" && state.instrutorId === t.id ? "selected" : "") + ">Técnica · " + t.nome + "</option>";
+    }).join("");
+
+    var palcoHtml = "";
+    if (state.instrutorTipo === "kata") {
+      var k = DATA.KATAS.find(function (item) { return item.id === state.instrutorId; }) || DATA.KATAS[0];
+      if (state.instrutorPassoIdx >= k.passos.length) state.instrutorPassoIdx = 0;
+      var p = k.passos[state.instrutorPassoIdx];
+      var opcoesPassos = k.passos.map(function (passoItem, idx) {
+        return '<option value="' + idx + '" ' + (idx === state.instrutorPassoIdx ? "selected" : "") + ">#" +
+          passoItem.numero + " · " + passoItem.tecnica + (passoItem.kiai ? " (KIAI)" : "") + "</option>";
+      }).join("");
+
+      palcoHtml =
+        '<div class="instrutor-palco">' +
+        "  <div>" +
+        '    <span class="eyebrow eyebrow-ouro">' + k.nivelLabel + "</span>" +
+        '    <div class="instrutor-passo-grande">' + p.tecnica + "</div>" +
+        '    <p style="font-size:20px;margin:8px 0;">Base: <strong>' + p.base + "</strong></p>" +
+        '    <p style="color:var(--tinta-clara-suave);">' + p.direcao + (p.kiai ? ' · <span class="tag-kiai">KIAI!</span>' : "") + "</p>" +
+        '    <div class="passos-controles" style="margin-top:20px;">' +
+        '      <button type="button" class="btn-ouro-pequeno" id="inst-ant" ' + (state.instrutorPassoIdx === 0 ? "disabled" : "") + ">← Anterior</button>" +
+        '      <strong class="tabular">Passo #' + p.numero + " (" + (state.instrutorPassoIdx + 1) + "/" + k.passos.length + ")</strong>" +
+        '      <button type="button" class="btn-ouro-pequeno" id="inst-prox" ' + (state.instrutorPassoIdx === k.passos.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
+        "    </div>" +
+        '    <div class="instrutor-select-bar" style="margin-top:12px;">' +
+        '      <select id="inst-passo-seletor" aria-label="Ir direto para o passo do Kata">' + opcoesPassos + "</select>" +
+        "    </div>" +
+        "  </div>" +
+        "  <div>" + construirSvgEmbusen(k, p.numero) + "</div>" +
+        "</div>";
+    } else {
+      var t = DATA.TECNICAS.find(function (item) { return item.id === state.instrutorId; }) || DATA.TECNICAS[0];
+      palcoHtml =
+        '<div class="instrutor-palco">' +
+        "  <div>" +
+        '    <span class="eyebrow eyebrow-ouro">' + t.grupoLabel + " · " + t.kanji + "</span>" +
+        '    <div class="instrutor-passo-grande">' + t.nome + "</div>" +
+        '    <p style="font-size:18px;margin:8px 0;">' + t.execucao + "</p>" +
+        '    <ul class="lista-pontos" style="color:var(--tinta-clara-suave);">' +
+        t.pontosChave.map(function (pt) { return "<li>" + pt + "</li>"; }).join("") +
+        "    </ul>" +
+        "  </div>" +
+        '  <div style="background:var(--washi);border-radius:14px;padding:12px;">' + t.svgCorreto + "</div>" +
+        "</div>";
+    }
+
+    corpo.innerHTML =
+      '<div class="instrutor-select-bar">' +
+      '  <select id="inst-seletor" aria-label="Escolher conteúdo para projetar no Modo Dojo">' +
+      opcoesKatas + opcoesTec +
+      "  </select>" +
+      "</div>" +
+      palcoHtml;
+
+    var seletor = document.getElementById("inst-seletor");
+    if (seletor) {
+      seletor.addEventListener("change", function () {
+        var partes = seletor.value.split(":");
+        state.instrutorTipo = partes[0];
+        state.instrutorId = partes[1];
+        state.instrutorPassoIdx = 0;
+        renderModoInstrutor();
+      });
+    }
+
+    var seletorPasso = document.getElementById("inst-passo-seletor");
+    if (seletorPasso) {
+      seletorPasso.addEventListener("change", function () {
+        state.instrutorPassoIdx = parseInt(seletorPasso.value, 10) || 0;
+        renderModoInstrutor();
+      });
+    }
+
+    var ant = document.getElementById("inst-ant");
+    var prox = document.getElementById("inst-prox");
+    if (ant) ant.addEventListener("click", function () {
+      if (state.instrutorPassoIdx > 0) { state.instrutorPassoIdx--; renderModoInstrutor(); }
+    });
+    if (prox) prox.addEventListener("click", function () {
+      var k = DATA.KATAS.find(function (item) { return item.id === state.instrutorId; }) || DATA.KATAS[0];
+      if (state.instrutorPassoIdx < k.passos.length - 1) { state.instrutorPassoIdx++; renderModoInstrutor(); }
+    });
+  }
+
+  /* ========================================================================
+     7. Inicialização Geral
+     ======================================================================== */
+  function iniciarEventos() {
+    document.addEventListener("click", function (ev) {
+      var nav = ev.target.closest("[data-nav-aba]");
+      if (nav) {
+        irParaAba(nav.getAttribute("data-nav-aba"));
+        return;
+      }
+
+      var abrirTec = ev.target.closest("[data-abrir-tecnica]");
+      if (abrirTec) {
+        state.tecnicaAtivaId = abrirTec.getAttribute("data-abrir-tecnica");
+        state.grupoFiltro = "todas";
+        atualizarFiltrosTecnicasUI();
+        renderTecnicas();
+        irParaAba("tecnicas");
+        return;
+      }
+
+      var navKataNivel = ev.target.closest("[data-nav-kata-nivel]");
+      if (navKataNivel) {
+        state.kataNivelFiltro = navKataNivel.getAttribute("data-nav-kata-nivel");
+        atualizarFiltrosKatasUI();
+        renderKatas();
+        irParaAba("katas");
+      }
+    });
+
+    var busca = document.getElementById("tecnicas-busca");
+    if (busca) {
+      busca.addEventListener("input", function () {
+        state.buscaTexto = busca.value;
+        renderTecnicas();
+      });
+    }
+
+    document.querySelectorAll("#tecnicas-filtros .pill").forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        state.grupoFiltro = pill.getAttribute("data-grupo");
+        atualizarFiltrosTecnicasUI();
+        renderTecnicas();
+      });
+    });
+
+    document.querySelectorAll("#katas-niveis .pill").forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        state.kataNivelFiltro = pill.getAttribute("data-nivel");
+        atualizarFiltrosKatasUI();
+        renderKatas();
+      });
+    });
+
+    document.querySelectorAll("#teoria-subabas .pill").forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        state.teoriaSubAba = pill.getAttribute("data-teoria-aba");
+        renderTeoria();
+      });
+    });
+
+    ["btn-abrir-instrutor-top", "btn-abrir-instrutor-fechamento"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", abrirModoInstrutor);
+    });
+
+    var fecharInst = document.getElementById("btn-fechar-instrutor");
+    if (fecharInst) fecharInst.addEventListener("click", fecharModoInstrutor);
+
+    window.addEventListener("keydown", function (e) {
+      var modal = document.getElementById("modo-instrutor");
+      if (e.key === "Escape") {
+        fecharModoInstrutor();
+        fecharModalInstalar();
+        return;
+      }
+      if (modal && !modal.hidden && state.instrutorTipo === "kata") {
+        if (e.key === "ArrowRight") {
+          var k = DATA.KATAS.find(function (item) { return item.id === state.instrutorId; }) || DATA.KATAS[0];
+          if (state.instrutorPassoIdx < k.passos.length - 1) { state.instrutorPassoIdx++; renderModoInstrutor(); }
+        } else if (e.key === "ArrowLeft") {
+          if (state.instrutorPassoIdx > 0) { state.instrutorPassoIdx--; renderModoInstrutor(); }
+        }
+      }
+    });
+
+    window.addEventListener("online", atualizarStatusConexao);
+    window.addEventListener("offline", atualizarStatusConexao);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    atualizarStatusConexao();
+    registrarServiceWorker();
+    iniciarInstalacaoPWA();
+    renderInicio();
+    renderTecnicas();
+    renderKatas();
+    renderTeoria();
+    if (window.DOJO_QUIZ) window.DOJO_QUIZ.iniciar();
+    iniciarEventos();
+    iniciarMovimentoAssinaturaScroll();
+  });
+})();
