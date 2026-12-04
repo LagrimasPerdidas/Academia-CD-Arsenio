@@ -1,0 +1,11 @@
+Pasta destinada aos vídeos dos Katas da Academia C.D. Arsénio Shotokan (.mp4).
+Exemplos de nomes esperados:
+- taikyoku-shodan.mp4
+- taikyoku-nidan.mp4
+- taikyoku-sandan.mp4
+- taikyoku-yondan.mp4
+- taikyoku-godan.mp4
+- heian-shodan.mp4 ... heian-godan.mp4
+- tekki-shodan.mp4, bassai-dai.mp4, kanku-dai.mp4, jion.mp4, empi.mp4
+
+Se o vídeo ainda não estiver na pasta ou se o aluno estiver sem ligação à internet (para URLs remotas), o app exibe um aviso claro sem quebrar o layout.

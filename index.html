@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#161310">
+  <meta name="description" content="Guia Técnico de Karaté Shotokan da Academia C.D. Arsénio: Bases (Dachi), Ataques, Defesas, Série Taikyoku 1–5, Heian 1–5, Katas Superiores, Quiz e Modo Instrutor.">
+  <title>C.D. Arsénio Shotokan — Guia Técnico</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+  <link rel="stylesheet" href="css/sites-incriveis.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Cabeçalho fixo do Dojo -->
+  <header class="dojo-header" id="dojo-header">
+    <div class="dojo-header-inner">
+      <div class="header-left-group">
+        <button type="button" class="btn-voltar-header" id="btn-voltar-header" data-voltar-aba hidden aria-label="Voltar à aba anterior" title="Voltar à aba anterior">←</button>
+        <button type="button" class="brand-btn" data-nav-aba="inicio" aria-label="Ir para o Início do Dojo">
+        <span class="logo-wrap" data-logo-container>
+          <img src="assets/logo-academia.png" alt="Logótipo C.D. Arsénio Shotokan" class="brand-logo" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+          <span class="logo-fallback" hidden aria-hidden="true">CD</span>
+        </span>
+        <span class="brand-text">
+          <strong>C.D. Arsénio</strong>
+          <small>Shotokan · Guia Técnico</small>
+        </span>
+      </button>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-pill" id="status-conexao" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="status-label">Online</span>
+        </span>
+        <button type="button" class="btn-instrutor-top" id="btn-abrir-instrutor-top" aria-label="Abrir Modo Instrutor">
+          <span class="kanji-mini" aria-hidden="true">道場</span>
+          <span>Modo Dojo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <!-- =========================================================
+         ABA 1: INÍCIO (DOJO) — Experiência de Rolagem (5 Cenas)
+         ========================================================= -->
+    <section id="view-inicio" class="tab-view is-active" aria-labelledby="hero-titulo">
+      <!-- CENA 1: Saudação no Dojo (Calma · Palavras + Paralaxe) -->
+      <section class="cena cena-hero" data-fx-fundo="#F3EDE0" data-fx-tinta="#191613">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Academia C.D. Arsénio Shotokan · Manual do Aluno</span>
+            <h1 id="hero-titulo" class="hero-title" data-fx="palavras" data-fx-duracao="500">
+              O corpo aprende. A mente alinha.
+            </h1>
+            <p class="hero-lead">
+              Do primeiro <em>Zenkutsu-dachi</em> aos katas superiores: um guia técnico ilustrado para estudar em casa e revisar cada detalhe no tatame.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn-primario" data-nav-aba="tecnicas">
+                Explorar Técnicas
+              </button>
+              <button type="button" class="btn-secundario" data-nav-aba="katas">
+                Ver Série de Katas
+              </button>
+              <button type="button" class="btn-instalar-app" id="btn-instalar-hero">
+                ↓ Instalar App
+              </button>
+            </div>
+
+            <!-- Resumo vivo do progresso de exame (localStorage) -->
+            <div class="resumo-exame-card" id="inicio-resumo-exame">
+              <div class="resumo-topo">
+                <span class="rotulo-pequeno">Progresso para Exame</span>
+                <strong class="tabular" id="inicio-progresso-texto">0 / 9 dominados</strong>
+              </div>
+              <div class="barra-trilha" aria-hidden="true">
+                <div class="barra-preenchimento" id="inicio-progresso-barra" style="width: 0%"></div>
+              </div>
+              <div class="resumo-rodape">
+                <span>Guardado offline neste dispositivo</span>
+                <button type="button" class="link-acao" data-nav-aba="treino">Abrir Checklist →</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-crest-panel" data-fx-paralaxe="0.14">
+            <div class="kyohan-placa">
+              <div class="placa-selos">
+                <span>松濤館</span>
+                <span>C.D. ARSÉNIO</span>
+              </div>
+              <div class="placa-logo-box" data-logo-container>
+                <img src="assets/logo-academia.png" alt="Emblema oficial C.D. Arsénio Shotokan" class="hero-logo-img" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                <div class="logo-fallback-lg" hidden>
+                  <span>CD</span>
+                  <small>ARSÉNIO</small>
+                </div>
+              </div>
+              <div class="placa-metricas">
+                <div>
+                  <strong data-fx="contar" data-fx-fim="4" class="tabular">0</strong>
+                  <span>Grupos Kihon</span>
+                </div>
+                <div>
+                  <strong data-fx="contar" data-fx-fim="120" class="tabular">0</strong>
+                  <span>Técnicas Kihon</span>
+                </div>
+                <div>
+                  <strong data-fx="contar" data-fx-fim="32" class="tabular">0</strong>
+                  <span>Katas no Guia</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- CENA 2: Os 4 Pilares do Kihon + Técnica em Destaque (Crescente · Revelações) -->
+      <section class="cena cena-pilares" data-fx-fundo="#FAF6EC" data-fx-tinta="#191613">
+        <div class="container">
+          <div class="secao-cabecalho" data-fx="subir">
+            <span class="eyebrow">Kihon · Fundamentos Separados por Grupo</span>
+            <h2>Quatro pilares da escola Shotokan</h2>
+            <p>Toque em qualquer grupo para filtrar as ilustrações e comparar a postura correta com os erros mais comuns.</p>
+          </div>
+
+          <div class="pilares-grid" id="inicio-grupos-grid" data-fx="subir" data-fx-atraso="120">
+            <!-- Preenchido dinamicamente por app.js a partir de DOJO_DATA.GRUPOS_TECNICOS -->
+          </div>
+
+          <!-- Técnica em Destaque -->
+          <article class="destaque-tecnica-card" id="inicio-tecnica-destaque" data-fx="crescer">
+            <!-- Preenchido dinamicamente por app.js -->
+          </article>
+        </div>
+      </section>
+
+      <!-- CENA 3: O PICO — Duelo "Postura Correta vs. Erro Comum" + Lente do Sensei (Máxima · Cena Fixa Longa) -->
+      <section class="cena-pico-fixa" id="cena-pico-lente" data-fx-fixa data-fx-altura="3.2" data-fx-etapas="3" data-fx-fundo="#161310" data-fx-tinta="#F3EDE0">
+        <div class="fx-palco palco-pico">
+          <div class="container pico-layout">
+            <div class="pico-texto">
+              <span class="eyebrow eyebrow-ouro">Movimento-Assinatura · Lente do Sensei</span>
+              <h2 class="pico-titulo" data-fx="palavras">Postura Correta vs. Erro Comum</h2>
+              <p class="pico-subtitulo">
+                Role devagar: as linhas de prumo do <em>Karate-Do Kyohan</em> varrem a silhueta e revelam o que muda milímetros de disciplina no tatame.
+              </p>
+
+              <div class="pico-etapas-lista">
+                <div class="fx-etapa pico-etapa-card" data-etapa-idx="1">
+                  <span class="etapa-badge badge-erro">1 · O Erro Comum</span>
+                  <h3 id="pico-etapa-1-titulo">Desalinhamento na execução</h3>
+                  <p id="pico-etapa-1-texto">Observe onde o equilíbrio ou a trajetória se perde antes de aplicar o kime.</p>
+                </div>
+                <div class="fx-etapa pico-etapa-card" data-etapa-idx="2">
+                  <span class="etapa-badge badge-lente">2 · Lente de Alinhamento</span>
+                  <h3 id="pico-etapa-2-titulo">Eixo vertical e ângulos do Kyohan</h3>
+                  <p id="pico-etapa-2-texto">As linhas de prumo alinham coluna, joelhos e centro de gravidade no tatame.</p>
+                </div>
+                <div class="fx-etapa pico-etapa-card" data-etapa-idx="3">
+                  <span class="etapa-badge badge-correto">3 · Postura Correta (Kime)</span>
+                  <h3 id="pico-etapa-3-titulo">Técnica alinhada e raiz firme</h3>
+                  <p id="pico-etapa-3-texto">Postura limpa no padrão da C.D. Arsénio Shotokan.</p>
+                </div>
+              </div>
+
+              <div class="pico-progresso-hud">
+                <span>Alinhamento Kyohan</span>
+                <div class="pico-hud-barra"><div class="pico-hud-fill" id="pico-lente-barra"></div></div>
+                <strong class="tabular" id="pico-lente-pct">0%</strong>
+              </div>
+            </div>
+
+            <!-- Palco visual da Lente de Alinhamento do Sensei (muda a cada atualização do app) -->
+            <div class="pico-visual">
+              <div class="lente-palco-svg" id="pico-lente-svg-box">
+                <div class="lente-duelo-topo">
+                  <div>
+                    <span class="lente-tec-nome" id="pico-tec-nome">Zenkutsu-dachi</span>
+                    <small class="lente-tec-kanji" id="pico-tec-kanji">前屈立ち</small>
+                  </div>
+                  <span class="lente-tec-angulo" id="pico-tec-angulo">Peso 60% frente · 40% trás</span>
+                </div>
+                <div class="lente-duelo-palco">
+                  <div id="lente-camada-erro" class="lente-camada" aria-label="Ilustração do Erro Comum"></div>
+                  <div id="lente-camada-correta" class="lente-camada lente-camada-top" aria-label="Ilustração da Postura Correta"></div>
+                  <div id="lente-feixe" class="lente-feixe-barra" aria-hidden="true"></div>
+                </div>
+                <div class="lente-legenda-rodape">
+                  <button type="button" class="btn-trocar-lente" id="btn-pico-trocar">↻ Outra Figura</button>
+                  <button type="button" class="btn-ouro-pequeno" id="btn-pico-abrir-tecnica" data-abrir-tecnica="zenkutsu-dachi">
+                    Ficha Técnica →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENA 4: Caminho dos Katas (Rítmica · Trilho Horizontal em Cena Fixa) -->
+      <section class="cena-katas-fixa" data-fx-fixa data-fx-altura="2.4" data-fx-fundo="#F3EDE0" data-fx-tinta="#191613">
+        <div class="fx-palco palco-trilho">
+          <div class="container trilho-wrapper">
+            <div class="secao-cabecalho trilho-topo">
+              <span class="eyebrow">Currículo Progressivo · 32 Katas</span>
+              <h2>Dos Taikyokus aos Katas Superiores</h2>
+              <p>Cada nível constrói o próximo: domine a base em cruz dos 6 Taikyokus, avance para os 5 Heians e chegue aos 21 Katas Superiores.</p>
+            </div>
+
+            <div class="katas-trilho" data-fx="trilho">
+              <article class="trilho-card">
+                <span class="nivel-tag">Nível 1 · Iniciação</span>
+                <h3>Série Taikyoku (1 a 6)</h3>
+                <p class="trilho-kanji">太極 · Primeira Causa</p>
+                <p>Shodan, Nidan, Sandan, Yondan, Godan e Rokudan completos, destacando transições de altura, <em>Uchi-uke</em>, <em>Age/Soto-uke</em> e <em>Shuto-uke</em>.</p>
+                <button type="button" class="btn-secundario" data-nav-kata-nivel="iniciacao">Abrir Taikyokus →</button>
+              </article>
+
+              <article class="trilho-card">
+                <span class="nivel-tag">Nível 2 · Formação</span>
+                <h3>Série Heian (1 a 5)</h3>
+                <p class="trilho-kanji">平安 · Mente Pacífica</p>
+                <p>Os cinco katas fundamentais de faixa amarela a roxa: ritmo, <em>Kiba-dachi</em>, chutes laterais, saltos e marcação de <em>Kiai</em> no <em>Embusen</em>.</p>
+                <button type="button" class="btn-secundario" data-nav-kata-nivel="formacao">Abrir Heians →</button>
+              </article>
+
+              <article class="trilho-card">
+                <span class="nivel-tag">Nível 3 · Superiores</span>
+                <h3>21 Katas Superiores (Sentei &amp; Dan)</h3>
+                <p class="trilho-kanji">上位形 · Currículo Avançado</p>
+                <p>Tekki 1–3, Bassai Dai/Sho, Kanku Dai/Sho, Jion, Jiin, Jitte, Empi, Gankaku, Chinte, Gojushiho Dai/Sho, Sochin, Hangetsu, Wankan, Nijushiho, Unsu e Meikyo.</p>
+                <button type="button" class="btn-secundario" data-nav-kata-nivel="superiores">Abrir Superiores →</button>
+              </article>
+
+              <article class="trilho-card">
+                <span class="nivel-tag">Estúdio do Kata</span>
+                <h3>Embusen, Passos &amp; Vídeo</h3>
+                <p class="trilho-kanji">演武線 · Mapa do Tatame</p>
+                <p>Navegue movimento a movimento com destaque ao vivo no diagrama do chão, alertas de <em>Kiai</em> e vídeo integrado.</p>
+                <button type="button" class="btn-secundario" data-nav-aba="katas">Abrir Todos os Katas →</button>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENA 5: Fechamento & Modo Instrutor (Serena · Revelação) -->
+      <section class="cena cena-fechamento" data-fx-fundo="#FAF6EC" data-fx-tinta="#191613">
+        <div class="container fechamento-box" data-fx="surgir">
+          <span class="eyebrow">Dojo Kun · Espírito C.D. Arsénio</span>
+          <blockquote class="conviccao-citacao">
+            “A técnica ganha forma quando o corpo obedece à mente, mas o verdadeiro Karaté começa quando a disciplina se torna parte de quem eu sou dentro e fora do dojo.”
+          </blockquote>
+          <div class="fechamento-acoes">
+            <button type="button" class="btn-primario" id="btn-abrir-instrutor-fechamento">
+              Entrar no Modo Instrutor (Dojo)
+            </button>
+            <button type="button" class="btn-secundario" data-nav-aba="treino">
+              Fazer Mini-Quiz Visual
+            </button>
+            <button type="button" class="btn-instalar-app" id="btn-instalar-rodape">
+              ↓ Instalar App no Telemóvel
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         ABA 2: TÉCNICAS (Pesquisa, Filtros, SVG Correto/Erro + Foto Real)
+         ========================================================= -->
+    <section id="view-tecnicas" class="tab-view" hidden aria-label="Biblioteca de Técnicas">
+      <div class="container secao-app">
+        <header class="app-view-header">
+          <div>
+            <button type="button" class="btn-voltar-aba" data-voltar-aba>← Voltar</button>
+            <span class="eyebrow">Kihon · Técnica Ilustrada</span>
+            <h1>Técnicas Principais</h1>
+          </div>
+          <p class="view-sub">Compare a ilustração <em>Kyohan</em> (Correta vs. Erro), ative a Lente do Sensei ou alterne para a fotografia real.</p>
+        </header>
+
+        <div class="barra-pesquisa-wrap">
+          <label for="tecnicas-busca" class="sr-only">Pesquisar técnica por nome, tradução ou execução</label>
+          <input type="search" id="tecnicas-busca" class="campo-busca" placeholder="Pesquisar (ex.: Kiba, Oi-zuki, calcanhar, defesa)...">
+        </div>
+
+        <div class="filtros-pills" id="tecnicas-filtros" role="tablist" aria-label="Filtrar técnicas por grupo">
+          <button type="button" class="pill is-active" data-grupo="todas">Todas</button>
+          <button type="button" class="pill" data-grupo="dachi">Bases (Dachi)</button>
+          <button type="button" class="pill" data-grupo="ataques-bracos">Ataques de Braços</button>
+          <button type="button" class="pill" data-grupo="ataques-pernas">Ataques de Pernas</button>
+          <button type="button" class="pill" data-grupo="defesas">Defesas</button>
+        </div>
+
+        <div class="tecnicas-layout">
+          <div class="tecnicas-grid" id="tecnicas-grid"></div>
+
+          <!-- Ficha detalhada da técnica -->
+          <aside class="detalhe-painel" id="tecnica-detalhe" aria-live="polite">
+            <!-- Renderizado por app.js -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 3: KATAS (Taikyoku 1–5, Heian 1–5, Superiores)
+         ========================================================= -->
+    <section id="view-katas" class="tab-view" hidden aria-label="Katas Shotokan">
+      <div class="container secao-app">
+        <header class="app-view-header">
+          <div>
+            <button type="button" class="btn-voltar-aba" data-voltar-aba>← Voltar</button>
+            <span class="eyebrow">Forma · Embusen · Ritmo</span>
+            <h1>Katas do Dojo</h1>
+          </div>
+          <p class="view-sub">Da série Taikyoku completa aos Heians e Katas Superiores, com Mapa Embusen interativo, passos e vídeo.</p>
+        </header>
+
+        <div class="filtros-pills" id="katas-niveis" role="tablist" aria-label="Filtrar katas por nível">
+          <button type="button" class="pill is-active" data-nivel="todos">Todos (32)</button>
+          <button type="button" class="pill" data-nivel="iniciacao">Iniciação · Taikyoku (6)</button>
+          <button type="button" class="pill" data-nivel="formacao">Formação · Heian (5)</button>
+          <button type="button" class="pill" data-nivel="superiores">Superiores (21)</button>
+        </div>
+
+        <div class="katas-layout">
+          <div class="katas-lista" id="katas-lista"></div>
+
+          <section class="detalhe-painel kata-studio" id="kata-detalhe" aria-live="polite">
+            <!-- Renderizado por app.js -->
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 4: TEORIA (Termos, Numeração, História Shotokan e Estilos)
+         ========================================================= -->
+    <section id="view-teoria" class="tab-view" hidden aria-label="Teoria do Karaté Shotokan">
+      <div class="container secao-app">
+        <header class="app-view-header">
+          <div>
+            <button type="button" class="btn-voltar-aba" data-voltar-aba>← Voltar</button>
+            <span class="eyebrow">Cultura · Vocabulário · História</span>
+            <h1>Teoria do Karaté Shotokan</h1>
+          </div>
+          <p class="view-sub">Termos japoneses com kanji e significado, contagem oficial, origem do Shotokan e os estilos de Karaté.</p>
+        </header>
+
+        <div class="filtros-pills" id="teoria-subabas" role="tablist" aria-label="Secções da Teoria">
+          <button type="button" class="pill is-active" data-teoria-aba="termos">Termos Japoneses</button>
+          <button type="button" class="pill" data-teoria-aba="numeracao">Numeração Japonesa</button>
+          <button type="button" class="pill" data-teoria-aba="historia">História Shotokan</button>
+          <button type="button" class="pill" data-teoria-aba="estilos">Estilos de Karaté</button>
+          <button type="button" class="pill" data-teoria-aba="dojokun">Dojo Kun</button>
+        </div>
+
+        <div id="teoria-conteudo" aria-live="polite">
+          <!-- Renderizado por app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 5: TREINO / QUIZ (Checklist localStorage + Quiz Visual)
+         ========================================================= -->
+    <section id="view-treino" class="tab-view" hidden aria-label="Treino e Quiz Visual">
+      <div class="container secao-app">
+        <header class="app-view-header">
+          <div>
+            <button type="button" class="btn-voltar-aba" data-voltar-aba>← Voltar</button>
+            <span class="eyebrow">Autoavaliação e Revisão</span>
+            <h1>Treino &amp; Quiz Visual</h1>
+          </div>
+          <p class="view-sub">Marque o que já domina para o próximo exame e teste a sua leitura visual das técnicas e katas.</p>
+        </header>
+
+        <div class="treino-grid">
+          <!-- Checklist de Exame -->
+          <section class="painel-card" aria-labelledby="titulo-checklist">
+            <div class="painel-card-topo">
+              <div>
+                <span class="rotulo-pequeno">Persistente no Dispositivo</span>
+                <h2 id="titulo-checklist">Checklist de Exame</h2>
+              </div>
+              <button type="button" class="btn-texto-perigo" id="btn-reset-checklist">Limpar</button>
+            </div>
+
+            <div class="checklist-progresso-box">
+              <div class="resumo-topo">
+                <span>Evolução</span>
+                <strong class="tabular" id="checklist-contador">0 / 9</strong>
+              </div>
+              <div class="barra-trilha">
+                <div class="barra-preenchimento" id="checklist-barra" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <ul class="checklist-itens" id="checklist-lista"></ul>
+          </section>
+
+          <!-- Mini-Quiz Visual -->
+          <section class="painel-card" id="quiz-container" aria-labelledby="titulo-quiz">
+            <!-- Renderizado por quiz.js -->
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de Navegação Inferior Fixa (5 Abas Mobile-First) -->
+  <nav class="bottom-nav" aria-label="Navegação principal do aplicativo">
+    <button type="button" class="nav-item is-active" data-nav-aba="inicio" aria-current="page">
+      <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Início</span>
+    </button>
+    <button type="button" class="nav-item" data-nav-aba="tecnicas">
+      <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M6 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Técnicas</span>
+    </button>
+    <button type="button" class="nav-item" data-nav-aba="katas">
+      <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true"><path d="M4 6h16M12 6v12M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      <span>Katas</span>
+    </button>
+    <button type="button" class="nav-item" data-nav-aba="teoria">
+      <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Teoria</span>
+    </button>
+    <button type="button" class="nav-item" data-nav-aba="treino">
+      <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true"><path d="M9 11l3 3L20 6M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Treino</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DE INSTALAÇÃO PWA (Android, iPhone/iPad e Desktop + Link Direto) -->
+  <div class="instalar-overlay" id="modal-instalar" hidden role="dialog" aria-modal="true" aria-labelledby="instalar-titulo">
+    <div class="instalar-card">
+      <div class="instalar-topo">
+        <div class="instrutor-brand">
+          <span class="logo-wrap logo-wrap-sm">
+            <img src="assets/logo-academia.png" alt="Logo C.D. Arsénio" class="brand-logo" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+            <span class="logo-fallback" hidden>CD</span>
+          </span>
+          <div>
+            <h2 id="instalar-titulo" style="font-size:20px;margin:0;">Instalar App C.D. Arsénio</h2>
+            <small style="color:var(--tinta-suave);">Acesso rápido na tela inicial + uso offline</small>
+          </div>
+        </div>
+        <button type="button" class="btn-fechar-modal" id="btn-fechar-instalar" aria-label="Fechar janela de instalação">✕</button>
+      </div>
+
+      <div id="instalar-status-box" class="instalar-status-box"></div>
+
+      <div class="instalar-link-box">
+        <span class="rotulo-pequeno">Link do Aplicativo para Partilhar com Alunos</span>
+        <div class="instalar-link-row">
+          <input type="text" readonly id="instalar-url-input" class="campo-busca" value="">
+          <button type="button" class="btn-primario" id="btn-copiar-link-app">Copiar Link</button>
+        </div>
+        <small id="instalar-aviso-https" style="color:var(--tinta-suave);display:block;margin-top:6px;"></small>
+      </div>
+
+      <div class="instalar-passos-grid">
+        <article class="instalar-so-card">
+          <h3>Android (Chrome / Edge)</h3>
+          <p>Toque no botão <strong>Instalar Agora</strong> (se disponível) ou abra o menu <strong>⋮</strong> do navegador e toque em <strong>“Instalar aplicativo”</strong> / <strong>“Adicionar à tela inicial”</strong>.</p>
+        </article>
+        <article class="instalar-so-card">
+          <h3>iPhone / iPad (Safari)</h3>
+          <p>Abra este link no <strong>Safari</strong>, toque no botão <strong>Partilhar (⎙)</strong> na barra inferior e escolha <strong>“Adicionar à Tela de Início”</strong>.</p>
+        </article>
+        <article class="instalar-so-card">
+          <h3>Computador (Chrome / Edge)</h3>
+          <p>Clique no ícone de instalação <strong>(⊕)</strong> no canto direito da barra de endereço e confirme <strong>“Instalar”</strong>.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO INSTRUTOR (DOJO) — Ecrã inteiro com alto contraste -->
+  <div class="instrutor-overlay" id="modo-instrutor" hidden role="dialog" aria-modal="true" aria-labelledby="instrutor-titulo">
+    <div class="instrutor-topo">
+      <div class="instrutor-brand">
+        <span class="logo-wrap logo-wrap-sm" data-logo-container>
+          <img src="assets/logo-academia.png" alt="Logo C.D. Arsénio" class="brand-logo" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+          <span class="logo-fallback" hidden>CD</span>
+        </span>
+        <div>
+          <strong id="instrutor-titulo">MODO INSTRUTOR · DOJO</strong>
+          <small>C.D. Arsénio Shotokan · Alto Contraste</small>
+        </div>
+      </div>
+      <button type="button" class="btn-fechar-instrutor" id="btn-fechar-instrutor">✕ Sair do Dojo</button>
+    </div>
+
+    <div class="instrutor-corpo" id="instrutor-conteudo">
+      <!-- Renderizado por app.js -->
+    </div>
+  </div>
+
+  <script src="js/sites-incriveis.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/quiz.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

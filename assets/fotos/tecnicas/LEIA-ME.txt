@@ -1,0 +1,15 @@
+Pasta destinada às fotografias reais das técnicas da Academia C.D. Arsénio Shotokan.
+Coloque os ficheiros com os nomes abaixo (formato .jpg):
+- kiba-dachi.jpg
+- zenkutsu-dachi.jpg
+- kokutsu-dachi.jpg
+- oi-zuki.jpg
+- gyaku-zuki.jpg
+- mae-geri.jpg
+- mawashi-geri.jpg
+- age-uke.jpg
+- gedan-barai.jpg
+- soto-uke.jpg
+- shuto-uke.jpg
+
+Enquanto a fotografia não for adicionada, o app exibe automaticamente um fallback elegante com a ilustração técnica SVG.
