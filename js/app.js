@@ -36,7 +36,8 @@
 
     instrutorTipo: "kata",     // "kata" | "tecnica"
     instrutorId: DATA.KATAS[0].id,
-    instrutorPassoIdx: 0
+    instrutorPassoIdx: 0,
+    instrutorModoPostura: "correto"
   };
 
   /* ========================================================================
@@ -53,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v17";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v18";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -1534,35 +1535,51 @@
 
       palcoHtml =
         '<div class="instrutor-palco">' +
-        "  <div>" +
+        '  <div class="instrutor-info-col">' +
         '    <span class="eyebrow eyebrow-ouro">' + k.nivelLabel + "</span>" +
         '    <div class="instrutor-passo-grande">' + p.tecnica + "</div>" +
-        '    <p style="font-size:20px;margin:8px 0;">Base: <strong>' + p.base + "</strong></p>" +
-        '    <p style="color:var(--tinta-clara-suave);">' + p.direcao + (p.kiai ? ' · <span class="tag-kiai">KIAI!</span>' : "") + "</p>" +
-        '    <div class="passos-controles" style="margin-top:20px;">' +
+        '    <p class="instrutor-base-linha">Base: <strong>' + p.base + "</strong></p>" +
+        '    <p class="instrutor-direcao-linha">' + p.direcao + (p.kiai ? ' · <span class="tag-kiai">KIAI!</span>' : "") + "</p>" +
+        '    <div class="passos-controles instrutor-controles">' +
         '      <button type="button" class="btn-ouro-pequeno" id="inst-ant" ' + (state.instrutorPassoIdx === 0 ? "disabled" : "") + ">← Anterior</button>" +
-        '      <strong class="tabular">Passo #' + p.numero + " (" + (state.instrutorPassoIdx + 1) + "/" + k.passos.length + ")</strong>" +
+        '      <strong class="tabular instrutor-contador">Passo #' + p.numero + " (" + (state.instrutorPassoIdx + 1) + "/" + k.passos.length + ")</strong>" +
         '      <button type="button" class="btn-ouro-pequeno" id="inst-prox" ' + (state.instrutorPassoIdx === k.passos.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
         "    </div>" +
-        '    <div class="instrutor-select-bar" style="margin-top:12px;">' +
+        '    <div class="instrutor-select-bar instrutor-select-passo">' +
         '      <select id="inst-passo-seletor" aria-label="Ir direto para o passo do Kata">' + opcoesPassos + "</select>" +
         "    </div>" +
         "  </div>" +
-        "  <div>" + construirSvgEmbusen(k, p.numero) + "</div>" +
+        '  <div class="instrutor-visual-col instrutor-embusen-col">' + construirSvgEmbusen(k, p.numero) + "</div>" +
         "</div>";
     } else {
-      var t = DATA.TECNICAS.find(function (item) { return item.id === state.instrutorId; }) || DATA.TECNICAS[0];
+      var idxTec = DATA.TECNICAS.findIndex(function (item) { return item.id === state.instrutorId; });
+      if (idxTec < 0) idxTec = 0;
+      var t = DATA.TECNICAS[idxTec];
+      var mostraErro = state.instrutorModoPostura === "erro";
+      var resumoErro = (t.guiaAlinhamento && t.guiaAlinhamento.erroNota)
+        || (t.errosEvitar && t.errosEvitar[0])
+        || "Postura desalinhada a corrigir no tatame.";
+      var listaItens = mostraErro ? (t.errosEvitar || t.pontosChave || []) : (t.pontosChave || []);
       palcoHtml =
         '<div class="instrutor-palco">' +
-        "  <div>" +
+        '  <div class="instrutor-info-col">' +
         '    <span class="eyebrow eyebrow-ouro">' + t.grupoLabel + " · " + t.kanji + "</span>" +
         '    <div class="instrutor-passo-grande">' + t.nome + "</div>" +
-        '    <p style="font-size:18px;margin:8px 0;">' + t.execucao + "</p>" +
-        '    <ul class="lista-pontos" style="color:var(--tinta-clara-suave);">' +
-        t.pontosChave.map(function (pt) { return "<li>" + pt + "</li>"; }).join("") +
+        '    <div class="instrutor-postura-tabs" role="group" aria-label="Alternar postura correta e erro comum">' +
+        '      <button type="button" class="btn-inst-modo' + (!mostraErro ? " is-active" : "") + '" data-inst-postura="correto">✓ Postura Correta</button>' +
+        '      <button type="button" class="btn-inst-modo is-erro-btn' + (mostraErro ? " is-active" : "") + '" data-inst-postura="erro">✕ Erro Comum</button>' +
+        "    </div>" +
+        '    <p class="instrutor-base-linha">' + (mostraErro ? "<strong>A evitar:</strong> " + resumoErro : t.execucao) + "</p>" +
+        '    <ul class="lista-pontos instrutor-pontos">' +
+        listaItens.map(function (pt) { return "<li>" + pt + "</li>"; }).join("") +
         "    </ul>" +
+        '    <div class="passos-controles instrutor-controles">' +
+        '      <button type="button" class="btn-ouro-pequeno" id="inst-tec-ant" ' + (idxTec === 0 ? "disabled" : "") + ">← Anterior</button>" +
+        '      <strong class="tabular instrutor-contador">' + (idxTec + 1) + " / " + DATA.TECNICAS.length + "</strong>" +
+        '      <button type="button" class="btn-ouro-pequeno" id="inst-tec-prox" ' + (idxTec === DATA.TECNICAS.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
+        "    </div>" +
         "  </div>" +
-        '  <div style="background:var(--washi);border-radius:14px;padding:12px;">' + t.svgCorreto + "</div>" +
+        '  <div class="instrutor-visual-col instrutor-tec-svg-box">' + (mostraErro ? t.svgErro : t.svgCorreto) + "</div>" +
         "</div>";
     }
 
@@ -1581,9 +1598,28 @@
         state.instrutorTipo = partes[0];
         state.instrutorId = partes[1];
         state.instrutorPassoIdx = 0;
+        state.instrutorModoPostura = "correto";
         renderModoInstrutor();
       });
     }
+
+    corpo.querySelectorAll("[data-inst-postura]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.instrutorModoPostura = btn.getAttribute("data-inst-postura") || "correto";
+        renderModoInstrutor();
+      });
+    });
+
+    var tecAnt = document.getElementById("inst-tec-ant");
+    var tecProx = document.getElementById("inst-tec-prox");
+    if (tecAnt) tecAnt.addEventListener("click", function () {
+      var i = DATA.TECNICAS.findIndex(function (item) { return item.id === state.instrutorId; });
+      if (i > 0) { state.instrutorId = DATA.TECNICAS[i - 1].id; state.instrutorModoPostura = "correto"; renderModoInstrutor(); }
+    });
+    if (tecProx) tecProx.addEventListener("click", function () {
+      var i = DATA.TECNICAS.findIndex(function (item) { return item.id === state.instrutorId; });
+      if (i >= 0 && i < DATA.TECNICAS.length - 1) { state.instrutorId = DATA.TECNICAS[i + 1].id; state.instrutorModoPostura = "correto"; renderModoInstrutor(); }
+    });
 
     var seletorPasso = document.getElementById("inst-passo-seletor");
     if (seletorPasso) {
