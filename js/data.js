@@ -4127,6 +4127,271 @@ window.DOJO_DATA = (function () {
         }
       ],
       regraOuro: "Em japonês, todos os 5 preceitos começam por 'Hitotsu' ('Um / Primeiro') e não por 1º, 2º, 3º — porque todos são prioritários no mesmo nível."
+    },
+    katasSignificados: {
+      titulo: "Katas do Karaté Shotokan — Nomes, Traduções e Significados",
+      subtitulo: "Forma · Simbolismo · Tradição",
+      kanji: "形",
+      intro: "A palavra Kata (形) significa literalmente 'Forma' ou 'Molde'. Cada kata guarda combates imaginários codificados pelos mestres antigos e recebe um nome que traduz a sua filosofia, natureza ou nível de aprendizagem.",
+      sufixos: "Termos comuns nos nomes: Shodan (1º nível), Nidan (2º nível), Sandan (3º nível), Yondan (4º nível), Godan (5º nível), Rokudan (6º nível), Dai (Grande / Forma Maior) e Sho (Pequeno / Forma Menor).",
+      lista: [
+        {
+          id: "taikyoku-shodan",
+          nome: "Taikyoku Shodan",
+          kanji: "太極初段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa (Grande Polaridade) — Nível 1",
+          significado: "Criado por Gichin e Yoshitaka Funakoshi para preparar principiantes. 'Taikyoku' simboliza a origem universal onde tudo começa com postura reta, mente aberta e movimentos simples em Zenkutsu-dachi."
+        },
+        {
+          id: "taikyoku-nidan",
+          nome: "Taikyoku Nidan",
+          kanji: "太極二段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa — Nível 2",
+          significado: "Segundo degrau da série introdutória: conserva o traçado fundamental do Shodan, elevando os socos Oi-zuki para Jodan (nível alto) para treinar mira e altura de ombros."
+        },
+        {
+          id: "taikyoku-sandan",
+          nome: "Taikyoku Sandan",
+          kanji: "太極三段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa — Nível 3",
+          significado: "Terceiro nível da série Taikyoku: introduz o recuo de peso para Kokutsu-dachi e a defesa média Uchi-uke, ensinando o aluno a proteger o tronco antes de contra-atacar."
+        },
+        {
+          id: "taikyoku-yondan",
+          nome: "Taikyoku Yondan",
+          kanji: "太極四段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa — Nível 4",
+          significado: "Quarto nível preparatório: aprofunda a transição entre defesas altas e médias (Age-uke e Soto-uke) combinadas com resposta em Gyaku-zuki."
+        },
+        {
+          id: "taikyoku-godan",
+          nome: "Taikyoku Godan",
+          kanji: "太極五段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa — Nível 5",
+          significado: "Quinto nível da série Taikyoku: liga diretamente a iniciação à série Heian ao inserir a defesa em mão de faca (Shuto-uke) e a combinação chute frontal + soco."
+        },
+        {
+          id: "taikyoku-rokudan",
+          nome: "Taikyoku Rokudan",
+          kanji: "太極六段",
+          serie: "Iniciação · Taikyoku",
+          traducao: "Primeira Causa — Nível 6",
+          significado: "Sexto e último nível Taikyoku: consolida as combinações rápidas de defesa e contra-ataque imediato, introduzindo Kiba-dachi e variação de chutes antes da etapa Heian."
+        },
+        {
+          id: "heian-shodan",
+          nome: "Heian Shodan",
+          kanji: "平安初段",
+          serie: "Formação · Heian",
+          traducao: "Paz e Tranquilidade (Mente Pacífica) — Nível 1",
+          significado: "Adaptado por Anko Itosu (originalmente chamado Pinan). Funakoshi deu-lhe o nome 'Heian' porque quem domina a técnica com confiança desenvolve uma mente calma, pacífica e sem temor."
+        },
+        {
+          id: "heian-nidan",
+          nome: "Heian Nidan",
+          kanji: "平安二段",
+          serie: "Formação · Heian",
+          traducao: "Mente Pacífica (Paz e Tranquilidade) — Nível 2",
+          significado: "Segundo kata da série de formação: introduz a coordenação simultânea de chute lateral (Yoko-geri Keage) com golpe de punho (Uraken), além de defesa em Kokutsu-dachi e Nukite."
+        },
+        {
+          id: "heian-sandan",
+          nome: "Heian Sandan",
+          kanji: "平安三段",
+          serie: "Formação · Heian",
+          traducao: "Mente Pacífica (Paz e Tranquilidade) — Nível 3",
+          significado: "Terceiro nível Heian: trabalha o combate a curta distância com base do cavaleiro (Kiba-dachi), bloqueio duplo Morote-uke, giros e cotoveladas (Empi-uchi)."
+        },
+        {
+          id: "heian-yondan",
+          nome: "Heian Yondan",
+          kanji: "平安四段",
+          serie: "Formação · Heian",
+          traducao: "Mente Pacífica (Paz e Tranquilidade) — Nível 4",
+          significado: "Quarto nível Heian: ensina domínio de ritmo (lento e explosivo), defesas cruzadas (Juji-uke), libertação de agarramentos (Kakiwake-uke) e ataque de joelho (Hiza-geri)."
+        },
+        {
+          id: "heian-godan",
+          nome: "Heian Godan",
+          kanji: "平安五段",
+          serie: "Formação · Heian",
+          traducao: "Mente Pacífica (Paz e Tranquilidade) — Nível 5",
+          significado: "Quinto e último kata Heian: coroa a fase de formação com mudança rápida de base, queda em Kosa-dachi após salto em altura e defesa dupla Manji-uke."
+        },
+        {
+          id: "tekki-shodan",
+          nome: "Tekki Shodan",
+          kanji: "鉄騎初段",
+          serie: "Superiores · Sentei",
+          traducao: "Cavaleiro de Ferro — Nível 1",
+          significado: "Antigo 'Naihanchi' de Okinawa. Funakoshi renomeou-o 'Cavaleiro de Ferro' pela postura inabalável em Kiba-dachi (como um cavaleiro montado em combate próximo sobre uma única linha)."
+        },
+        {
+          id: "tekki-nidan",
+          nome: "Tekki Nidan",
+          kanji: "鉄騎二段",
+          serie: "Superiores · Avançado",
+          traducao: "Cavaleiro de Ferro — Nível 2",
+          significado: "Segundo kata da trilogia Tekki: aprofunda a defesa lateral sobre uma linha reta horizontal, com mãos cruzadas no peito e projeções/imobilizações curtas em Kiba-dachi."
+        },
+        {
+          id: "tekki-sandan",
+          nome: "Tekki Sandan",
+          kanji: "鉄騎三段",
+          serie: "Superiores · Avançado",
+          traducao: "Cavaleiro de Ferro — Nível 3",
+          significado: "Terceiro kata da trilogia Tekki: acelera drasticamente as combinações alternadas de defesas e contra-ataques curtos (Kagi-zuki) sem sair da linha única."
+        },
+        {
+          id: "bassai-dai",
+          nome: "Bassai Dai",
+          kanji: "披塞大",
+          serie: "Superiores · Sentei",
+          traducao: "Romper (Penetrar) a Fortaleza — Forma Maior",
+          significado: "Antigo 'Passai'. Traduz a ideia espiritual de atacar uma fortaleza com tal decisão e força de quadril que qualquer barreira defensiva adversária se rompe."
+        },
+        {
+          id: "bassai-sho",
+          nome: "Bassai Sho",
+          kanji: "披塞小",
+          serie: "Superiores · Avançado",
+          traducao: "Romper (Penetrar) a Fortaleza — Forma Menor",
+          significado: "Versão mais contida e técnica do Bassai: substitui parte da força bruta frontal por desvios sutis com a palma e defesas contra bastão longo (Bo)."
+        },
+        {
+          id: "kanku-dai",
+          nome: "Kanku Dai",
+          kanji: "観空大",
+          serie: "Superiores · Sentei",
+          traducao: "Contemplar o Céu — Forma Maior",
+          significado: "Antigo 'Kushanku'. O primeiro movimento ergue as mãos unidas em triângulo em direção ao céu, simbolizando que o praticante está vazio de ego e atento ao universo à sua volta."
+        },
+        {
+          id: "kanku-sho",
+          nome: "Kanku Sho",
+          kanji: "観空小",
+          serie: "Superiores · Avançado",
+          traducao: "Contemplar o Céu — Forma Menor",
+          significado: "Contraparte ágil e explosiva do Kanku Dai: elimina a abertura lenta e destaca o chute duplo saltado (Nidan-geri) e esquiva de queda no solo."
+        },
+        {
+          id: "jion",
+          nome: "Jion",
+          kanji: "慈恩",
+          serie: "Superiores · Sentei",
+          traducao: "Amor e Gratidão (Benevolência)",
+          significado: "Nome inspirado no antigo templo budista Jion-ji e no espírito de compaixão e respeito. A saudação inicial de punho coberto pela mão esquerda representa humildade sem agressividade."
+        },
+        {
+          id: "empi",
+          nome: "Empi",
+          kanji: "燕飛",
+          serie: "Superiores · Sentei",
+          traducao: "Voo da Andorinha",
+          significado: "Antigo 'Wanshu'. Imita o voo rápido, baixo e imprevisível da andorinha que mergulha rente ao solo e sobe num giro brusco de 360°."
+        },
+        {
+          id: "gankaku",
+          nome: "Gankaku (Gankuku)",
+          kanji: "岩鶴",
+          serie: "Superiores · Avançado",
+          traducao: "Garça sobre a Rocha",
+          significado: "Antigo 'Chinto'. Simboliza uma garça branca equilibrada calmamente numa só perna (Tsuru-ashi-dachi) sobre a rocha à beira-mar, pronta a atacar com precisão."
+        },
+        {
+          id: "jitte",
+          nome: "Jitte",
+          kanji: "十手",
+          serie: "Superiores · Avançado",
+          traducao: "Dez Mãos",
+          significado: "Representa a capacidade marcial equivalente à força de dez mãos: kata robusto em Kiba-dachi voltado para enfrentar vários atacantes ou desarmar um bastão."
+        },
+        {
+          id: "jiin",
+          nome: "Jiin",
+          kanji: "慈陰",
+          serie: "Superiores · Avançado",
+          traducao: "Sombra da Misericórdia (Amor e Proteção)",
+          significado: "Da mesma família clássica de templo que Jion e Jitte. 'Ji' remete a compaixão/amor e 'In' a sombra ou proteção silenciosa, com linhas firmes e simétricas."
+        },
+        {
+          id: "chinte",
+          nome: "Chinte",
+          kanji: "珍手",
+          serie: "Superiores · Avançado",
+          traducao: "Mãos Raras (Técnicas Incomuns)",
+          significado: "Recebe este nome por empregar técnicas incomuns no Shotokan padrão, como ataques circulares duplos, golpes de dois dedos (Nihon-nukite) e 3 pequenos saltos para trás no fecho."
+        },
+        {
+          id: "gojushiho-sho",
+          nome: "Gojushiho Sho",
+          kanji: "五十四歩小",
+          serie: "Superiores · Avançado",
+          traducao: "Cinquenta e Quatro Passos — Forma Menor",
+          significado: "Derivado do antigo 'Useishi'. O número simboliza os seus numerosos movimentos encadeados, com destaque para ataques em forma de bico de águia (Washide)."
+        },
+        {
+          id: "gojushiho-dai",
+          nome: "Gojushiho Dai",
+          kanji: "五十四歩大",
+          serie: "Superiores · Avançado",
+          traducao: "Cinquenta e Quatro Passos — Forma Maior",
+          significado: "Forma maior e mais extensa dos 54 passos: exige grande controlo respiratório e de quadril, combinando Keito-uke e golpes penetrantes de um só dedo (Ippon-nukite)."
+        },
+        {
+          id: "sochin",
+          nome: "Sochin",
+          kanji: "壯鎭",
+          serie: "Superiores · Avançado",
+          traducao: "Força Tranquila (Espírito Inabalável)",
+          significado: "Simboliza o guerreiro sereno mas impossível de mover. Executa-se quase integralmente na base enraizada Sochin-dachi (Fudo-dachi), unindo calma mental e peso no solo."
+        },
+        {
+          id: "hangetsu",
+          nome: "Hangetsu",
+          kanji: "半月",
+          serie: "Superiores · Avançado",
+          traducao: "Meia-Lua",
+          significado: "Antigo 'Seishan'. Deve o nome às passadas em arco semicircular dos pés e ao movimento curvo dos braços, combinado com respiração tensa profunda (Ibuki)."
+        },
+        {
+          id: "wankan",
+          nome: "Wankan",
+          kanji: "王冠",
+          serie: "Superiores · Avançado",
+          traducao: "Coroa do Rei",
+          significado: "O mais curto dos katas superiores do Shotokan, mas de nobre exigência técnica: valoriza desvios elegantes em curta distância culminando num potente Yama-zuki."
+        },
+        {
+          id: "nijushiho",
+          nome: "Nijushiho",
+          kanji: "二十四步",
+          serie: "Superiores · Avançado",
+          traducao: "Vinte e Quatro Passos",
+          significado: "Antigo 'Niseishi'. Traduz literalmente os 24 passos da sua forma original, ensinando fluidez contínua onde defesas e ataques fluem sem pausa como ondas do mar."
+        },
+        {
+          id: "unsu",
+          nome: "Unsu (Unso)",
+          kanji: "雲手",
+          serie: "Superiores · Avançado",
+          traducao: "Mãos nas Nuvens",
+          significado: "Significa 'separar as nuvens com as mãos' como quem vence nuvens negras de adversidade até encontrar o céu limpo — um dos katas mais complexos do Shotokan."
+        },
+        {
+          id: "meikyo",
+          nome: "Meikyo",
+          kanji: "明鏡",
+          serie: "Superiores · Avançado",
+          traducao: "Espelho Polido (Espelho Limpo)",
+          significado: "Antigo 'Rohai'. Simboliza a mente tranquila como água imóvel ou um espelho polido que reflete a realidade com clareza absoluta antes do salto triangular Sankaku-tobi."
+        }
+      ]
     }
   };
 

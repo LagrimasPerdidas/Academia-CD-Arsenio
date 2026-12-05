@@ -29,8 +29,9 @@
     kataSubAba: "embusen",     // "embusen" | "passos" | "video"
     kataPassoIdx: 0,
 
-    teoriaSubAba: "termos",    // "termos" | "numeracao" | "historia" | "estilos"
+    teoriaSubAba: "termos",    // "termos" | "numeracao" | "historia" | "estilos" | "dojokun" | "kata"
     teoriaBusca: "",
+    teoriaKataBusca: "",
 
     instrutorTipo: "kata",     // "kata" | "tecnica"
     instrutorId: DATA.KATAS[0].id,
@@ -1216,6 +1217,81 @@
           );
         }).join("") +
         "</div>";
+      return;
+    }
+
+    if (state.teoriaSubAba === "kata" && DATA.TEORIA.katasSignificados) {
+      var ks = DATA.TEORIA.katasSignificados;
+      var qk = state.teoriaKataBusca.trim().toLowerCase();
+      var katasFiltradas = ks.lista.filter(function (item) {
+        if (!qk) return true;
+        return (item.nome + " " + item.kanji + " " + item.serie + " " + item.traducao + " " + item.significado).toLowerCase().indexOf(qk) !== -1;
+      });
+
+      box.innerHTML =
+        '<div class="painel-card dojo-kun-hero" style="margin-bottom:16px;">' +
+        '  <div class="dojo-kun-cabecalho">' +
+        "    <div>" +
+        '      <span class="rotulo-pequeno">' + ks.subtitulo + " (" + ks.lista.length + " katas)</span>" +
+        "      <h2>" + ks.titulo + "</h2>" +
+        "    </div>" +
+        '    <span class="dojo-kun-kanji" aria-label="Kata em Kanji">' + ks.kanji + "</span>" +
+        "  </div>" +
+        '  <p style="margin:0 0 12px;color:var(--tinta-suave);line-height:1.55;">' + ks.intro + "</p>" +
+        '  <div class="dojo-kun-nota">' + ks.sufixos + "</div>" +
+        "</div>" +
+        '<div class="barra-pesquisa-wrap">' +
+        '  <label for="teoria-kata-busca-input" class="sr-only">Pesquisar kata por nome ou tradução</label>' +
+        '  <input type="search" id="teoria-kata-busca-input" class="campo-busca" value="' + state.teoriaKataBusca.replace(/"/g, "&quot;") + '" placeholder="Pesquisar kata (ex.: Taikyoku, Heian, Jion, Andorinha, Garça, 54)...">' +
+        "</div>" +
+        '<div class="teoria-katas-grid">' +
+        (katasFiltradas.length
+          ? katasFiltradas.map(function (item) {
+              var ref = DATA.KATAS.find(function (k) { return k.id === item.id; });
+              var infoMov = ref ? ref.movimentos + " mov. · " + ref.kiais.length + " Kiais" : "";
+              return (
+                '<article class="painel-card teoria-kata-card">' +
+                '  <div class="teoria-kata-topo">' +
+                '    <span class="dojo-kun-badge">' + item.serie + "</span>" +
+                '    <span class="teoria-kata-kanji">' + item.kanji + "</span>" +
+                "  </div>" +
+                '  <h3 class="teoria-kata-nome">' + item.nome + "</h3>" +
+                '  <p class="teoria-kata-trad"><strong>Tradução:</strong> ' + item.traducao + "</p>" +
+                '  <p class="teoria-kata-sig">' + item.significado + "</p>" +
+                '  <div class="teoria-kata-rodape">' +
+                '    <span class="tabular">' + infoMov + "</span>" +
+                (ref ? '<button type="button" class="link-acao" data-abrir-kata-teoria="' + item.id + '">Abrir no Estúdio →</button>' : "") +
+                "  </div>" +
+                "</article>"
+              );
+            }).join("")
+          : '<div class="painel-card"><p style="margin:0;color:var(--tinta-suave);">Nenhum kata encontrado com essa pesquisa.</p></div>') +
+        "</div>";
+
+      var inputKataBusca = document.getElementById("teoria-kata-busca-input");
+      if (inputKataBusca) {
+        inputKataBusca.addEventListener("input", function () {
+          state.teoriaKataBusca = inputKataBusca.value;
+          var pos = inputKataBusca.selectionStart;
+          renderTeoria();
+          var novo = document.getElementById("teoria-kata-busca-input");
+          if (novo) {
+            novo.focus();
+            if (typeof pos === "number") novo.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      box.querySelectorAll("[data-abrir-kata-teoria]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var kId = btn.getAttribute("data-abrir-kata-teoria");
+          state.kataAtivoId = kId;
+          state.kataPassoIdx = 0;
+          state.kataNivelFiltro = "todos";
+          irParaAba("katas");
+          renderKatas();
+        });
+      });
       return;
     }
 
