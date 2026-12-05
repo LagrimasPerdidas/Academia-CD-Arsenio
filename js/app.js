@@ -28,6 +28,7 @@
     kataAtivoId: DATA.KATAS[0].id,
     kataSubAba: "embusen",     // "embusen" | "passos" | "video"
     kataPassoIdx: 0,
+    kataVideoIdx: 0,
 
     teoriaSubAba: "termos",    // "termos" | "numeracao" | "historia" | "estilos" | "dojokun" | "kata"
     teoriaBusca: "",
@@ -52,7 +53,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v16";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v17";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -930,6 +931,7 @@
     if (!katasVisiveis.some(function (k) { return k.id === state.kataAtivoId; })) {
       state.kataAtivoId = katasVisiveis[0].id;
       state.kataPassoIdx = 0;
+      state.kataVideoIdx = 0;
     }
 
     var html = "";
@@ -956,6 +958,7 @@
       btn.addEventListener("click", function () {
         state.kataAtivoId = btn.getAttribute("data-kata-id");
         state.kataPassoIdx = 0;
+        state.kataVideoIdx = 0;
         renderKatas();
         if (window.innerWidth <= 900) {
           document.getElementById("kata-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1007,16 +1010,35 @@
     if (state.kataPassoIdx >= passos.length) state.kataPassoIdx = 0;
     var passoAtual = passos[state.kataPassoIdx];
 
+    var listaVideos = (k.videos && k.videos.length)
+      ? k.videos
+      : [{ titulo: "Execução e Explicação", url: k.videoUrl }];
+    if (state.kataVideoIdx >= listaVideos.length) state.kataVideoIdx = 0;
+    var videoAtual = listaVideos[state.kataVideoIdx];
+    var urlVideoAtivo = videoAtual.url;
+
     var corpoSubAba = "";
-    var ytId = extrairYoutubeId(k.videoUrl);
+    var ytId = extrairYoutubeId(urlVideoAtivo);
     var avisoOffline = !navigator.onLine
       ? '<p style="color:#ffd166;font-weight:700;margin:0 0 8px;">Sem ligação à internet neste momento.</p>'
       : "";
 
     if (state.kataSubAba === "video") {
       var kiaiRef = (k.kiais && k.kiais.length) ? k.kiais[0] : 1;
-      var origemLabel = ytId ? "Vídeo integrado · Reprodução no aplicativo" : "Vídeo do Dojo · Reprodução no aplicativo";
+      var seletorVideosHtml = listaVideos.length > 1
+        ? '<div class="video-modos-tabs" role="group" aria-label="Escolher tipo de vídeo do Kata">' +
+          listaVideos.map(function (v, idx) {
+            var ativo = idx === state.kataVideoIdx ? " is-active" : "";
+            return (
+              '<button type="button" class="btn-video-modo' + ativo + '" data-video-idx="' + idx + '">' +
+              (idx === 0 ? "▶ " : "📖 ") + v.titulo +
+              "</button>"
+            );
+          }).join("") +
+          "</div>"
+        : "";
       corpoSubAba =
+        seletorVideosHtml +
         '<div class="midia-palco" id="kata-video-stage">' +
         '  <div class="kata-video-capa" id="kata-video-capa">' +
         '    <div class="kata-capa-bg-kanji" aria-hidden="true">' + k.kanji + "</div>" +
@@ -1026,10 +1048,10 @@
         '    <div class="kata-capa-overlay">' +
         '      <span class="kata-capa-tag">' + k.nivelLabel + " · " + k.faixaRecomendada + "</span>" +
         '      <h3 class="kata-capa-titulo">' + k.nome + "</h3>" +
-        '      <p class="kata-capa-meta">' + passos.length + " movimentos · " + origemLabel + "</p>" +
+        '      <p class="kata-capa-meta">' + passos.length + " movimentos · " + videoAtual.titulo + "</p>" +
         '      <button type="button" class="btn-play-capa" id="btn-kata-play">' +
         '        <span class="play-triangulo" aria-hidden="true">▶</span>' +
-        "        <span>Reproduzir Vídeo do Kata</span>" +
+        "        <span>Reproduzir " + videoAtual.titulo + "</span>" +
         "      </button>" +
         "    </div>" +
         "  </div>" +
@@ -1114,6 +1136,13 @@
       });
     });
 
+    box.querySelectorAll("[data-video-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.kataVideoIdx = parseInt(btn.getAttribute("data-video-idx"), 10) || 0;
+        renderDetalheKata();
+      });
+    });
+
     var btnPlayCapa = document.getElementById("btn-kata-play");
     var videoStage = document.getElementById("kata-video-stage");
     if (btnPlayCapa && videoStage) {
@@ -1124,16 +1153,16 @@
               '<div class="midia-fallback">' +
               avisoOffline +
               "  <strong>Vídeo indisponível offline</strong>" +
-              "  <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Conecte-se à internet para reproduzir o vídeo de <strong>" + k.nome + "</strong> dentro do aplicativo. O Mapa Embusen e todos os " + passos.length + " passos continuam disponíveis offline.</p>" +
+              "  <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Conecte-se à internet para reproduzir o vídeo de <strong>" + k.nome + " (" + videoAtual.titulo + ")</strong> dentro do aplicativo. O Mapa Embusen e todos os " + passos.length + " passos continuam disponíveis offline.</p>" +
               '  <button type="button" class="btn-secundario" id="btn-kata-voltar-capa" style="margin-top:12px;">Voltar à capa</button>' +
               "</div>";
           } else {
             videoStage.innerHTML =
               '<div class="youtube-embed-wrap">' +
-              '  <iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Vídeo do Kata ' + k.nome + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+              '  <iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Vídeo do Kata ' + k.nome + " — " + videoAtual.titulo + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
               "</div>" +
               '<div class="video-barra-link">' +
-              "  <span>A reproduzir dentro do aplicativo</span>" +
+              "  <span>A reproduzir: " + videoAtual.titulo + "</span>" +
               '  <button type="button" class="link-acao" id="btn-kata-voltar-capa">Mostrar capa</button>' +
               "</div>";
           }
@@ -1142,17 +1171,17 @@
         } else {
           videoStage.innerHTML =
             '<video controls playsinline autoplay preload="auto" class="kata-video-player" id="kata-video-el">' +
-            '  <source src="' + k.videoUrl + '" type="video/mp4">' +
+            '  <source src="' + urlVideoAtivo + '" type="video/mp4">' +
             "</video>" +
             '<div class="midia-fallback" id="kata-video-fallback" hidden>' +
             avisoOffline +
             "  <strong>Vídeo do Kata ainda não disponível</strong>" +
             "  <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Adicione o ficheiro MP4 do kata na pasta abaixo (ou adicione o link do vídeo em js/data.js). O Embusen e os passos continuam 100% funcionais offline.</p>" +
-            "  <code>" + k.videoUrl + "</code>" +
+            "  <code>" + urlVideoAtivo + "</code>" +
             '  <div><button type="button" class="btn-secundario" id="btn-kata-voltar-capa" style="margin-top:12px;">Voltar à capa</button></div>' +
             "</div>" +
             '<div class="video-barra-link" id="kata-video-bar">' +
-            "  <span>A reproduzir dentro do aplicativo</span>" +
+            "  <span>A reproduzir: " + videoAtual.titulo + "</span>" +
             '  <button type="button" class="link-acao" id="btn-kata-voltar-capa-local">Mostrar capa</button>' +
             "</div>";
 
@@ -1174,7 +1203,7 @@
             videoEl.addEventListener("error", falhou);
             if (sourceEl) sourceEl.addEventListener("error", falhou);
             if (!navigator.onLine) {
-              fetch(k.videoUrl, { method: "HEAD" }).catch(falhou);
+              fetch(urlVideoAtivo, { method: "HEAD" }).catch(falhou);
             }
           }
         }

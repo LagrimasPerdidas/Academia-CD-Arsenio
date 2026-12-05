@@ -3167,7 +3167,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "A primeira causa. Ensina deslocamento em I, viradas de 90°/180°/270° e coordenação entre Gedan-barai e Oi-zuki Chudan.",
       diferencaChave: "100% em Zenkutsu-dachi com Gedan-barai nas viradas e Oi-zuki Chudan (altura do plexo).",
-      videoUrl: "assets/videos/katas/taikyoku-shodan.mp4",
+      videoUrl: "https://youtu.be/y6IX04xbp-4?si=JjyppYrqjLO4D2Vx",
       embusen: t1.embusen,
       passos: t1.passos
     },
@@ -3182,7 +3182,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "Mantém o mesmo Embusen em I do Shodan, elevando todos os ataques para o nível alto (Jodan) para exigir precisão de mira.",
       diferencaChave: "Substitui todos os Oi-zuki Chudan por Oi-zuki Jodan (altura do queixo/rosto).",
-      videoUrl: "assets/videos/katas/taikyoku-nidan.mp4",
+      videoUrl: "https://youtu.be/ZQsQEnmZIbI?si=0Aqplb5H2JGbZVID",
       embusen: t2.embusen,
       passos: t2.passos
     },
@@ -3197,7 +3197,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "Introduz a base recuada (Kokutsu-dachi) e a defesa Uchi-uke nas laterais, alternando peso entre 70/30 e 60/40.",
       diferencaChave: "Troca Gedan-barai por Uchi-uke em Kokutsu-dachi nas laterais; mantém Oi-zuki Chudan.",
-      videoUrl: "assets/videos/katas/taikyoku-sandan.mp4",
+      videoUrl: "https://youtu.be/Fg7np29CkPs?si=qqrmKBav20zYAoF4",
       embusen: t3.embusen,
       passos: t3.passos
     },
@@ -3212,7 +3212,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "Aprofunda a transição entre defesas altas/médias (Age-uke e Soto-uke) com contra-ataque Gyaku-zuki e Oi-zuki Jodan.",
       diferencaChave: "Introduz Age-uke / Soto-uke nas viradas e resposta em Gyaku-zuki nos braços laterais.",
-      videoUrl: "assets/videos/katas/taikyoku-yondan.mp4",
+      videoUrl: "https://youtu.be/Q0oJORad3nU?si=eSOBnPDBUlyFJRqA",
       embusen: t4.embusen,
       passos: t4.passos
     },
@@ -3227,7 +3227,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "Ponte direta para a série Heian: combina Shuto-uke em Kokutsu-dachi com combinação Mae-geri + Oi-zuki na linha central.",
       diferencaChave: "Insere Shuto-uke em Kokutsu-dachi e combinação Mae-geri + Oi-zuki Chudan no eixo central.",
-      videoUrl: "assets/videos/katas/taikyoku-godan.mp4",
+      videoUrl: "https://youtu.be/Xu4fsIfBPpA?si=nUSe4VGsaKutAbiK",
       embusen: t5.embusen,
       passos: t5.passos
     },
@@ -3242,7 +3242,7 @@ window.DOJO_DATA = (function () {
       kiais: [8, 16],
       resumo: "Sexto e último kata da série Taikyoku: consolida combinações de defesa com contra-ataque imediato, Kiba-dachi e chutes combinados.",
       diferencaChave: "Combina Uchi-uke + Gyaku-zuki nas viradas e Mae-geri + Gyaku-zuki / Yoko-geri na progressão.",
-      videoUrl: "assets/videos/katas/taikyoku-rokudan.mp4",
+      videoUrl: "https://youtu.be/HzXc2V8Ff3c?si=oECb6VbpTgRT1Kcu",
       embusen: t6.embusen,
       passos: t6.passos
     },
@@ -3259,7 +3259,7 @@ window.DOJO_DATA = (function () {
       kiais: [9, 17],
       resumo: "Paz e tranquilidade nível 1. Consolida Gedan-barai, Tettsui-uchi, sequência tripla de Age-uke e os 4 Shuto-uke finais em Kokutsu-dachi.",
       diferencaChave: "Sequência de 3 Age-uke na linha central e final em 4 Shuto-uke diagonais.",
-      videoUrl: "assets/videos/katas/heian-shodan.mp4",
+      videoUrl: "https://youtu.be/bDTbMUMl8fg?si=3CfW2NKWbASmyns3",
       embusen: hs1.embusen,
       passos: hs1.passos
     },
@@ -3274,7 +3274,11 @@ window.DOJO_DATA = (function () {
       kiais: [11, 26],
       resumo: "Introduz abertura em Haiwan-uke, combinação simultânea de Yoko-geri Keage com Uraken-uchi, Nukite e Gyaku-hanmi.",
       diferencaChave: "Yoko-geri Keage + Uraken simultâneo e uso de Nukite (mão em lança).",
-      videoUrl: "assets/videos/katas/heian-nidan.mp4",
+      videoUrl: "https://youtu.be/1qES4AmOk_0?si=Efe0g26kYZCwc3qn",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/1qES4AmOk_0?si=Efe0g26kYZCwc3qn" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/d2Gwsyey0tY?si=MHQympeaibHs8gNK" }
+      ],
       embusen: hs2.embusen,
       passos: hs2.passos
     },
@@ -3289,7 +3293,11 @@ window.DOJO_DATA = (function () {
       kiais: [10, 20],
       resumo: "Explora Kiba-dachi prolongado, bloqueio duplo Morote-uke, giro Yori-ashi com cotovelada Empi-uchi e guarda dupla simultânea.",
       diferencaChave: "Forte ênfase em Kiba-dachi, Fumikomi (pisão) e Empi-uchi (cotovelada).",
-      videoUrl: "assets/videos/katas/heian-sandan.mp4",
+      videoUrl: "https://youtu.be/8dtO1S-1oiY?si=0vF2nHthMCyQPYCy",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/8dtO1S-1oiY?si=0vF2nHthMCyQPYCy" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/bIJr9cXgip4?si=iujoaLkM-FN2nVhu" }
+      ],
       embusen: hs3.embusen,
       passos: hs3.passos
     },
@@ -3304,7 +3312,11 @@ window.DOJO_DATA = (function () {
       kiais: [13, 27],
       resumo: "Controlo de ritmo lento-rápido: abertura pausada em Haiwan-nagasu, Juji-uke, Kakiwake-uke, Hiza-geri (joelhada) e Kosa-dachi.",
       diferencaChave: "Alternância de cadência lenta/explosiva, Juji-uke e joelhada Hiza-geri.",
-      videoUrl: "assets/videos/katas/heian-yondan.mp4",
+      videoUrl: "https://youtu.be/WqtnGrngkqs?si=naATxnbmy9nQROEu",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/WqtnGrngkqs?si=naATxnbmy9nQROEu" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/iE3yFPvEeco?si=kQqWLPSnZR6vndcT" }
+      ],
       embusen: hs4.embusen,
       passos: hs4.passos
     },
@@ -3319,7 +3331,11 @@ window.DOJO_DATA = (function () {
       kiais: [12, 19],
       resumo: "Prepara o salto aos katas superiores: Mizu-nagare (água corrente), Kosa-dachi após salto em altura (Tobi-komi) e Manji-uke.",
       diferencaChave: "Contém salto (Tobi-komi) com queda em Kosa-dachi e defesa Manji-uke.",
-      videoUrl: "assets/videos/katas/heian-godan.mp4",
+      videoUrl: "https://youtu.be/3K82dx-YXWU?si=w0OrCeFJv11BMAOI",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/3K82dx-YXWU?si=w0OrCeFJv11BMAOI" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/sNk7159eBcc?si=024zmXLGPa1s09eV" }
+      ],
       embusen: hs5.embusen,
       passos: hs5.passos
     },
@@ -3336,7 +3352,11 @@ window.DOJO_DATA = (function () {
       kiais: [15, 29],
       resumo: "Cavaleiro de ferro. Kata inteiro executado sobre uma única linha horizontal em Kiba-dachi, desenvolvendo enraizamento e quadril.",
       diferencaChave: "Embusen totalmente retilíneo (eixo horizontal único) em Kiba-dachi e Nami-ashi.",
-      videoUrl: "assets/videos/katas/tekki-shodan.mp4",
+      videoUrl: "https://youtu.be/FEh1pWIyP0A?si=F0t4Un2UCetAKkRq",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/FEh1pWIyP0A?si=F0t4Un2UCetAKkRq" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/TzKyCFboCYQ?si=QMH-Ya7CfhXpgrfX" }
+      ],
       embusen: tekki1.embusen,
       passos: tekki1.passos
     },
@@ -3351,7 +3371,11 @@ window.DOJO_DATA = (function () {
       kiais: [19, 42],
       resumo: "Romper a fortaleza. Caracteriza-se por movimentos pesados e explosivos de anca, mudanças bruscas de direção e Yama-zuki.",
       diferencaChave: "Entrada explosiva com pé cruzado, sequência de Soto-uke/Uchi-uke e Yama-zuki.",
-      videoUrl: "assets/videos/katas/bassai-dai.mp4",
+      videoUrl: "https://youtu.be/I6ceIWhwBmU?si=diJ00uXAwfz4MJsN",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/I6ceIWhwBmU?si=diJ00uXAwfz4MJsN" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/1Weecqr7l9Q?si=2YPSp9OSJxBbUW7j" }
+      ],
       embusen: bassai.embusen,
       passos: bassai.passos
     },
@@ -3366,7 +3390,11 @@ window.DOJO_DATA = (function () {
       kiais: [15, 65],
       resumo: "Contemplar o céu. O grande kata síntese do Shotokan: reúne quase todo o léxico técnico dos cinco Heians em escala magistral.",
       diferencaChave: "Abertura simbólica olhando o céu através das mãos e maior duração (65 movimentos).",
-      videoUrl: "assets/videos/katas/kanku-dai.mp4",
+      videoUrl: "https://youtu.be/QOikIi0juF8?si=IT0hqkx7OipL8FKI",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/QOikIi0juF8?si=IT0hqkx7OipL8FKI" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/FLgIGuOcDC0?si=Mb_28yPwP4E9NDU6" }
+      ],
       embusen: kanku.embusen,
       passos: kanku.passos
     },
@@ -3396,7 +3424,11 @@ window.DOJO_DATA = (function () {
       kiais: [15, 36],
       resumo: "Voo da andorinha. Kata ágil que simula o mergulho e ascensão do pássaro com mudanças bruscas de altura, Age-zuki e salto giratório.",
       diferencaChave: "Ritmo veloz, Age-zuki (uppercut) próximo ao joelho e salto de 360° no clímax.",
-      videoUrl: "assets/videos/katas/empi.mp4",
+      videoUrl: "https://youtu.be/k1l6TTcazSU?si=rLfJk0JAwVkUcs7K",
+      videos: [
+        { titulo: "Execução e Explicação", url: "https://youtu.be/k1l6TTcazSU?si=rLfJk0JAwVkUcs7K" },
+        { titulo: "Nome dos Movimentos", url: "https://youtu.be/5x9Bp8VNv_E?si=vYK377pgTtkq9uXj" }
+      ],
       embusen: empi.embusen,
       passos: empi.passos
     }
@@ -3454,7 +3486,8 @@ window.DOJO_DATA = (function () {
       kiais: kiais,
       resumo: cfg.resumo,
       diferencaChave: cfg.diferencaChave,
-      videoUrl: "assets/videos/katas/" + cfg.id + ".mp4",
+      videoUrl: cfg.videoUrl || ("assets/videos/katas/" + cfg.id + ".mp4"),
+      videos: cfg.videos || null,
       embusen: built.embusen,
       passos: built.passos
     };
@@ -3468,6 +3501,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 42,
       kiais: [28, 42],
+      videoUrl: "https://youtu.be/OJi3lwnx0jI?si=ddNft92LpQlJFfET",
       resumo: "Garça sobre a rocha. Kata de equilíbrio numa perna só (Tsuru-ashi-dachi), defesas em diagonal e chutes laterais Yoko-geri Kekomi simultâneos.",
       diferencaChave: "Equilíbrio em Tsuru-ashi-dachi com Uchi-uke/Gedan-barai e Yoko-geri Kekomi.",
       path: "M130 185 L130 40 M75 65 L185 170 M185 65 L75 170",
@@ -3494,6 +3528,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (1º–2º Dan)",
       movimentos: 24,
       kiais: [13, 24],
+      videoUrl: "https://youtu.be/IWZOQd6dvww?si=V16c8imEFIc7tgJG",
       resumo: "Dez mãos. Kata forte e compacto da família Jion/Jiin, especializado em defesas contra bastão (Bo) e estabilidade em Kiba-dachi.",
       diferencaChave: "Abertura de mãos abertas em Yama-gamae, Bo-uke e forte uso de Kiba-dachi.",
       path: "M70 175 L190 175 M130 175 L130 45 M70 45 L190 45",
@@ -3519,6 +3554,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 27,
       kiais: [13, 27],
+      videoUrl: "https://youtu.be/zpnA13Vg1lY?si=MDyGJ458QrLpDZnI",
       resumo: "Versão menor e mais técnica do Bassai: substitui a explosão frontal por desvios sutis, Bo-uke e contra-ataques com Shuto.",
       diferencaChave: "Abertura contida (Haishu / Shuto-uke) e técnica de desarmamento contra bastão.",
       path: "M130 180 L130 45 M70 95 L190 95",
@@ -3543,6 +3579,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 35,
       kiais: [18, 35],
+      videoUrl: "https://youtu.be/b8RcGoE7XiI?si=emkSe9qUAyr0QdCa",
       resumo: "Sombra da misericórdia. Irmão direto de Jion e Jitte, combina a postura clássica de templo com sequências de ataque em diagonal e Kiba-dachi.",
       diferencaChave: "Saudação idêntica ao Jion na abertura, com deslocamento final em Kiba-dachi e Shuto.",
       path: "M60 175 L200 175 M130 175 L130 45 M60 45 L200 45",
@@ -3567,6 +3604,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 33,
       kiais: [16, 33],
+      videoUrl: "https://youtu.be/RgwDv8MChWg?si=TzL9nc1QgsBN6afA",
       resumo: "Mãos raras. Kata singular que privilegia ataques a pontos vitais com dois dedos (Nihon-nukite), Hasami-uchi e saltos recuados no final.",
       diferencaChave: "Nihon-nukite nos olhos, Hasami-uchi (tesoura) e 3 saltos finais para trás.",
       path: "M65 170 L195 170 M130 170 L130 45 M75 45 L185 45",
@@ -3593,6 +3631,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 48,
       kiais: [16, 48],
+      videoUrl: "https://youtu.be/veaayoYQ9D4?si=RPmW--2gjJbOR-Sa",
       resumo: "Contemplar o céu menor. Mais dinâmico e direto que o Kanku Dai, abre com Morote-uke rápido, inclui salto Nidan-geri e queda no solo.",
       diferencaChave: "Abertura rápida em Morote-uke (sem saudação lenta), Nidan-geri e queda Fuse.",
       path: "M50 110 L210 110 M130 45 L130 180 M70 60 L190 165",
@@ -3619,6 +3658,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (3º Dan)",
       movimentos: 65,
       kiais: [24, 65],
+      videoUrl: "https://youtu.be/c2qiJNrCYGw?si=o3bq1Zp_VsrYjxyI",
       resumo: "54 passos menor. Kata refinado com forte presença de Washide (bico de águia), Shuto-uke contínuo e mudanças subtis de nível.",
       diferencaChave: "Sequências características de Washide-uchi (mão em bico de águia) e Ura-shuto.",
       path: "M55 170 L205 170 M130 170 L130 45 M70 65 L190 65",
@@ -3643,6 +3683,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (3º–4º Dan)",
       movimentos: 67,
       kiais: [27, 67],
+      videoUrl: "https://youtu.be/qVGcqVEBRRs?si=PCQqHojC4hAYLeSt",
       resumo: "54 passos maior. Expande o padrão do Gojushiho com Keito-uke (punho cabeça de galinha), Ippon-nukite e quedas de quadril profundas.",
       diferencaChave: "Uso de Keito-uke, Ippon-nukite e cadência alternada entre lento e explosivo.",
       path: "M55 170 L205 170 M130 170 L130 45 M65 55 L195 160",
@@ -3667,6 +3708,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º–3º Dan)",
       movimentos: 40,
       kiais: [20, 40],
+      videoUrl: "https://youtu.be/KqmlVtZZuxY?si=HBZJT1rTcrZhnTkm",
       resumo: "Força tranquila e inabalável. Quase todo executado em Sochin-dachi (Fudo-dachi), unindo enraizamento pesado com socos diagonais explosivos.",
       diferencaChave: "Base característica Sochin-dachi (Fudo-dachi) e combinações Muso-gamae.",
       path: "M60 165 L200 165 M130 165 L130 45 M70 60 L190 60",
@@ -3691,6 +3733,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (1º–2º Dan)",
       movimentos: 41,
       kiais: [11, 40],
+      videoUrl: "https://youtu.be/vOP8dAalfms?si=AOZYo9m2ExqSWCDN",
       resumo: "Meia-lua. Kata respiratório (Ibuki) que desenvolve tensão dinâmica interna em Hangetsu-dachi, passos em arco e defesas de curto alcance.",
       diferencaChave: "Passos em semicírculo em Hangetsu-dachi e controle respiratório Ibuki.",
       path: "M65 170 L195 170 M130 170 L130 45",
@@ -3715,6 +3758,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 24,
       kiais: [12, 24],
+      videoUrl: "https://youtu.be/DzFP2UilMtI?si=eL694cQ1cVGcjGGL",
       resumo: "Coroa do Rei. O mais curto dos katas superiores do Shotokan, porém técnico: exige agilidade nos desvios em Kokutsu-dachi e Yama-zuki.",
       diferencaChave: "Duração compacta (24 movimentos) com defesa Haishu e final em Yama-zuki.",
       path: "M70 165 L190 165 M130 165 L130 50",
@@ -3739,6 +3783,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º–3º Dan)",
       movimentos: 33,
       kiais: [17, 33],
+      videoUrl: "https://youtu.be/ZE8EqPvwruE?si=pgdfvKdQ6zSPM2ad",
       resumo: "24 passos. Movimento fluido como ondas contínuas que quebram: transições rápidas de Sanchin/Kiba-dachi, Yoko-geri e ataques duplos de palma (Awase-zuki).",
       diferencaChave: "Fluxo contínuo (sem pausas rígidas), Yoko-geri + Empi e Awase-zuki.",
       path: "M50 115 L210 115 M130 45 L130 180",
@@ -3763,6 +3808,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (3º–4º Dan)",
       movimentos: 48,
       kiais: [24, 48],
+      videoUrl: "https://youtu.be/MjVKvHf_Ny0?si=u8sTiWQxKqvWiKuZ",
       resumo: "Mãos nas nuvens. Um dos pináculos técnicos do Shotokan: combina movimentos circulares suaves com defesa no chão e salto giratório de 360° (Mawashi-geri no ar).",
       diferencaChave: "Esquiva no solo (Fuse) seguida de salto de 360° com chute circular no ar.",
       path: "M45 110 L215 110 M130 40 L130 185 M70 55 L190 165",
@@ -3788,6 +3834,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 33,
       kiais: [22, 33],
+      videoUrl: "https://youtu.be/HbX9X3JEI1E?si=RrgGJJFO9PHq6UDJ",
       resumo: "Espelho polido. Abre com movimentos amplos de limpeza mental (espelho da água calma) e culmina no famoso salto triangular Sankaku-tobi.",
       diferencaChave: "Abertura serena em onda dupla e salto triangular Sankaku-tobi.",
       path: "M60 170 L200 170 M130 170 L130 45 M70 50 L190 50",
@@ -3812,6 +3859,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (1º–2º Dan)",
       movimentos: 24,
       kiais: [16, 24],
+      videoUrl: "https://youtu.be/5Sxht3VCA2E?si=kZ6PbniOO_Au3Jf6",
       resumo: "Cavaleiro de ferro nível 2. Mantém 100% do percurso sobre uma linha horizontal em Kiba-dachi, destacando projeções curtas e Sokumen-awase-uke.",
       diferencaChave: "Abertura de mãos cruzadas sobre o plexo e blocos laterais em Kiba-dachi.",
       path: "M35 110 L225 110",
@@ -3836,6 +3884,7 @@ window.DOJO_DATA = (function () {
       faixa: "Faixa Preta (2º–3º Dan)",
       movimentos: 36,
       kiais: [16, 36],
+      videoUrl: "https://youtu.be/4I_F2bOvzV8?si=7sfpXTg18S_cyg0f",
       resumo: "Cavaleiro de ferro nível 3. O mais intenso da trilogia Tekki: ritmo acelerado de bloqueios simultâneos em Kiba-dachi, Hasami e Kagi-zuki.",
       diferencaChave: "Cadência veloz de defesas alternadas (Gedan/Chudan) em Kiba-dachi.",
       path: "M35 110 L225 110",
