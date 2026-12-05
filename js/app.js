@@ -51,9 +51,12 @@
   }
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
+  var URL_PRODUCAO = "https://cdarsenio.vercel.app";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v16";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
+  var versaoRemotaDetetada = "";
   var atualizandoAgora = false;
 
   function verificarSeAppInstalado() {
@@ -71,6 +74,34 @@
   }
 
   var appInstalado = verificarSeAppInstalado();
+
+  function mostrarBannerAtualizacao(versao) {
+    if (!verificarSeAppInstalado()) return;
+    var existente = document.getElementById("banner-atualizacao-app");
+    if (existente) {
+      existente.hidden = false;
+      return;
+    }
+    var banner = document.createElement("div");
+    banner.id = "banner-atualizacao-app";
+    banner.className = "banner-atualizacao-app";
+    banner.setAttribute("role", "status");
+    banner.innerHTML =
+      '<div class="banner-atualizacao-txt">' +
+      "  <strong>Nova versão disponível online</strong>" +
+      "  <span>Atualize a partir de cdarsenio.vercel.app" + (versao ? " (" + versao.replace("cd-arsenio-shell-", "") + ")" : "") + "</span>" +
+      "</div>" +
+      '<div class="banner-atualizacao-acoes">' +
+      '  <button type="button" class="btn-atualizar-banner" id="btn-atualizar-banner">↻ Atualizar Agora</button>' +
+      '  <button type="button" class="btn-fechar-banner" id="btn-fechar-banner" aria-label="Fechar aviso">✕</button>' +
+      "</div>";
+    document.body.appendChild(banner);
+
+    var btnAt = document.getElementById("btn-atualizar-banner");
+    if (btnAt) btnAt.addEventListener("click", executarAtualizacaoApp);
+    var btnFechar = document.getElementById("btn-fechar-banner");
+    if (btnFechar) btnFechar.addEventListener("click", function () { banner.hidden = true; });
+  }
 
   function atualizarBotoesInstalar(msgTemporaria) {
     appInstalado = verificarSeAppInstalado();
@@ -96,11 +127,49 @@
     });
   }
 
+  function verificarVersaoOnlineRemota() {
+    if (!navigator.onLine || typeof fetch !== "function") return Promise.resolve(false);
+    return fetch("./sw.js?vcheck=" + Date.now(), { cache: "no-store" })
+      .then(function (res) {
+        if (!res || !res.ok) return false;
+        return res.text();
+      })
+      .then(function (codigo) {
+        if (!codigo) return false;
+        var m = codigo.match(/CACHE_SHELL\s*=\s*"([^"]+)"/);
+        var vRemota = m ? m[1] : "";
+        if (vRemota && vRemota !== VERSAO_APP_LOCAL) {
+          versaoRemotaDetetada = vRemota;
+          atualizacaoDisponivel = true;
+          atualizarBotoesInstalar();
+          mostrarBannerAtualizacao(vRemota);
+          return true;
+        }
+        return false;
+      })
+      .catch(function () { return false; });
+  }
+
+  function limparCachesAntigasNoCliente() {
+    if (!("caches" in window)) return Promise.resolve();
+    return window.caches.keys().then(function (keys) {
+      return Promise.all(
+        keys
+          .filter(function (k) { return k.indexOf("cd-arsenio-shell-") === 0; })
+          .map(function (k) { return window.caches.delete(k); })
+      );
+    }).catch(function () { return null; });
+  }
+
   function solicitarRefreshNoServiceWorker() {
     return new Promise(function (resolve) {
       if (!("serviceWorker" in navigator)) {
         resolve(false);
         return;
+      }
+
+      if (swReg && swReg.waiting) {
+        try { swReg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) { /* noop */ }
       }
 
       var alvo = navigator.serviceWorker.controller || (swReg && (swReg.active || swReg.waiting || swReg.installing));
@@ -113,9 +182,9 @@
       var timer = setTimeout(function () {
         if (!concluido) {
           concluido = true;
-          resolve(true);
+          resolve(false);
         }
-      }, 6000);
+      }, 4500);
 
       try {
         var canal = new MessageChannel();
@@ -134,42 +203,85 @@
     });
   }
 
+  function comTimeout(promessa, ms, valorFallback) {
+    return new Promise(function (resolve) {
+      var terminado = false;
+      var t = setTimeout(function () {
+        if (!terminado) {
+          terminado = true;
+          resolve(valorFallback);
+        }
+      }, ms);
+      Promise.resolve(promessa).then(
+        function (res) {
+          if (!terminado) {
+            terminado = true;
+            clearTimeout(t);
+            resolve(res);
+          }
+        },
+        function () {
+          if (!terminado) {
+            terminado = true;
+            clearTimeout(t);
+            resolve(valorFallback);
+          }
+        }
+      );
+    });
+  }
+
   function executarAtualizacaoApp() {
     if (atualizandoAgora) return;
     if (!navigator.onLine) {
       atualizarBotoesInstalar("Sem internet para atualizar");
-      setTimeout(function () { atualizarBotoesInstalar(); }, 2600);
+      setTimeout(function () { atualizarBotoesInstalar(); }, 2800);
       return;
     }
 
     atualizandoAgora = true;
-    atualizarBotoesInstalar("↻ A procurar atualizações...");
+    var origemHost = window.location.hostname === "cdarsenio.vercel.app" ? "cdarsenio.vercel.app" : "servidor online";
+    atualizarBotoesInstalar("↻ A ligar a " + origemHost + "...");
 
     var passoUpdate = Promise.resolve();
     if (swReg && typeof swReg.update === "function") {
-      passoUpdate = swReg.update().catch(function () { return null; });
+      passoUpdate = comTimeout(swReg.update(), 2500, null);
     } else if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistration) {
-      passoUpdate = navigator.serviceWorker.getRegistration().then(function (r) {
-        if (r) {
-          swReg = r;
-          return r.update().catch(function () { return null; });
-        }
-        return null;
-      }).catch(function () { return null; });
+      passoUpdate = comTimeout(
+        navigator.serviceWorker.getRegistration().then(function (r) {
+          if (r) {
+            swReg = r;
+            return comTimeout(r.update(), 2000, null);
+          }
+          return null;
+        }),
+        2500,
+        null
+      );
     }
 
     passoUpdate
       .then(function () {
-        atualizarBotoesInstalar("↻ A descarregar versão nova...");
-        return solicitarRefreshNoServiceWorker();
+        atualizarBotoesInstalar("↻ A descarregar versão recente...");
+        return comTimeout(solicitarRefreshNoServiceWorker(), 3500, false);
+      })
+      .then(function (confirmadoPeloSw) {
+        if (!confirmadoPeloSw) {
+          return comTimeout(limparCachesAntigasNoCliente(), 1500, null);
+        }
+        return null;
+      })
+      .then(function () {
+        // Garante leitura direta da versão mais recente no servidor antes de recarregar
+        return comTimeout(fetch("./index.html?atualizado=" + Date.now(), { cache: "no-store" }), 2500, null);
       })
       .then(function () {
         atualizacaoDisponivel = false;
         atualizandoAgora = false;
-        atualizarBotoesInstalar("✓ Atualizado! A abrir...");
+        atualizarBotoesInstalar("✓ Versão atualizada! A abrir...");
         setTimeout(function () {
           window.location.reload();
-        }, 450);
+        }, 350);
       })
       .catch(function () {
         atualizandoAgora = false;
@@ -347,6 +459,7 @@
             if (reg.waiting) {
               atualizacaoDisponivel = true;
               atualizarBotoesInstalar();
+              mostrarBannerAtualizacao(versaoRemotaDetetada);
             }
             reg.addEventListener("updatefound", function () {
               var nova = reg.installing;
@@ -355,6 +468,7 @@
                 if (nova.state === "installed" && navigator.serviceWorker.controller) {
                   atualizacaoDisponivel = true;
                   atualizarBotoesInstalar();
+                  mostrarBannerAtualizacao(versaoRemotaDetetada);
                 }
               });
             });
@@ -362,12 +476,22 @@
           .catch(function () {
             /* Em ambientes sem HTTPS/SW, o app segue funcionando normalmente */
           });
+
+        if (navigator.onLine) {
+          verificarVersaoOnlineRemota();
+        }
       });
 
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible" && swReg && navigator.onLine) {
-          swReg.update().catch(function () { /* noop */ });
+        if (document.visibilityState === "visible" && navigator.onLine) {
+          if (swReg) swReg.update().catch(function () { /* noop */ });
+          verificarVersaoOnlineRemota();
         }
+      });
+
+      window.addEventListener("online", function () {
+        if (swReg) swReg.update().catch(function () { /* noop */ });
+        verificarVersaoOnlineRemota();
       });
     }
   }

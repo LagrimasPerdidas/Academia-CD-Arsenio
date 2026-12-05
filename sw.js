@@ -8,7 +8,7 @@
  * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v15";
+const CACHE_SHELL = "cd-arsenio-shell-v16";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [
@@ -126,10 +126,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navegações (ex.: abrir o ícone do app instalado): garante resposta 200 sem redirect
+  // Navegações (ex.: abrir o ícone do app instalado): garante resposta 200 sem redirect e busca versão recente online
   if (req.mode === "navigate" && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           const limpa = limparRedirecionamento(res);
           if (limpa && limpa.ok) {
@@ -165,8 +165,52 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Shell da aplicação (mesma origem): Cache-First seguro
+  // Shell da aplicação (mesma origem):
+  // - HTML/JS/CSS/JSON: Network-First com timeout curto (busca a versão mais recente online e mantém fallback offline).
+  // - Imagens/ícones estáticos: Cache-First com atualização em segundo plano.
   if (url.origin === self.location.origin) {
+    const ehCodigo = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname === "/";
+    if (ehCodigo) {
+      event.respondWith(
+        new Promise((resolve) => {
+          let resolvido = false;
+          const tentarCache = () =>
+            caches.match(req).then((c) => (c && !c.redirected ? c : caches.match("./")));
+
+          const timer = setTimeout(() => {
+            tentarCache().then((cached) => {
+              if (!resolvido && cached) {
+                resolvido = true;
+                resolve(cached);
+              }
+            });
+          }, 2800);
+
+          fetch(req, { cache: "no-cache" })
+            .then((res) => {
+              clearTimeout(timer);
+              const limpa = limparRedirecionamento(res);
+              if (limpa && limpa.ok) {
+                const copy = limpa.clone();
+                caches.open(CACHE_SHELL).then((c) => c.put(req, copy));
+              }
+              if (!resolvido) {
+                resolvido = true;
+                resolve(limpa);
+              }
+            })
+            .catch(() => {
+              clearTimeout(timer);
+              if (!resolvido) {
+                resolvido = true;
+                tentarCache().then((cached) => resolve(cached));
+              }
+            });
+        })
+      );
+      return;
+    }
+
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached && !cached.redirected) {
