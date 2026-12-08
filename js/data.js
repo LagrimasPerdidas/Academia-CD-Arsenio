@@ -2655,36 +2655,38 @@ window.DOJO_DATA = (function () {
     TECNICAS.push(montarTecnicaKata(cfg));
   });
 
-  // Helper para Embusen clássico em "I" (Taikyoku e Heian Shodan)
+  // Helper para Embusen clássico em "I" (Taikyoku 1 a 6)
   function criarPassosTaikyoku(config) {
     var dDef = config.defesa;
     var bDef = config.baseDefesa;
     var atq = config.ataque;
     var bAtq = config.baseAtaque;
+    var defCentro = config.defesaCentro || dDef;
+    var bDefCentro = config.baseDefesaCentro || bDef;
     var atqCentro = config.ataqueCentro || atq;
     var bCentro = config.baseCentro || bAtq;
 
     var coord = [
-      { x: 130, y: 170 }, // 1 esq
-      { x: 90, y: 170 },  // 2 esq
-      { x: 130, y: 170 }, // 3 dir
-      { x: 170, y: 170 }, // 4 dir
-      { x: 130, y: 145 }, // 5 centro
+      { x: 95, y: 170 },  // 1 avança/vira esquerda
+      { x: 60, y: 170 },  // 2 ponta esquerda
+      { x: 165, y: 170 }, // 3 vira direita
+      { x: 200, y: 170 }, // 4 ponta direita
+      { x: 130, y: 145 }, // 5 vira centro
       { x: 130, y: 115 }, // 6 centro
       { x: 130, y: 85 },  // 7 centro
-      { x: 130, y: 55 },  // 8 centro KIAI
-      { x: 170, y: 55 },  // 9 virada esq
-      { x: 205, y: 55 },  // 10
-      { x: 130, y: 55 },  // 11
-      { x: 90, y: 55 },   // 12
+      { x: 130, y: 55 },  // 8 centro topo (KIAI)
+      { x: 165, y: 55 },  // 9 vira 270° esq -> direita
+      { x: 200, y: 55 },  // 10 ponta topo direita
+      { x: 95, y: 55 },   // 11 vira 180° -> esquerda
+      { x: 60, y: 55 },   // 12 ponta topo esquerda
       { x: 130, y: 85 },  // 13 volta centro
-      { x: 130, y: 115 }, // 14
-      { x: 130, y: 145 }, // 15
-      { x: 130, y: 170 }, // 16 KIAI
-      { x: 90, y: 170 },  // 17
-      { x: 55, y: 170 },  // 18
-      { x: 130, y: 170 }, // 19
-      { x: 170, y: 170 }  // 20
+      { x: 130, y: 115 }, // 14 centro
+      { x: 130, y: 145 }, // 15 centro
+      { x: 130, y: 170 }, // 16 base centro (KIAI)
+      { x: 95, y: 170 },  // 17 vira 270° esq -> esquerda
+      { x: 60, y: 170 },  // 18 ponta base esquerda
+      { x: 165, y: 170 }, // 19 vira 180° direita
+      { x: 200, y: 170 }  // 20 ponta base direita (volta Yoi)
     ];
 
     var desc = [
@@ -2692,20 +2694,20 @@ window.DOJO_DATA = (function () {
       ["Avança à esquerda", atq, bAtq],
       ["Vira 180° à direita", dDef, bDef],
       ["Avança à direita", atq, bAtq],
-      ["Vira 90° à esquerda (linha central)", dDef, bDef],
+      ["Vira 90° à esquerda (linha central)", defCentro, bDefCentro],
       ["Avança na linha central", atqCentro, bCentro],
       ["Avança na linha central", atqCentro, bCentro],
       ["Avança com KIAI!", atqCentro, bCentro],
-      ["Vira 270° pela esquerda (costas)", dDef, bDef],
-      ["Avança", atq, bAtq],
+      ["Vira 270° pela esquerda (topo)", dDef, bDef],
+      ["Avança para a lateral", atq, bAtq],
       ["Vira 180° à direita", dDef, bDef],
-      ["Avança", atq, bAtq],
-      ["Vira 90° à esquerda (retorno central)", dDef, bDef],
+      ["Avança para a outra lateral", atq, bAtq],
+      ["Vira 90° à esquerda (retorno central)", defCentro, bDefCentro],
       ["Avança na linha central", atqCentro, bCentro],
       ["Avança na linha central", atqCentro, bCentro],
       ["Avança com KIAI!", atqCentro, bCentro],
-      ["Vira 270° pela esquerda", dDef, bDef],
-      ["Avança", atq, bAtq],
+      ["Vira 270° pela esquerda (base)", dDef, bDef],
+      ["Avança para a lateral", atq, bAtq],
       ["Vira 180° à direita", dDef, bDef],
       ["Avança e encerra voltando ao Yoi", atq, bAtq]
     ];
@@ -2754,28 +2756,26 @@ window.DOJO_DATA = (function () {
     baseAtaque: "Zenkutsu-dachi"
   });
   var t4 = criarPassosTaikyoku({
-    defesa: "Age-uke / Soto-uke",
+    defesa: "Age-uke",
     baseDefesa: "Zenkutsu-dachi",
-    ataque: "Gyaku-zuki Chudan",
-    baseAtaque: "Zenkutsu-dachi",
-    ataqueCentro: "Oi-zuki Jodan",
-    baseCentro: "Zenkutsu-dachi"
+    ataque: "Oi-zuki Chudan",
+    baseAtaque: "Zenkutsu-dachi"
   });
   var t5 = criarPassosTaikyoku({
-    defesa: "Shuto-uke",
-    baseDefesa: "Kokutsu-dachi",
-    ataque: "Nukite / Oi-zuki",
-    baseAtaque: "Zenkutsu-dachi",
-    ataqueCentro: "Mae-geri + Oi-zuki Chudan",
-    baseCentro: "Zenkutsu-dachi"
+    defesa: "Uchi-uke",
+    baseDefesa: "Zenkutsu-dachi",
+    ataque: "Oi-zuki Chudan",
+    baseAtaque: "Zenkutsu-dachi"
   });
   var t6 = criarPassosTaikyoku({
-    defesa: "Uchi-uke + Gyaku-zuki",
-    baseDefesa: "Kiba-dachi / Kokutsu-dachi",
-    ataque: "Yoko-geri Keage + Uraken",
-    baseAtaque: "Zenkutsu-dachi",
-    ataqueCentro: "Mae-geri + Gyaku-zuki Chudan",
-    baseCentro: "Zenkutsu-dachi"
+    defesa: "Gedan-barai",
+    baseDefesa: "Kiba-dachi",
+    ataque: "Gedan Tetsui-uchi",
+    baseAtaque: "Kiba-dachi",
+    defesaCentro: "Gedan-barai",
+    baseDefesaCentro: "Kiba-dachi",
+    ataqueCentro: "Gedan Tetsui-uchi / Oi-zuki",
+    baseCentro: "Kiba-dachi / Zenkutsu"
   });
 
   // Helper para Embusen + sequência completa passo a passo (Heians e Superiores)
@@ -2810,7 +2810,7 @@ window.DOJO_DATA = (function () {
 
   var hs1 = criarPassosComEmbusen(
     "0 0 260 220",
-    "M50 175 L210 175 M130 175 L130 50 M50 50 L210 50 M130 175 L205 140 M130 175 L55 140",
+    "M55 175 L205 175 M130 175 L130 50 M55 50 L205 50 M130 175 L62 145 M130 175 L198 145",
     [
       ["Esquerda 90°", "Gedan-barai", "Zenkutsu-dachi", 110, 175],
       ["Avança à esquerda", "Oi-zuki Chudan", "Zenkutsu-dachi", 80, 175],
@@ -2829,33 +2829,33 @@ window.DOJO_DATA = (function () {
       ["Avança central", "Oi-zuki Chudan", "Zenkutsu-dachi", 130, 118],
       ["Avança central", "Oi-zuki Chudan", "Zenkutsu-dachi", 130, 148],
       ["Avança central (KIAI)", "Oi-zuki Chudan com KIAI", "Zenkutsu-dachi", 130, 175],
-      ["Vira 270° à esquerda (diagonal)", "1º Shuto-uke", "Kokutsu-dachi", 162, 160],
-      ["Avança diagonal 45° direita", "2º Shuto-uke", "Kokutsu-dachi", 196, 145],
-      ["Vira 135° à direita (diagonal)", "3º Shuto-uke", "Kokutsu-dachi", 94, 160],
-      ["Avança diagonal 45° esquerda", "4º Shuto-uke (encerra Yame)", "Kokutsu-dachi", 62, 145]
+      ["Vira 270° à esquerda (diagonal esq.)", "1º Shuto-uke", "Kokutsu-dachi", 96, 160],
+      ["Avança diagonal 45° esquerda", "2º Shuto-uke", "Kokutsu-dachi", 62, 145],
+      ["Vira 135° à direita (diagonal dir.)", "3º Shuto-uke", "Kokutsu-dachi", 164, 160],
+      ["Avança diagonal 45° direita", "4º Shuto-uke (encerra Yame)", "Kokutsu-dachi", 198, 145]
     ],
     [9, 17]
   );
 
   var hs2 = criarPassosComEmbusen(
     "0 0 260 220",
-    "M55 170 L205 170 M130 170 L130 50 M55 50 L205 50",
+    "M55 172 L205 172 M130 172 L130 52 M130 52 L195 88 M130 52 L65 88 M130 172 L64 142 M130 172 L196 142",
     [
-      ["Esquerda 90°", "Haiwan-uke duplo (alta/ombro)", "Kokutsu-dachi", 102, 170],
-      ["No lugar à esquerda", "Soto-uke + Ura-zuki", "Kokutsu-dachi", 92, 170],
-      ["No lugar (braço dir. abaixo)", "Tetsui-uchi lateral", "Kokutsu-dachi", 80, 170],
-      ["Direita 180°", "Haiwan-uke duplo", "Kokutsu-dachi", 158, 170],
-      ["No lugar à direita", "Soto-uke + Ura-zuki", "Kokutsu-dachi", 172, 170],
-      ["No lugar", "Tetsui-uchi lateral", "Kokutsu-dachi", 188, 170],
+      ["Esquerda 90°", "Haiwan-uke duplo (alta/ombro)", "Kokutsu-dachi", 102, 172],
+      ["No lugar à esquerda", "Soto-uke + Ura-zuki", "Kokutsu-dachi", 88, 172],
+      ["No lugar (braço dir. abaixo)", "Tetsui-uchi lateral", "Kokutsu-dachi", 72, 172],
+      ["Direita 180°", "Haiwan-uke duplo", "Kokutsu-dachi", 158, 172],
+      ["No lugar à direita", "Soto-uke + Ura-zuki", "Kokutsu-dachi", 174, 172],
+      ["No lugar", "Tetsui-uchi lateral", "Kokutsu-dachi", 190, 172],
       ["Puxa pé direito / preparo", "Yoko-geri Keage + Uraken simultâneo", "Apoio esq. (Kake-ashi)", 130, 152],
       ["Vira 90° linha central", "1º Shuto-uke", "Kokutsu-dachi", 130, 128],
       ["Avança linha central", "2º Shuto-uke", "Kokutsu-dachi", 130, 102],
       ["Avança linha central", "3º Shuto-uke", "Kokutsu-dachi", 130, 78],
-      ["Avança central (KIAI)", "Osae-uke + Shihon-nukite com KIAI", "Zenkutsu-dachi", 130, 54],
-      ["Vira 270° à esquerda", "Shuto-uke", "Kokutsu-dachi", 162, 50],
-      ["Avança diagonal 45° direita", "Shuto-uke", "Kokutsu-dachi", 195, 50],
-      ["Vira 135° à direita", "Shuto-uke", "Kokutsu-dachi", 98, 50],
-      ["Avança diagonal 45° esquerda", "Shuto-uke", "Kokutsu-dachi", 64, 50],
+      ["Avança central (KIAI)", "Osae-uke + Shihon-nukite com KIAI", "Zenkutsu-dachi", 130, 52],
+      ["Vira 270° à esquerda (diagonal)", "1º Shuto-uke", "Kokutsu-dachi", 162, 70],
+      ["Avança diagonal 45°", "2º Shuto-uke", "Kokutsu-dachi", 195, 88],
+      ["Vira 135° à direita (diagonal)", "3º Shuto-uke", "Kokutsu-dachi", 98, 70],
+      ["Avança diagonal 45°", "4º Shuto-uke", "Kokutsu-dachi", 65, 88],
       ["Esquerda 90° (retorno central)", "Gyaku-hanmi Uchi-uke", "Zenkutsu-dachi", 130, 82],
       ["Chuta centro", "Mae-geri Chudan", "Apoio esq.", 130, 102],
       ["Pousa à frente", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 130, 118],
@@ -2863,45 +2863,45 @@ window.DOJO_DATA = (function () {
       ["Chuta centro", "Mae-geri Chudan", "Apoio dir.", 130, 150],
       ["Pousa à frente", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 130, 162],
       ["Avança central", "Morote-uke (defesa dupla)", "Zenkutsu-dachi", 130, 172],
-      ["Vira 270° à esquerda", "Gedan-barai", "Zenkutsu-dachi", 95, 170],
-      ["Avança diagonal 45°", "Age-uke", "Zenkutsu-dachi", 68, 150],
-      ["Vira 135° à direita", "Gedan-barai", "Zenkutsu-dachi", 165, 170],
-      ["Avança diagonal (KIAI)", "Age-uke com KIAI", "Zenkutsu-dachi", 192, 150]
+      ["Vira 270° à esquerda (diagonal)", "Gedan-barai", "Zenkutsu-dachi", 96, 158],
+      ["Avança diagonal 45°", "Age-uke", "Zenkutsu-dachi", 64, 142],
+      ["Vira 135° à direita (diagonal)", "Gedan-barai", "Zenkutsu-dachi", 164, 158],
+      ["Avança diagonal (KIAI)", "Age-uke com KIAI", "Zenkutsu-dachi", 196, 142]
     ],
     [11, 26]
   );
 
   var hs3 = criarPassosComEmbusen(
     "0 0 260 220",
-    "M60 175 L200 175 M130 175 L130 45 M80 45 L180 45",
+    "M55 172 L205 172 M130 172 L130 48",
     [
-      ["Esquerda 90°", "Uchi-uke", "Kokutsu-dachi", 94, 175],
-      ["Avança pé direito (pés juntos)", "Gedan-barai + Uchi-uke simultâneo", "Heisoku-dachi", 80, 175],
-      ["No lugar (troca braços)", "Gedan-barai + Uchi-uke invertido", "Heisoku-dachi", 80, 175],
-      ["Direita 180°", "Uchi-uke", "Kokutsu-dachi", 164, 175],
-      ["Avança pé esquerdo (pés juntos)", "Gedan-barai + Uchi-uke simultâneo", "Heisoku-dachi", 180, 175],
-      ["No lugar (troca braços)", "Gedan-barai + Uchi-uke invertido", "Heisoku-dachi", 180, 175],
+      ["Esquerda 90°", "Uchi-uke", "Kokutsu-dachi", 94, 172],
+      ["Avança pé direito (pés juntos)", "Gedan-barai + Uchi-uke simultâneo", "Heisoku-dachi", 72, 172],
+      ["No lugar (troca braços)", "Gedan-barai + Uchi-uke invertido", "Heisoku-dachi", 72, 172],
+      ["Direita 180°", "Uchi-uke", "Kokutsu-dachi", 166, 172],
+      ["Avança pé esquerdo (pés juntos)", "Gedan-barai + Uchi-uke simultâneo", "Heisoku-dachi", 188, 172],
+      ["No lugar (troca braços)", "Gedan-barai + Uchi-uke invertido", "Heisoku-dachi", 188, 172],
       ["Esquerda 90° (linha central)", "Morote-uke", "Kokutsu-dachi", 130, 142],
       ["Avança linha central", "Nukite (Osae-uke)", "Zenkutsu-dachi", 130, 112],
-      ["Gira 360° pela esquerda", "Tettsui-uchi", "Kiba-dachi", 130, 82],
-      ["Avança central (KIAI)", "Oi-zuki Chudan com KIAI", "Zenkutsu-dachi", 130, 52],
+      ["Gira 360° pela esquerda", "Tettsui-uchi", "Kiba-dachi", 130, 80],
+      ["Avança central (KIAI)", "Oi-zuki Chudan com KIAI", "Zenkutsu-dachi", 130, 48],
       ["Vira 180° à esquerda", "Mãos na anca (Koshi-gamae)", "Heisoku-dachi", 130, 62],
-      ["Pisão direito à frente", "Fumikomi + Chudan Uchi-uke / Gedan", "Kiba-dachi", 130, 84],
-      ["Meio-giro esq. / pisão", "Fumikomi + Uchi-uke / Gedan", "Kiba-dachi", 130, 108],
-      ["Meio-giro dir. / pisão", "Fumikomi + Uchi-uke / Gedan", "Kiba-dachi", 130, 132],
-      ["Avança central", "Morote-uchi-uke / Chudan-zuki", "Zenkutsu-dachi", 130, 152],
-      ["Esquerda / puxa base", "Mãos em guarda (Koshi-gamae)", "Kiba-dachi", 104, 50],
-      ["Desliza à esquerda", "Empi-uchi (cotovelada)", "Kiba-dachi", 86, 50],
-      ["No lugar (olhar direita)", "Ushiro-empi + Oi-zuki lateral", "Kiba-dachi", 116, 50],
-      ["Desliza Yori-ashi direita", "Ushiro-empi", "Kiba-dachi", 148, 50],
-      ["Golpe final (KIAI)", "Ushiro-empi + Tate-zuki com KIAI", "Kiba-dachi", 174, 50]
+      ["Pisão direito à frente", "Fumikomi + Chudan Uchi-uke / Gedan", "Kiba-dachi", 130, 90],
+      ["Meio-giro esq. / pisão", "Fumikomi + Uchi-uke / Gedan", "Kiba-dachi", 130, 118],
+      ["Meio-giro dir. / pisão", "Fumikomi + Uchi-uke / Gedan", "Kiba-dachi", 130, 146],
+      ["Avança ao eixo base", "Morote-uchi-uke / Chudan-zuki", "Zenkutsu-dachi", 130, 172],
+      ["Puxa e vira à esquerda", "Mãos em guarda (Koshi-gamae)", "Kiba-dachi", 104, 172],
+      ["Desliza Yori-ashi esquerda", "Empi-uchi (cotovelada)", "Kiba-dachi", 72, 172],
+      ["No lugar (olhar direita)", "Ushiro-empi + Oi-zuki lateral", "Kiba-dachi", 118, 172],
+      ["Desliza Yori-ashi direita", "Ushiro-empi", "Kiba-dachi", 156, 172],
+      ["Golpe final na base (KIAI)", "Ushiro-empi + Tate-zuki com KIAI", "Kiba-dachi", 190, 172]
     ],
     [10, 20]
   );
 
   var hs4 = criarPassosComEmbusen(
     "0 0 260 220",
-    "M55 170 L205 170 M130 170 L130 45 M70 45 L190 45",
+    "M55 170 L205 170 M130 170 L130 48 M70 124 L190 124 M130 68 L196 48 M130 68 L64 48",
     [
       ["Esquerda 90° (Lento)", "Haiwan-uke aberto alto", "Kokutsu-dachi", 94, 170],
       ["Direita 180° (Lento)", "Haiwan-uke aberto alto", "Kokutsu-dachi", 166, 170],
@@ -2909,34 +2909,34 @@ window.DOJO_DATA = (function () {
       ["Avança linha central", "Morote-uke", "Kokutsu-dachi", 130, 124],
       ["Prepara pé esq. (lateral esq.)", "Koshi-gamae (punhos na anca)", "Apoio dir.", 116, 124],
       ["Chute lateral esquerda", "Yoko-geri Keage + Uraken", "Apoio dir.", 88, 124],
-      ["Pousa esquerda à frente", "Empi-uchi (cotovelada na palma)", "Zenkutsu-dachi", 76, 124],
+      ["Pousa esquerda à frente", "Empi-uchi (cotovelada na palma)", "Zenkutsu-dachi", 72, 124],
       ["Prepara pé dir. (lateral dir.)", "Koshi-gamae", "Apoio esq.", 144, 124],
       ["Chute lateral direita", "Yoko-geri Keage + Uraken", "Apoio esq.", 172, 124],
-      ["Pousa direita à frente", "Empi-uchi (cotovelada na palma)", "Zenkutsu-dachi", 184, 124],
+      ["Pousa direita à frente", "Empi-uchi (cotovelada na palma)", "Zenkutsu-dachi", 188, 124],
       ["Esquerda (diagonal)", "Shuto-uke / Sokumen-age-uke", "Kokutsu-dachi", 130, 96],
       ["Chuta alto", "Mae-geri Jodan", "Apoio dir.", 130, 82],
       ["Pousa cruzando (KIAI)", "Uraken-uchi + Kosa-dachi com KIAI", "Kosa-dachi", 130, 68],
-      ["Vira 225° esquerda", "Kakiwake-uke (separar guarda)", "Kokutsu-dachi", 168, 55],
-      ["Chuta à frente", "Mae-geri Chudan", "Apoio esq.", 185, 55],
-      ["Pousa à frente", "Oi-zuki Chudan", "Zenkutsu-dachi", 196, 55],
-      ["No lugar", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 196, 55],
-      ["Vira 135° direita", "Kakiwake-uke", "Kokutsu-dachi", 94, 55],
-      ["Chuta à frente", "Mae-geri Chudan", "Apoio dir.", 76, 55],
-      ["Pousa à frente", "Oi-zuki Chudan", "Zenkutsu-dachi", 64, 55],
-      ["No lugar", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 64, 55],
-      ["Esquerda 90° (retorno central)", "Morote-uke", "Kokutsu-dachi", 130, 88],
-      ["Avança central", "Morote-uke", "Kokutsu-dachi", 130, 114],
-      ["Avança central", "Morote-uke", "Kokutsu-dachi", 130, 138],
-      ["Agarra e puxa", "Agarrar cabeça / ombros (Tsukami)", "Zenkutsu-dachi", 130, 152],
-      ["Joelhada (KIAI)", "Hiza-geri com KIAI", "Apoio esq.", 130, 162],
-      ["Recua / vira (KIAI)", "Shuto-uke final (27º movimento)", "Kokutsu-dachi", 130, 170]
+      ["Vira 225° esquerda (diagonal)", "Kakiwake-uke (separar guarda)", "Kokutsu-dachi", 156, 60],
+      ["Chuta na diagonal", "Mae-geri Chudan", "Apoio esq.", 176, 54],
+      ["Pousa na diagonal", "Oi-zuki Chudan", "Zenkutsu-dachi", 196, 48],
+      ["No lugar", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 196, 48],
+      ["Vira 135° direita (diagonal)", "Kakiwake-uke", "Kokutsu-dachi", 104, 60],
+      ["Chuta na diagonal", "Mae-geri Chudan", "Apoio dir.", 84, 54],
+      ["Pousa na diagonal", "Oi-zuki Chudan", "Zenkutsu-dachi", 64, 48],
+      ["No lugar", "Gyaku-zuki Chudan", "Zenkutsu-dachi", 64, 48],
+      ["Esquerda 90° (retorno central)", "Morote-uke", "Kokutsu-dachi", 130, 92],
+      ["Avança central", "Morote-uke", "Kokutsu-dachi", 130, 118],
+      ["Avança central", "Morote-uke", "Kokutsu-dachi", 130, 142],
+      ["Joelhada (KIAI)", "Tsukami + Hiza-age-ate com KIAI", "Apoio esq.", 130, 160],
+      ["Vira pela esquerda", "Shuto-uke", "Kokutsu-dachi", 94, 170],
+      ["Avança e encerra (27º mov.)", "Shuto-uke final (Yame)", "Kokutsu-dachi", 66, 170]
     ],
-    [13, 27]
+    [13, 25]
   );
 
   var hs5 = criarPassosComEmbusen(
     "0 0 260 220",
-    "M55 170 L205 170 M130 170 L130 45 M70 45 L190 45",
+    "M55 170 L205 170 M130 170 L130 48 M70 48 L190 48",
     [
       ["Esquerda 90°", "Uchi-uke", "Kokutsu-dachi", 92, 170],
       ["No lugar", "Gyaku-zuki Chudan", "Kokutsu-dachi", 92, 170],
@@ -2945,22 +2945,22 @@ window.DOJO_DATA = (function () {
       ["No lugar", "Gyaku-zuki Chudan", "Kokutsu-dachi", 168, 170],
       ["Junta pés (lento)", "Mizu-nagare-gamae", "Heisoku-dachi", 156, 170],
       ["Esquerda 90° (linha central)", "Morote-uke", "Kokutsu-dachi", 130, 148],
-      ["Avança central", "Juji-uke Gedan", "Zenkutsu-dachi", 130, 128],
+      ["Avança central", "Juji-uke Gedan", "Zenkutsu-dachi", 130, 132],
       ["Sobe no lugar", "Juji-uke Jodan (mãos abertas)", "Zenkutsu-dachi", 130, 124],
-      ["Gira braços à frente", "Osae-uke / Shuto", "Zenkutsu-dachi", 130, 118],
-      ["Avança central", "Oi-zuki Chudan", "Zenkutsu-dachi", 130, 102],
-      ["Avança central (KIAI)", "Oi-zuki Chudan com KIAI", "Zenkutsu-dachi", 130, 84],
-      ["Vira 180° pela esq.", "Gedan-barai (Fumikomi)", "Kiba-dachi", 104, 70],
-      ["Olha à frente (lento)", "Gedan-kake-uke + Shuto alto", "Kiba-dachi", 118, 70],
-      ["Chuta crescente à mão", "Mikazuki-geri na palma", "Apoio dir.", 130, 66],
-      ["Pousa à frente", "Empi-uchi (cotovelada)", "Kiba-dachi", 130, 60],
-      ["Desliza pé esquerdo", "Morote-gedan / Uke cruzado", "Kosa-dachi", 130, 56],
-      ["Salto em altura (Tobi-komi)", "Salto giratório preparando Juji", "No ar", 130, 50],
-      ["Queda do salto (KIAI)", "Juji-uke Gedan com KIAI", "Kosa-dachi", 130, 46],
-      ["Vira 270° à direita", "Morote-uke", "Zenkutsu-dachi", 168, 48],
-      ["Recua / prepara", "Manji-uke (defesa em suástica)", "Kokutsu-dachi", 186, 48],
-      ["Vira 180° esquerda", "Morote-uke", "Zenkutsu-dachi", 94, 48],
-      ["Finaliza no eixo", "Manji-uke final", "Kokutsu-dachi", 74, 48]
+      ["Gira braços à frente", "Osae-uke / Shuto", "Zenkutsu-dachi", 130, 114],
+      ["Avança central", "Oi-zuki Chudan", "Zenkutsu-dachi", 130, 98],
+      ["Avança central (KIAI)", "Oi-zuki Chudan com KIAI", "Zenkutsu-dachi", 130, 82],
+      ["Vira 180° em linha", "Gedan-barai (Fumikomi)", "Kiba-dachi", 130, 74],
+      ["Olha à frente (lento)", "Gedan-kake-uke + Shuto alto", "Kiba-dachi", 130, 68],
+      ["Chuta crescente à mão", "Mikazuki-geri na palma", "Apoio dir.", 130, 62],
+      ["Pousa à frente", "Empi-uchi (cotovelada)", "Kiba-dachi", 130, 56],
+      ["Desliza pé esquerdo", "Morote-gedan / Uke cruzado", "Kosa-dachi", 130, 52],
+      ["Salto em altura (Tobi-komi)", "Salto giratório preparando Juji", "No ar", 130, 48],
+      ["Queda do salto (KIAI)", "Juji-uke Gedan com KIAI", "Kosa-dachi", 130, 48],
+      ["Vira 270° à direita", "Morote-uke", "Zenkutsu-dachi", 164, 48],
+      ["Recua / prepara", "Manji-uke (defesa em suástica)", "Kokutsu-dachi", 190, 48],
+      ["Vira 180° esquerda", "Morote-uke", "Zenkutsu-dachi", 96, 48],
+      ["Finaliza no eixo", "Manji-uke final", "Kokutsu-dachi", 70, 48]
     ],
     [12, 19]
   );
@@ -3004,7 +3004,7 @@ window.DOJO_DATA = (function () {
 
   var bassai = criarPassosComEmbusen(
     "0 0 260 220",
-    "M130 185 L130 40 M60 80 L200 80 M75 150 L185 150",
+    "M130 182 L130 45 M55 80 L205 80 M130 182 L96 164 M130 182 L164 164",
     [
       ["Avança saltando curto", "Morote-uchi-uke explosivo", "Kosa-dachi", 130, 162],
       ["Vira à esquerda (costas)", "Soto-uke", "Zenkutsu-dachi", 116, 154],
@@ -3135,19 +3135,19 @@ window.DOJO_DATA = (function () {
 
   var empi = criarPassosComEmbusen(
     "0 0 260 220",
-    "M45 140 L215 140 M130 140 L130 45 M80 45 L180 45",
+    "M92 170 L168 170 M130 170 L130 48 M55 52 L205 52",
     (function () {
       var arr = [];
       for (var i = 0; i < 37; i++) {
         var n = i + 1;
-        if (n === 1) arr.push(["Descida esquerda", "Gedan-barai baixo", "Base baixa", 70, 140]);
-        else if (n <= 6) arr.push(["Avança rápido (Mov. " + n + ")", n % 2 === 0 ? "Age-zuki (uppercut)" : "Gedan-barai", "Zenkutsu-dachi", 70 + n * 8, 140]);
-        else if (n < 15) arr.push(["Eixo central (Mov. " + n + ")", n % 2 === 0 ? "Age-zuki + Kagi-zuki" : "Tate-shuto / Hiza-age", "Zenkutsu-dachi", 130, Math.round(135 - (n - 6) * 9)]);
-        else if (n === 15) arr.push(["Centro (KIAI)", "Age-zuki + Gedan-barai com KIAI", "Kosa-dachi", 130, 50]);
-        else if (n <= 28) arr.push(["Linha superior (Mov. " + n + ")", n % 2 === 0 ? "Shuto-uke" : "Oi-zuki / Teisho", "Kokutsu-dachi", Math.round(88 + ((n - 16) / 12) * 90), 50]);
-        else if (n < 36) arr.push(["Retorno veloz (Mov. " + n + ")", n % 2 === 0 ? "Teisho-uchi" : "Shuto-uke", "Kokutsu-dachi", Math.round(185 - ((n - 29) / 7) * 55), 140]);
-        else if (n === 36) arr.push(["Salto 360° (KIAI)", "Kaiten Tobi + Shuto-uke com KIAI", "Kokutsu-dachi", 130, 140]);
-        else arr.push(["Finalização", "Shuto-uke de encerramento (Yame)", "Kokutsu-dachi", 130, 140]);
+        if (n === 1) arr.push(["Descida esquerda", "Gedan-barai baixo", "Base baixa", 98, 170]);
+        else if (n <= 6) arr.push(["Avança rápido (Mov. " + n + ")", n % 2 === 0 ? "Age-zuki (uppercut)" : "Gedan-barai", "Zenkutsu-dachi", 98 + (n - 1) * 12, 170]);
+        else if (n < 15) arr.push(["Eixo central (Mov. " + n + ")", n % 2 === 0 ? "Age-zuki + Kagi-zuki" : "Tate-shuto / Hiza-age", "Zenkutsu-dachi", 130, Math.round(162 - (n - 6) * 12)]);
+        else if (n === 15) arr.push(["Centro topo (KIAI)", "Age-zuki + Gedan-barai com KIAI", "Kosa-dachi", 130, 52]);
+        else if (n <= 28) arr.push(["Barra superior em T (Mov. " + n + ")", n % 2 === 0 ? "Shuto-uke" : "Oi-zuki / Teisho", "Kokutsu-dachi", Math.round(62 + ((n - 16) / 12) * 136), 52]);
+        else if (n < 36) arr.push(["Retorno veloz central (Mov. " + n + ")", n % 2 === 0 ? "Teisho-uchi" : "Shuto-uke", "Kokutsu-dachi", 130, Math.round(58 + ((n - 29) / 7) * 108)]);
+        else if (n === 36) arr.push(["Salto 360° (KIAI)", "Kaiten Tobi + Shuto-uke com KIAI", "Kokutsu-dachi", 130, 170]);
+        else arr.push(["Finalização", "Shuto-uke de encerramento (Yame)", "Kokutsu-dachi", 130, 170]);
       }
       return arr;
     })(),
@@ -3210,8 +3210,8 @@ window.DOJO_DATA = (function () {
       faixaRecomendada: "Faixa Amarela / Laranja",
       movimentos: 20,
       kiais: [8, 16],
-      resumo: "Aprofunda a transição entre defesas altas/médias (Age-uke e Soto-uke) com contra-ataque Gyaku-zuki e Oi-zuki Jodan.",
-      diferencaChave: "Introduz Age-uke / Soto-uke nas viradas e resposta em Gyaku-zuki nos braços laterais.",
+      resumo: "Mantém o Embusen clássico em I da série Taikyoku, substituindo o Gedan-barai pela defesa alta Age-uke antes de cada avanço em Oi-zuki.",
+      diferencaChave: "Troca Gedan-barai por Age-uke (defesa alta) mantendo o traçado em I e Oi-zuki.",
       videoUrl: "https://youtu.be/Q0oJORad3nU?si=eSOBnPDBUlyFJRqA",
       embusen: t4.embusen,
       passos: t4.passos
@@ -3225,8 +3225,8 @@ window.DOJO_DATA = (function () {
       faixaRecomendada: "Faixa Laranja (Preparação Heian)",
       movimentos: 20,
       kiais: [8, 16],
-      resumo: "Ponte direta para a série Heian: combina Shuto-uke em Kokutsu-dachi com combinação Mae-geri + Oi-zuki na linha central.",
-      diferencaChave: "Insere Shuto-uke em Kokutsu-dachi e combinação Mae-geri + Oi-zuki Chudan no eixo central.",
+      resumo: "Quinto nível da série Taikyoku (linhagem Henry Plée): percorre o Embusen em I usando a defesa média de antebraço Uchi-uke em Zenkutsu-dachi.",
+      diferencaChave: "Substitui as defesas das viradas por Uchi-uke Chudan com resposta em Oi-zuki.",
       videoUrl: "https://youtu.be/Xu4fsIfBPpA?si=nUSe4VGsaKutAbiK",
       embusen: t5.embusen,
       passos: t5.passos
@@ -3240,8 +3240,8 @@ window.DOJO_DATA = (function () {
       faixaRecomendada: "Faixa Laranja / Verde (Fecho Taikyoku)",
       movimentos: 20,
       kiais: [8, 16],
-      resumo: "Sexto e último kata da série Taikyoku: consolida combinações de defesa com contra-ataque imediato, Kiba-dachi e chutes combinados.",
-      diferencaChave: "Combina Uchi-uke + Gyaku-zuki nas viradas e Mae-geri + Gyaku-zuki / Yoko-geri na progressão.",
+      resumo: "Sexto nível da série Taikyoku (Henry Plée / Cyril Guénet): executado em Kiba-dachi sobre o Embusen em I, combinando Gedan-barai e Gedan Tetsui-uchi (martelo baixo).",
+      diferencaChave: "Predomínio de Kiba-dachi ao longo do Embusen em I com Gedan-barai e Gedan Tetsui.",
       videoUrl: "https://youtu.be/HzXc2V8Ff3c?si=oECb6VbpTgRT1Kcu",
       embusen: t6.embusen,
       passos: t6.passos
@@ -3309,7 +3309,7 @@ window.DOJO_DATA = (function () {
       nivelLabel: "Formação · Série Heian",
       faixaRecomendada: "Faixa Azul / Roxa (5º Kyu)",
       movimentos: 27,
-      kiais: [13, 27],
+      kiais: [13, 25],
       resumo: "Controlo de ritmo lento-rápido: abertura pausada em Haiwan-nagasu, Juji-uke, Kakiwake-uke, Hiza-geri (joelhada) e Kosa-dachi.",
       diferencaChave: "Alternância de cadência lenta/explosiva, Juji-uke e joelhada Hiza-geri.",
       videoUrl: "https://youtu.be/WqtnGrngkqs?si=naATxnbmy9nQROEu",
@@ -3504,8 +3504,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/OJi3lwnx0jI?si=ddNft92LpQlJFfET",
       resumo: "Garça sobre a rocha. Kata de equilíbrio numa perna só (Tsuru-ashi-dachi), defesas em diagonal e chutes laterais Yoko-geri Kekomi simultâneos.",
       diferencaChave: "Equilíbrio em Tsuru-ashi-dachi com Uchi-uke/Gedan-barai e Yoko-geri Kekomi.",
-      path: "M130 185 L130 40 M75 65 L185 170 M185 65 L75 170",
-      rota: [[130, 175], [130, 110], [85, 75], [175, 75], [130, 45], [85, 160], [175, 160], [130, 175]],
+      path: "M130 185 L130 40",
+      rota: [[130, 175], [130, 130], [130, 80], [130, 44], [130, 100], [130, 145], [130, 175]],
       basePadrao: "Zenkutsu-dachi",
       tecnicaKiai: "Yoko-geri Kekomi + Uraken / Oi-zuki",
       marcos: {
@@ -3531,8 +3531,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/IWZOQd6dvww?si=V16c8imEFIc7tgJG",
       resumo: "Dez mãos. Kata forte e compacto da família Jion/Jiin, especializado em defesas contra bastão (Bo) e estabilidade em Kiba-dachi.",
       diferencaChave: "Abertura de mãos abertas em Yama-gamae, Bo-uke e forte uso de Kiba-dachi.",
-      path: "M70 175 L190 175 M130 175 L130 45 M70 45 L190 45",
-      rota: [[130, 175], [80, 175], [180, 175], [130, 110], [130, 50], [80, 50], [180, 50], [130, 175]],
+      path: "M45 110 L215 110 M130 40 L130 185",
+      rota: [[130, 175], [130, 110], [130, 46], [130, 110], [60, 110], [200, 110], [130, 110], [130, 175]],
       basePadrao: "Kiba-dachi",
       tecnicaKiai: "Yama-zuki / Age-uke contra bastão",
       marcos: {
@@ -3553,12 +3553,12 @@ window.DOJO_DATA = (function () {
       kanji: "披塞小",
       faixa: "Faixa Preta (2º Dan)",
       movimentos: 27,
-      kiais: [13, 27],
+      kiais: [13, 25],
       videoUrl: "https://youtu.be/zpnA13Vg1lY?si=MDyGJ458QrLpDZnI",
       resumo: "Versão menor e mais técnica do Bassai: substitui a explosão frontal por desvios sutis, Bo-uke e contra-ataques com Shuto.",
       diferencaChave: "Abertura contida (Haishu / Shuto-uke) e técnica de desarmamento contra bastão.",
-      path: "M130 180 L130 45 M70 95 L190 95",
-      rota: [[130, 170], [130, 110], [130, 50], [80, 95], [180, 95], [130, 140], [130, 175]],
+      path: "M130 180 L130 48 M60 65 L200 65",
+      rota: [[130, 172], [130, 115], [130, 65], [70, 65], [190, 65], [130, 125], [130, 172]],
       basePadrao: "Kokutsu-dachi",
       tecnicaKiai: "Tate-shuto / Bo-dori",
       marcos: {
@@ -3582,8 +3582,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/b8RcGoE7XiI?si=emkSe9qUAyr0QdCa",
       resumo: "Sombra da misericórdia. Irmão direto de Jion e Jitte, combina a postura clássica de templo com sequências de ataque em diagonal e Kiba-dachi.",
       diferencaChave: "Saudação idêntica ao Jion na abertura, com deslocamento final em Kiba-dachi e Shuto.",
-      path: "M60 175 L200 175 M130 175 L130 45 M60 45 L200 45",
-      rota: [[130, 175], [85, 175], [175, 175], [130, 115], [130, 50], [190, 50], [70, 50], [130, 175]],
+      path: "M60 110 L200 110 M130 45 L130 180 M75 175 L185 175",
+      rota: [[130, 175], [85, 175], [175, 175], [130, 110], [130, 50], [190, 110], [70, 110], [130, 175]],
       basePadrao: "Zenkutsu-dachi",
       tecnicaKiai: "Oi-zuki / Fumikomi-zuki",
       marcos: {
@@ -3607,8 +3607,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/RgwDv8MChWg?si=TzL9nc1QgsBN6afA",
       resumo: "Mãos raras. Kata singular que privilegia ataques a pontos vitais com dois dedos (Nihon-nukite), Hasami-uchi e saltos recuados no final.",
       diferencaChave: "Nihon-nukite nos olhos, Hasami-uchi (tesoura) e 3 saltos finais para trás.",
-      path: "M65 170 L195 170 M130 170 L130 45 M75 45 L185 45",
-      rota: [[130, 170], [85, 170], [175, 170], [130, 105], [130, 50], [130, 115], [130, 175]],
+      path: "M45 110 L215 110 M130 40 L130 185",
+      rota: [[130, 110], [60, 110], [200, 110], [130, 110], [130, 48], [130, 172], [130, 110]],
       basePadrao: "Zenkutsu-dachi",
       tecnicaKiai: "Nihon-nukite / Salto traseiro",
       marcos: {
@@ -3661,8 +3661,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/c2qiJNrCYGw?si=o3bq1Zp_VsrYjxyI",
       resumo: "54 passos menor. Kata refinado com forte presença de Washide (bico de águia), Shuto-uke contínuo e mudanças subtis de nível.",
       diferencaChave: "Sequências características de Washide-uchi (mão em bico de águia) e Ura-shuto.",
-      path: "M55 170 L205 170 M130 170 L130 45 M70 65 L190 65",
-      rota: [[130, 170], [130, 95], [130, 48], [195, 65], [65, 65], [130, 125], [130, 170]],
+      path: "M45 110 L215 110 M130 40 L130 185",
+      rota: [[130, 175], [130, 110], [130, 46], [200, 110], [60, 110], [130, 110], [130, 175]],
       basePadrao: "Kokutsu-dachi",
       tecnicaKiai: "Washide-uchi / Shuto-uke",
       marcos: {
@@ -3686,8 +3686,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/qVGcqVEBRRs?si=PCQqHojC4hAYLeSt",
       resumo: "54 passos maior. Expande o padrão do Gojushiho com Keito-uke (punho cabeça de galinha), Ippon-nukite e quedas de quadril profundas.",
       diferencaChave: "Uso de Keito-uke, Ippon-nukite e cadência alternada entre lento e explosivo.",
-      path: "M55 170 L205 170 M130 170 L130 45 M65 55 L195 160",
-      rota: [[130, 175], [130, 105], [130, 48], [195, 60], [65, 60], [130, 130], [130, 175]],
+      path: "M45 110 L215 110 M130 40 L130 185",
+      rota: [[130, 175], [130, 110], [130, 46], [205, 110], [55, 110], [130, 110], [130, 175]],
       basePadrao: "Zenkutsu-dachi",
       tecnicaKiai: "Ippon-nukite / Keito-uke",
       marcos: {
@@ -3711,8 +3711,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/KqmlVtZZuxY?si=HBZJT1rTcrZhnTkm",
       resumo: "Força tranquila e inabalável. Quase todo executado em Sochin-dachi (Fudo-dachi), unindo enraizamento pesado com socos diagonais explosivos.",
       diferencaChave: "Base característica Sochin-dachi (Fudo-dachi) e combinações Muso-gamae.",
-      path: "M60 165 L200 165 M130 165 L130 45 M70 60 L190 60",
-      rota: [[130, 165], [130, 105], [130, 50], [80, 60], [180, 60], [130, 130], [130, 165]],
+      path: "M45 110 L215 110 M130 40 L130 185 M70 55 L190 165",
+      rota: [[130, 110], [130, 48], [195, 110], [65, 110], [130, 172], [130, 110]],
       basePadrao: "Sochin-dachi (Fudo-dachi)",
       tecnicaKiai: "Oi-zuki / Tate-shuto",
       marcos: {
@@ -3736,8 +3736,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/vOP8dAalfms?si=AOZYo9m2ExqSWCDN",
       resumo: "Meia-lua. Kata respiratório (Ibuki) que desenvolve tensão dinâmica interna em Hangetsu-dachi, passos em arco e defesas de curto alcance.",
       diferencaChave: "Passos em semicírculo em Hangetsu-dachi e controle respiratório Ibuki.",
-      path: "M65 170 L195 170 M130 170 L130 45",
-      rota: [[130, 170], [130, 120], [130, 55], [90, 80], [170, 80], [130, 140], [130, 170]],
+      path: "M45 110 L215 110 M130 40 L130 185",
+      rota: [[130, 170], [130, 110], [130, 48], [195, 110], [65, 110], [130, 170]],
       basePadrao: "Hangetsu-dachi",
       tecnicaKiai: "Gyaku-zuki / Oi-zuki",
       marcos: {
@@ -3761,8 +3761,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/DzFP2UilMtI?si=eL694cQ1cVGcjGGL",
       resumo: "Coroa do Rei. O mais curto dos katas superiores do Shotokan, porém técnico: exige agilidade nos desvios em Kokutsu-dachi e Yama-zuki.",
       diferencaChave: "Duração compacta (24 movimentos) com defesa Haishu e final em Yama-zuki.",
-      path: "M70 165 L190 165 M130 165 L130 50",
-      rota: [[130, 165], [90, 140], [170, 140], [130, 80], [130, 50], [130, 165]],
+      path: "M130 175 L130 50 M75 65 L185 65",
+      rota: [[130, 170], [130, 115], [130, 65], [85, 65], [175, 65], [130, 65]],
       basePadrao: "Kokutsu-dachi",
       tecnicaKiai: "Yama-zuki / Teisho-uchi",
       marcos: {
@@ -3837,8 +3837,8 @@ window.DOJO_DATA = (function () {
       videoUrl: "https://youtu.be/HbX9X3JEI1E?si=RrgGJJFO9PHq6UDJ",
       resumo: "Espelho polido. Abre com movimentos amplos de limpeza mental (espelho da água calma) e culmina no famoso salto triangular Sankaku-tobi.",
       diferencaChave: "Abertura serena em onda dupla e salto triangular Sankaku-tobi.",
-      path: "M60 170 L200 170 M130 170 L130 45 M70 50 L190 50",
-      rota: [[130, 170], [130, 115], [75, 115], [185, 115], [130, 50], [130, 170]],
+      path: "M130 182 L130 42 M92 55 L168 55",
+      rota: [[130, 172], [130, 115], [130, 55], [96, 55], [164, 55], [130, 120], [130, 172]],
       basePadrao: "Kokutsu-dachi",
       tecnicaKiai: "Sankaku-tobi / Oi-zuki",
       marcos: {

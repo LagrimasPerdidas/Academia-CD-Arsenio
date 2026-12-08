@@ -54,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v18";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v19";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -1160,7 +1160,7 @@
           } else {
             videoStage.innerHTML =
               '<div class="youtube-embed-wrap">' +
-              '  <iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Vídeo do Kata ' + k.nome + " — " + videoAtual.titulo + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+              '  <iframe src="https://www.youtube.com/embed/' + ytId + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Vídeo do Kata ' + k.nome + " — " + videoAtual.titulo + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
               "</div>" +
               '<div class="video-barra-link">' +
               "  <span>A reproduzir: " + videoAtual.titulo + "</span>" +
