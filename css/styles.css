@@ -593,6 +593,10 @@ button, input {
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+.pilar-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .pilar-card:hover {
   transform: translateY(-3px);
   border-color: var(--hinoki);
