@@ -8,7 +8,7 @@
  * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v20";
+const CACHE_SHELL = "cd-arsenio-shell-v21";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [

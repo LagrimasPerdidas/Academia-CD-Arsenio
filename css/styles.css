@@ -1169,8 +1169,10 @@ button, input {
 /* Fallback de Foto e Vídeo */
 .foto-real-img {
   width: 100%;
-  max-height: 290px;
-  object-fit: cover;
+  max-height: 440px;
+  object-fit: contain;
+  background: #FAF6EC;
+  display: block;
 }
 
 .midia-fallback {

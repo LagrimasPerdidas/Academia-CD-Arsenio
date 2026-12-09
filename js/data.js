@@ -53,6 +53,12 @@ window.DOJO_DATA = (function () {
       nome: "Movimentações & Dinâmica",
       kanji: "足捌き・腰",
       resumo: "Deslocamentos sem oscilação (Suri-ashi, Yori-ashi), pivô no eixo (Jiku-ashi), Tai-sabaki e rotação da anca."
+    },
+    {
+      id: "zonas-pontos",
+      nome: "Zonas & Pontos Vitais",
+      kanji: "武器・急所",
+      resumo: "Armas naturais do corpo (seiken, uraken, shuto, koshi, sokuto, hiza) e pontos vitais anteriores e posteriores."
     }
   ];
 
@@ -691,10 +697,11 @@ window.DOJO_DATA = (function () {
       "ataques-bracos": "Ataques de Braços",
       "ataques-pernas": "Ataques de Pernas",
       defesas: "Defesas (Uke)",
-      movimentacoes: "Movimentações & Dinâmica"
+      movimentacoes: "Movimentações & Dinâmica",
+      "zonas-pontos": "Zonas & Pontos Vitais"
     };
 
-    var svgCorreto = criarSvg(
+    var svgCorreto = cfg.svgCorreto || criarSvg(
       '<g stroke="#191613" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
       '<circle cx="' + cxHead + '" cy="' + cyHead + '" r="14" fill="#191613"/>' +
       (cfg.baseCorreta || basesCorretas[cfg.pose] || basesCorretas.zenkutsu) +
@@ -704,7 +711,7 @@ window.DOJO_DATA = (function () {
       "correto"
     );
 
-    var svgErro = criarSvg(
+    var svgErro = cfg.svgErro || criarSvg(
       '<g stroke="#3A312C" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
       '<circle cx="' + (cxHead + 8) + '" cy="' + (cyHead + 6) + '" r="14" fill="#3A312C"/>' +
       (cfg.baseErro || basesCorretas[cfg.pose] || basesCorretas.zenkutsu) +
@@ -724,13 +731,60 @@ window.DOJO_DATA = (function () {
       faixa: cfg.faixa,
       katas: cfg.katas,
       execucao: cfg.execucao,
-      fotoUrl: "assets/fotos/tecnicas/" + cfg.id + ".jpg",
+      fotoUrl: cfg.fotoUrl || ("assets/fotos/tecnicas/" + cfg.id + ".jpg"),
       pontosChave: cfg.pontosChave,
       errosEvitar: cfg.errosEvitar,
       guiaAlinhamento: cfg.guiaAlinhamento,
       svgCorreto: svgCorreto,
       svgErro: svgErro
     };
+  }
+
+  function criarSvgZona(forma, zonaHtml, erroHtml, modo) {
+    var baseCor = modo === "correto" ? "#191613" : "#3A312C";
+    var formas = {
+      punho:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M54 102 L126 102 L134 76 L216 74 C236 74 244 90 244 112 C244 134 234 148 214 148 L130 148 L124 136 L54 136"/>' +
+        '<path d="M150 74 L150 116 M174 74 L174 118 M198 74 L198 118 M222 76 L222 118"/>' +
+        '<path d="M138 116 C168 114 198 118 228 118 C228 134 206 142 152 138" fill="none"/>' +
+        '</g>',
+      maoAberta:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M46 112 L120 110 C132 96 154 90 184 90 L248 92 C258 92 260 104 248 106 L256 108 C264 110 264 120 250 120 L246 122 C254 126 250 134 238 134 L176 138 C148 140 128 138 118 134 L46 136"/>' +
+        '<path d="M138 96 C158 84 182 86 196 92" fill="none"/>' +
+        '</g>',
+      pulso:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M56 118 L138 106 C154 102 164 88 184 92 L226 104 C242 110 242 128 228 136 L204 150 L180 138 C164 132 148 134 134 140 L56 146"/>' +
+        '</g>',
+      braco:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M52 132 L138 132 L162 86 L236 86 L244 106 L176 110 L152 156 L52 156"/>' +
+        '<circle cx="242" cy="96" r="14" fill="rgba(25,22,19,0.12)"/>' +
+        '</g>',
+      pe:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M188 42 L176 112 L136 146 C112 162 94 166 78 158 C70 152 74 140 88 134 L132 114 L148 42"/>' +
+        '<path d="M176 112 C188 132 184 154 166 164 C144 174 114 168 88 158" fill="none"/>' +
+        '</g>',
+      joelho:
+        '<g stroke="' + baseCor + '" stroke-width="4.5" stroke-linejoin="round" fill="rgba(25,22,19,0.06)">' +
+        '<path d="M240 120 L166 72 C142 58 118 68 114 96 L108 168 L144 170 L148 112 L222 156"/>' +
+        '</g>',
+      corpoFrente:
+        '<g stroke="' + baseCor + '" stroke-width="3.2" stroke-linejoin="round" fill="rgba(25,22,19,0.05)">' +
+        '<circle cx="160" cy="34" r="14"/>' +
+        '<path d="M148 48 L122 58 L98 106 L112 112 L130 74 L134 128 L120 202 L136 202 L156 142 L164 142 L184 202 L200 202 L186 128 L190 74 L212 104 L238 78 L226 68 L206 86 L198 58 L172 48 Z"/>' +
+        '</g>',
+      corpoCostas:
+        '<g stroke="' + baseCor + '" stroke-width="3.2" stroke-linejoin="round" fill="rgba(25,22,19,0.05)">' +
+        '<circle cx="160" cy="34" r="14"/>' +
+        '<path d="M148 48 L122 58 L98 106 L112 112 L130 74 L134 128 L120 202 L136 202 L156 142 L164 142 L184 202 L200 202 L186 128 L190 74 L208 112 L222 106 L198 58 L172 48 Z"/>' +
+        '<line x1="160" y1="54" x2="160" y2="128" stroke-dasharray="3 3" stroke-width="2"/>' +
+        '</g>'
+    };
+    return criarSvg((formas[forma] || formas.punho) + (modo === "correto" ? zonaHtml : erroHtml), modo);
   }
 
   var TECNICAS_KATAS = [
@@ -3106,6 +3160,770 @@ window.DOJO_DATA = (function () {
       pontosChave: ["Guarda superior intacta enquanto a perna da frente defende.", "Retorno rápido para base firme pronto para contragolpear."],
       errosEvitar: ["Abrir os braços para equilibrar durante o bloqueio com a perna."],
       guiaAlinhamento: { titulo: "Eixo Estável no Desvio Inferior", eixo: "M126,38 L126,204", anguloTexto: "Guarda alta · Perna ativa", corretoNota: "Desvia o chute mantendo tronco e braços prontos.", erroNota: "Perda de guarda e desequilíbrio." }
+    },
+
+    // ==================== BEST KARATE VOL. 4 (KUMITE 2) & VOL. 8 (+15) ====================
+    {
+      id: "shubo-uchi",
+      nome: "Shubo-uchi",
+      kanji: "手棒打ち",
+      traducao: "Golpe com Antebraço em Bastão",
+      grupo: "ataques-bracos",
+      faixa: "Avançada · Kumite / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) p. 130 · Age-uke + Shubo-uchi",
+      execucao: "Após bloquear um ataque alto com Age-uke e penetrar baixo com as ancas firmes, ataca a lateral das costelas ou o plexo utilizando o osso do antebraço estendido em bastão (Shubo).",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L190 54"/><path d="M150 92 L222 104"/><circle cx="204" cy="100" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 92 L208 118"/>',
+      erroPonto: [204, 100],
+      pontosChave: ["Entrar baixo dentro do alcance sem inclinar o tronco à frente.", "Unir a rotação das ancas ao impacto rígido do antebraço (Shubo)."],
+      errosEvitar: ["Dobrar a cintura para alcançar o alvo ou abrir o cotovelo na subida."],
+      guiaAlinhamento: { titulo: "Penetração Baixa após Age-uke", eixo: "M150,40 L150,204", anguloTexto: "Anca baixa · Antebraço firme", corretoNota: "Penetra em segurança mantendo a perna de trás enraizada.", erroNota: "Tronco quebrado para a frente." }
+    },
+    {
+      id: "moroashi-gari",
+      nome: "Moro-ashi-gari",
+      kanji: "諸足刈り",
+      traducao: "Varredura Dupla das Duas Pernas",
+      grupo: "ataques-pernas",
+      faixa: "Superior · Kumite 2 / Faixa Preta",
+      katas: "Best Karate Vol. 4 (Kumite 2) p. 37 · Táticas de Rasteira",
+      execucao: "Varredura surpresa em trajetória circular baixa com a sola e tornozelo por trás de ambos os tornozelos do adversário quando este recua ou muda o peso, acompanhada de controle superior.",
+      pose: "chute",
+      bracosCorretos: '<path d="M126 84 L166 78"/><path d="M126 128 L184 188 L222 194"/><circle cx="218" cy="192" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M134 128 L194 166"/>',
+      erroPonto: [218, 192],
+      pontosChave: ["Manter o eixo baixo e o pé de apoio firme ao varrer em arco.", "Sincronizar a varredura com desequilíbrio do tronco do oponente."],
+      errosEvitar: ["Chutar a canela em linha reta em vez de varrer rente ao tatame."],
+      guiaAlinhamento: { titulo: "Varredura Rasteira Rente ao Tatame", eixo: "M126,188 L226,188", anguloTexto: "Trajeto rente ao solo", corretoNota: "Varre ambos os apoios no instante da mudança de peso.", erroNota: "Golpe alto sem poder de projeção." }
+    },
+    {
+      id: "ushiro-kakato-barai",
+      nome: "Ushiro-kakato-barai",
+      kanji: "後踵払い",
+      traducao: "Varredura pelo Calcanhar Recuado",
+      grupo: "ataques-pernas",
+      faixa: "Superior · Kumite 2 / Faixa Preta",
+      katas: "Best Karate Vol. 4 (Kumite 2) p. 37 · Quebra de Hanmi",
+      execucao: "Ao avançar com soco quando o oponente gira para Hanmi, estende a perna da frente até ao tornozelo traseiro dele e varre para dentro com o pé ao mesmo tempo que empurra o peito com o braço.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L220 82"/><path d="M148 130 L214 196"/><circle cx="214" cy="196" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 88 L210 92"/>',
+      erroPonto: [214, 196],
+      pontosChave: ["A varredura do pé para dentro e o empurrão no tronco ocorrem exatamente ao mesmo tempo.", "Manter a anca baixa para alcançar o tornozelo traseiro."],
+      errosEvitar: ["Varrer antes ou depois de empurrar, deixando o adversário escapar."],
+      guiaAlinhamento: { titulo: "Binário simultâneo Pé-Peito", eixo: "M150,82 L220,196", anguloTexto: "Tração baixa · Empurrão alto", corretoNota: "Ação oposta simultânea derruba o eixo do adversário.", erroNota: "Movimentos separados sem alavanca." }
+    },
+    {
+      id: "oshikomi-geri",
+      nome: "Oshikomi-geri",
+      kanji: "押し込み蹴り",
+      traducao: "Pontapé de Pressão em Avanço",
+      grupo: "ataques-pernas",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 58–65 · Cutting Kick",
+      execucao: "Diferente do Kizami-geri puramente chicoteado, o Oshikomi-geri avança o quadril sobre o pé de apoio fletido para comprimir energia e penetrar com pressão contínua usando joelho, tornozelo e anca.",
+      pose: "chute",
+      bracosCorretos: '<path d="M126 84 L164 82"/><path d="M126 128 L178 106 L232 98"/><circle cx="232" cy="98" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M134 128 L206 116"/>',
+      erroPonto: [232, 98],
+      pontosChave: ["Flexão profunda do tornozelo da perna de apoio mantendo a altura das ancas constante.", "Combinar snap inicial do joelho com pressão do quadril para frente."],
+      errosEvitar: ["Inclinar as costas para trás ao projetar o quadril."],
+      guiaAlinhamento: { titulo: "Pressão Horizontal do Quadril", eixo: "M126,102 L236,98", anguloTexto: "Base baixa · Eixo firme", corretoNota: "Energia penetra sem perder equilíbrio após o impacto.", erroNota: "Recuo do tronco anulando a pressão." }
+    },
+    {
+      id: "kani-basami",
+      nome: "Kani-basami",
+      kanji: "蟹挟",
+      traducao: "Tesoura de Caranguejo (Sutemi-waza)",
+      grupo: "ataques-pernas",
+      faixa: "Superior · Kumite 2 / Faixa Preta",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 86, 90–91, 99 · Sutemi-waza",
+      execucao: "Técnica de sacrifício (Sutemi-waza) a partir de distância curta: apoia-se uma mão no tatame enquanto as duas pernas atuam em tesoura — uma atrás dos joelhos do oponente e a outra na linha do peito/cintura — finalizando no solo.",
+      pose: "chute",
+      bracosCorretos: '<path d="M110 116 L90 194"/><path d="M120 132 L214 102"/><path d="M120 144 L212 178"/><circle cx="214" cy="102" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M134 128 L200 148"/>',
+      erroPonto: [214, 102],
+      pontosChave: ["Apoiar a mão no chão enquanto gira o corpo lateralmente antes de fechar a tesoura.", "Cruzar uma perna alta no tronco e outra atrás dos joelhos simultaneamente."],
+      errosEvitar: ["Jogar-se diretamente contra os joelhos sem rotação lateral (risco de lesão e falta)."],
+      guiaAlinhamento: { titulo: "Eixo em Tesoura no Solo", eixo: "M90,194 L214,102", anguloTexto: "Sutemi-waza · Controle no solo", corretoNota: "Queda controlada seguida imediatamente de Kime.", erroNota: "Queda pesada sem proteção do apoio." }
+    },
+    {
+      id: "mikazuki-barai",
+      nome: "Mikazuki-barai",
+      kanji: "三日月払い",
+      traducao: "Defesa-Varredura em Meia-Lua",
+      grupo: "defesas",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 46, 52",
+      execucao: "Uso defensivo do Mikazuki-geri para aparar e desviar o braço ou perna atacante do adversário com a planta do pé em arco interno, abrindo ângulo imediato para Ushiro-geri ou Gyaku-zuki.",
+      pose: "chute",
+      bracosCorretos: '<path d="M126 84 L162 82"/><path d="M126 128 L174 106 L206 112"/><circle cx="206" cy="112" r="7" fill="#F5C400"/>',
+      bracosErro: '<path d="M134 128 L188 122"/>',
+      erroPonto: [206, 112],
+      pontosChave: ["Capturar o braço ou perna do oponente com a planta do pé em trajetória circular curta.", "Transferir o peso totalmente para a perna de apoio após o desvio para contra-atacar."],
+      errosEvitar: ["Estender a perna longe demais e perder o centro para o contra-ataque."],
+      guiaAlinhamento: { titulo: "Arco Curto de Desvio e Apoio", eixo: "M126,38 L126,204", anguloTexto: "Eixo estável no Jiku-ashi", corretoNota: "Apara o golpe e gira sobre o apoio sem cair.", erroNota: "Perna aberta gerando desequilíbrio." }
+    },
+    {
+      id: "mawashi-shuto-uke",
+      nome: "Mawashi Shuto-uke",
+      kanji: "回し手刀受け",
+      traducao: "Defesa Circular de Mão em Sabre",
+      grupo: "defesas",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 132, 138",
+      execucao: "Partindo de Hanmi, desliza o pé da frente em trajeto semicircular (Hangetsu) transferindo o peso para a frente enquanto varre amplamente com Shuto de dentro para fora em harmonia com a rotação do quadril.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L216 74"/><path d="M150 94 L126 112"/><circle cx="216" cy="74" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 92 L208 98"/>',
+      erroPonto: [216, 74],
+      pontosChave: ["Deslizar em meia-lua aproximando e atraindo o braço atacante para dentro.", "Simultaneamente fechar com Empi ou soco após controlar o braço adversário."],
+      errosEvitar: ["Usar apenas o braço para bloquear sem entrar com o quadril e a base."],
+      guiaAlinhamento: { titulo: "Entrada Semicircular em Hangetsu", eixo: "M150,40 L150,204", anguloTexto: "Deslize curvo · Rotação da anca", corretoNota: "Desvia e encurta a distância no mesmo tempo.", erroNota: "Recuo estático sem penetração." }
+    },
+    {
+      id: "soto-mawashi-uke",
+      nome: "Soto-mawashi-uke",
+      kanji: "外回し受け",
+      traducao: "Defesa Circular Exterior-Interior",
+      grupo: "defesas",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) p. 139",
+      execucao: "Defesa circular de fora para dentro envolvendo o golpe direto adversário em arco amplo sincronizado com a rotação do tronco, permitindo agarrar/desviar e encaixar o contra-ataque simultâneo.",
+      pose: "kokutsu",
+      bracosCorretos: '<path d="M190 88 L234 78"/><path d="M190 92 L152 106"/><circle cx="234" cy="78" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M196 92 L228 110"/>',
+      erroPonto: [234, 78],
+      pontosChave: ["Guiar a mão em arco largo de fora para dentro sem abrir o cotovelo.", "Rotação limpa do antebraço mantendo guarda ativa da outra mão."],
+      errosEvitar: ["Empurrar o braço em linha reta para baixo em vez de envolver em arco."],
+      guiaAlinhamento: { titulo: "Arco Envolvente Exterior-Interior", eixo: "M190,44 L190,204", anguloTexto: "Kokutsu / Hangetsu · Rotação", corretoNota: "Captura a linha central com mínimo esforço.", erroNota: "Bloqueio rígido fora do tempo." }
+    },
+    {
+      id: "tsuki-uke",
+      nome: "Tsuki-uke",
+      kanji: "突き受け",
+      traducao: "Defesa em Soco Perfurante",
+      grupo: "defesas",
+      faixa: "Avançada · Jion / Faixa Marrom+",
+      katas: "Jion (Movs. 36, 40) · Best Karate Vol. 8 pp. 106, 123",
+      execucao: "Bloqueio ofensivo típico do kata Jion: enquanto um punho é erguido em guarda acima do ombro, o outro projeta-se para a frente em linha reta ao nível médio com o dorso do punho para cima, interceptando e pressionando o ataque.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L222 86"/><path d="M150 86 L128 58 L142 54"/><circle cx="222" cy="86" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 88 L210 104"/>',
+      erroPonto: [222, 86],
+      pontosChave: ["O punho que avança mantém o dorso para cima enquanto o punho oposto arma acima do ombro.", "Interceptar na linha central como um golpe que anula o ataque antes de ganhar força."],
+      errosEvitar: ["Deixar o braço de trás caído ou empurrar o ombro para cima no impacto."],
+      guiaAlinhamento: { titulo: "Projeção Direta na Linha Central", eixo: "M150,86 L228,86", anguloTexto: "Dorso acima · Guarda no ombro", corretoNota: "Ataque e defesa fundem-se no mesmo trajeto reto.", erroNota: "Cotovelo aberto e ombro tenso." }
+    },
+    {
+      id: "jodan-kosa-uke",
+      nome: "Kosa-uke (Jodan / Gedan)",
+      kanji: "交叉受け",
+      traducao: "Defesa Cruzada em X com Ambos os Punhos",
+      grupo: "defesas",
+      faixa: "Avançada · Gankaku / Faixa Marrom+",
+      katas: "Gankaku (Movs. 8, 9) · Best Karate Vol. 8 pp. 23–27",
+      execucao: "Bloqueio em X alto (Jodan) ou baixo (Gedan) cruzando fortemente os pulsos para prender ou quebrar o ataque descendente ou frontal, preparando imediatamente a torção ou projeção ao girar as ancas.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L214 58"/><path d="M150 92 L204 66"/><circle cx="208" cy="62" r="7" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 92 L212 96"/>',
+      erroPonto: [208, 62],
+      pontosChave: ["Cruzar os antebraços perto dos pulsos formando ângulo sólido em X.", "Manter ombros baixos e encaixar o tronco sem cruzar sobre o rosto."],
+      errosEvitar: ["Cruzar próximo aos cotovelos, perdendo firmeza e visibilidade."],
+      guiaAlinhamento: { titulo: "Ponto de Cruzamento nos Pulsos", eixo: "M208,42 L208,140", anguloTexto: "Ângulo em X · Anca encaixada", corretoNota: "Estrutura rígida com visão livre acima dos punhos.", erroNota: "Cruzamento alto bloqueando a própria visão." }
+    },
+    {
+      id: "ashi-fumikae",
+      nome: "Ashi-fumikae",
+      kanji: "足踏み換え",
+      traducao: "Troca Rápida de Pés no Lugar",
+      grupo: "movimentacoes",
+      faixa: "Avançada · Kumite 2 / Faixa Roxa+",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 55, 65, 67, 108",
+      execucao: "Sem recuar as ancas nem elevar a cabeça, recolhe rapidamente o pé da frente e troca o apoio para trás enquanto eleva ou projeta a outra perna ou golpe no mesmo instante — enganando a leitura de distância do adversário.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L192 80"/><path d="M150 92 L176 98"/>',
+      guiaSvg: '<path d="M104 202 Q150 184 218 202" stroke="#F5C400" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/><line x1="80" y1="52" x2="230" y2="52" stroke="#C89B00" stroke-width="1.5" stroke-dasharray="3 3"/>',
+      bracosErro: '<path d="M158 94 L196 106"/>',
+      erroPonto: [152, 55],
+      pontosChave: ["Trocar os pés sem recuar o quadril — quem recua a anca telegrafa e perde força.", "Manter o plano horizontal da cabeça sem saltar para cima."],
+      errosEvitar: ["Pular verticalmente durante a troca, permitindo ao oponente atacar no ar."],
+      guiaAlinhamento: { titulo: "Troca Rente sem Oscilar Cabeça/Ancas", eixo: "M90,52 L220,52", anguloTexto: "Altura constante · Zero recuo", corretoNota: "Engana a leitura de distância e dispara em seguida.", erroNota: "Salto vertical e anca recuada." }
+    },
+    {
+      id: "choyaku-hangeki",
+      nome: "Choyaku-hangeki",
+      kanji: "跳躍反撃",
+      traducao: "Contra-ataque em Salto",
+      grupo: "movimentacoes",
+      faixa: "Superior · Kumite 2 / Faixa Preta",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 48–49, 56",
+      execucao: "Diante de uma investida baixa ou varredura combinada a ataque superior, impulsiona verticalmente sobre os pés e ataca o rosto ou peito no ápice do salto, anulando o golpe inferior e convertendo a queda em Kime.",
+      pose: "chute",
+      bracosCorretos: '<path d="M126 84 L208 62"/><path d="M126 90 L102 104"/><circle cx="208" cy="62" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M134 92 L192 98"/>',
+      erroPonto: [208, 62],
+      pontosChave: ["Explodir com os dois joelhos recolhidos no instante exato da entrada do adversário.", "Acertar o alvo superior no ponto mais alto do salto antes de tocar o solo."],
+      errosEvitar: ["Saltar atrasado ou sem fechar a guarda na descida."],
+      guiaAlinhamento: { titulo: "Impulso Vertical e Kime no Ápice", eixo: "M126,38 L126,184", anguloTexto: "Salto explosivo · Alvo Jodan", corretoNota: "Neutraliza a rasteira e conclui no topo.", erroNota: "Salto raso e desequilíbrio na aterrissagem." }
+    },
+    {
+      id: "mawarikomi",
+      nome: "Mawarikomi",
+      kanji: "回り込み",
+      traducao: "Rotação-Contorno no Pé Pivô da Frente",
+      grupo: "movimentacoes",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) p. 98",
+      execucao: "Com todo o peso sustentado sobre a perna da frente como um pião, gira suavemente as ancas e pernas ao mesmo nível horizontal para sair da linha de ataque pelo flanco e aplicar Empi-uchi ou ataque pelas costas.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L124 94"/><path d="M150 92 L176 94"/>',
+      guiaSvg: '<path d="M112 198 Q180 176 214 198" stroke="#F5C400" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/><circle cx="212" cy="198" r="5" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 94 L196 108"/>',
+      erroPonto: [212, 198],
+      pontosChave: ["Usar a perna da frente como eixo pivô mantendo as ancas perfeitamente niveladas.", "Rotacionar o quadril junto com as pernas (nunca girar só os pés deixando o tronco para trás)."],
+      errosEvitar: ["Levantar a anca no giro, perdendo equilíbrio no pivô sobre uma perna."],
+      guiaAlinhamento: { titulo: "Pivô em Pião sobre a Perna da Frente", eixo: "M212,40 L212,204", anguloTexto: "Eixo dianteiro · Nível constante", corretoNota: "Contorna o ataque tomando as costas/flanco.", erroNota: "Eixo instável e tronco inclinado." }
+    },
+    {
+      id: "suberikomi",
+      nome: "Suberikomi",
+      kanji: "滑り込み",
+      traducao: "Entrada em Deslize Baixo",
+      grupo: "movimentacoes",
+      faixa: "Superior · Kumite 2 / Faixa Preta",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 100, 124",
+      execucao: "No instante exato em que o oponente inicia um chute alto (Mawashi-geri ou Yoko-geri), abaixa rapidamente o centro de gravidade deslizando para dentro por baixo da perna dele e contra-atacando em distância zero com Kime.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 112 L224 114"/><path d="M150 118 L126 128"/>',
+      baseCorreta: '<line x1="150" y1="88" x2="150" y2="146"/><path d="M150 146 L104 182 L88 202"/><path d="M150 146 L216 168 L224 202"/>',
+      bracosErro: '<path d="M158 92 L208 98"/>',
+      erroPonto: [150, 88],
+      pontosChave: ["Não apenas agachar para esquivar: deslizar para frente entrando na linha do oponente.", "Manter os olhos no alvo e a coluna firme pronta para o golpe imediato."],
+      errosEvitar: ["Baixar a cabeça olhando para o chão ou parar fora de alcance."],
+      guiaAlinhamento: { titulo: "Deslize Penetrante sob o Chute", eixo: "M100,146 L228,146", anguloTexto: "Centro muito baixo · Avanço", corretoNota: "Entra no ângulo morto com ataque imediato.", erroNota: "Esquiva passiva sem penetração." }
+    },
+    {
+      id: "deai-osae",
+      nome: "Deai-osae (Sen-no-sen)",
+      kanji: "出合い押さえ",
+      traducao: "Supressão na Saída do Ataque",
+      grupo: "movimentacoes",
+      faixa: "Avançada · Kumite 2 / Faixa Marrom+",
+      katas: "Best Karate Vol. 4 (Kumite 2) pp. 122, 134",
+      execucao: "Partindo da guarda fluida Mizu-nagare-kamae, lê o início do movimento adversário (Sen-no-sen) e entra pressionando para baixo o braço atacante no exato momento em que ele se forma, aplicando Gyaku-zuki simultâneo.",
+      pose: "zenkutsu",
+      bracosCorretos: '<path d="M150 86 L204 102"/><path d="M150 92 L224 88"/><circle cx="204" cy="102" r="6" fill="#F5C400"/>',
+      bracosErro: '<path d="M158 90 L204 94"/>',
+      erroPonto: [204, 102],
+      pontosChave: ["Interceptar o ataque na origem antes que ganhe aceleração.", "Pressionar para baixo com o antebraço mantendo o outro punho pronto no eixo central."],
+      errosEvitar: ["Esperar o golpe estender totalmente (Go-no-sen tardio) e ficar preso na defesa."],
+      guiaAlinhamento: { titulo: "Interceptação Antecipada no Centro", eixo: "M150,90 L228,90", anguloTexto: "Sen-no-sen · Pressionar e socar", corretoNota: "Anula o ataque adversário na nascença.", erroNota: "Reação tardia em bloco passivo." }
+    },
+
+    // ==================== ARMAS NATURAIS & PONTOS VITAIS (24 + 2 = 26) ====================
+    {
+      id: "zona-seiken",
+      nome: "Seiken",
+      kanji: "正拳",
+      traducao: "Punho Frontal (Nós do Indicador e Médio)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Todas as Faixas",
+      katas: "Best Karate Vol. 1 p. 16 · Todos os Tsuki (Oi, Gyaku, Kizami)",
+      execucao: "Arma principal dos socos retos (Tsuki). Fecha-se firmemente dobrando da ponta para a palma e travando o polegar sobre os dedos indicador e médio; o impacto concentra-se exclusivamente nos dois primeiros nós (Kento), mantendo o dorso da mão e o pulso em linha reta rígida.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<ellipse cx="222" cy="86" rx="18" ry="12" fill="rgba(245,196,0,0.35)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="144" cy="102" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Acertar exclusivamente com os nós dos dedos indicador e médio alinhados ao osso do antebraço.", "Manter pulso reto e tenso como continuação sólida do braço."],
+      errosEvitar: ["Dobrar o pulso no impacto ou golpear com os nós dos dedos anelar e mínimo (risco de fratura)."],
+      guiaAlinhamento: { titulo: "Eixo Reto Antebraço–Pulso–Kento", eixo: "M56,112 L244,112", anguloTexto: "Pulso 0° · 2 nós principais", corretoNota: "Alinhamento ósseo transfere 100% da força ao alvo.", erroNota: "Pulso dobrado dissipa força e lesiona." }
+    },
+    {
+      id: "zona-uraken",
+      nome: "Uraken",
+      kanji: "裏拳",
+      traducao: "Dorso do Punho",
+      grupo: "zonas-pontos",
+      faixa: "Básica · Faixa Laranja+",
+      katas: "Best Karate Vol. 1 pp. 16, 75–76 · Heian Shodan, Nidan, Yodan",
+      execucao: "Utiliza o dorso dos nós do indicador e do médio em golpes chicoteados (Uchi), explorando a mola rápida do cotovelo em trajetos laterais (Yoko-mawashi) ou verticais descendentes (Tate-mawashi) contra o rosto ou lateral do tronco.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<ellipse cx="232" cy="108" rx="14" ry="24" fill="rgba(245,196,0,0.35)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="198" cy="138" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Manter o punho bem fechado no instante do chicote.", "Relaxar o cotovelo e ombro antes da aceleração para gerar efeito de mola (snap)."],
+      errosEvitar: ["Bater com o dorso frouxo ou empurrar em vez de estalar e recolher."],
+      guiaAlinhamento: { titulo: "Superfície Dorsal dos Nós", eixo: "M232,74 L232,148", anguloTexto: "Snap do cotovelo · Recolha veloz", corretoNota: "Impacto seco com os nós dorsais de indicador e médio.", erroNota: "Dedos soltos sem pressão de fechamento." }
+    },
+    {
+      id: "zona-kentsui",
+      nome: "Kentsui (Tettsui / Shutsui)",
+      kanji: "拳槌・鉄槌",
+      traducao: "Punho em Martelo (Borda Carnosa Inferior)",
+      grupo: "zonas-pontos",
+      faixa: "Básica · Faixa Amarela+",
+      katas: "Best Karate Vol. 1 p. 17 · Heian Shodan, Tekki Shodan, Empi",
+      execucao: "Golpes de esmagamento desferidos com a base carnosa lateral do punho (lado do dedo mínimo). Também denominado Tettsui (martelo de ferro) ou Shutsui, é muito seguro para golpes descendentes, laterais ou circulares contra têmpora, clavícula, nariz e costelas.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<ellipse cx="212" cy="144" rx="26" ry="12" fill="rgba(245,196,0,0.35)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="144" cy="140" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Manter o dedo mínimo fortemente pressionado contra a palma para endurecer a borda.", "Usar o arco do antebraço e rotação do tronco como um martelo."],
+      errosEvitar: ["Deixar o mindinho frouxo ou atingir com a lateral do osso do pulso."],
+      guiaAlinhamento: { titulo: "Borda Lateral do Punho Fechado", eixo: "M186,144 L238,144", anguloTexto: "Borda carnosa firme", corretoNota: "Absorve impactos pesados sem ferir os metacarpos.", erroNota: "Impacto no osso do pulso ou dedo solto." }
+    },
+    {
+      id: "zona-ippon-ken",
+      nome: "Ippon-ken",
+      kanji: "一本拳",
+      traducao: "Punho de Um Nó (Indicador)",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Verde+",
+      katas: "Best Karate Vol. 1 p. 17 · Combate a pontos específicos",
+      execucao: "Os dedos médio, anelar e mínimo fecham como no Seiken, enquanto a articulação média do indicador projeta-se para fora travada pelo polegar na lateral. Penetra pontos vitais pequenos: filtro nasal (Jinchu), têmpora e espaços intercostais.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<path d="M220 74 L248 82 L240 100 L216 94 Z" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="240" cy="86" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Travar firmemente a lateral do indicador com o polegar para a junta não ceder.", "Mirar apenas zonas moles ou pequenas (nariz, costelas, axila)."],
+      errosEvitar: ["Deixar o polegar frouxo — o nó dobra para trás ao atingir o alvo."],
+      guiaAlinhamento: { titulo: "Projeção Travada do Indicador", eixo: "M120,86 L252,86", anguloTexto: "Polegar trava lateralmente", corretoNota: "Concentra energia máxima numa área pontual.", erroNota: "Indicador frouxo sem trava do polegar." }
+    },
+    {
+      id: "zona-nakadaka-ken",
+      nome: "Nakadaka-ken (Nakadaka-ippon-ken)",
+      kanji: "中高拳",
+      traducao: "Punho do Nó Médio",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Roxa+",
+      katas: "Best Karate Vol. 1 p. 18 · Golpes precisos em pontos vitais",
+      execucao: "Semelhante ao punho frontal, mas a junta média do dedo médio avança proeminente enquanto indicador e anelar comprimem-no pelos dois lados e o polegar reforça o travamento. Alvos típicos: ponte do nariz, abaixo do nariz e intercostais.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<path d="M226 90 L254 96 L248 114 L222 108 Z" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="244" cy="102" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Comprimir o indicador e o anelar fortemente contra o dedo médio avançado.", "Usar em alvos anatômicos estreitos e vulneráveis."],
+      errosEvitar: ["Desalinhar os dois dedos vizinhos deixando a falange média sem suporte."],
+      guiaAlinhamento: { titulo: "Trava Trilateral no Dedo Médio", eixo: "M120,104 L256,104", anguloTexto: "Indicador + Anelar + Polegar", corretoNota: "Nó médio projeta-se sólido e estável.", erroNota: "Falange solta com risco de luxação." }
+    },
+    {
+      id: "zona-hiraken",
+      nome: "Hiraken",
+      kanji: "平拳",
+      traducao: "Punho Semi-aberto / Nós Médios",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Roxa+",
+      katas: "Best Karate Vol. 1 p. 18 · Chinte, ataque às costelas",
+      execucao: "As pontas dos quatro dedos dobram-se até tocarem a palma sem enrolar completamente, mantendo a linha reta dos quatro nós médios como superfície de impacto e o polegar bem fechado contra o indicador. Excelente para atacar entre as costelas ou sob o nariz.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<ellipse cx="242" cy="104" rx="14" ry="26" fill="rgba(245,196,0,0.35)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="242" cy="104" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Alinhar todos os quatro nós médios num plano sólido.", "Manter o polegar fortemente pressionado para fora da zona de choque."],
+      errosEvitar: ["Deixar o polegar proeminente ou dobrar demais os dedos."],
+      guiaAlinhamento: { titulo: "Frente Alinhada dos 4 Nós Médios", eixo: "M242,74 L242,138", anguloTexto: "Pontas na palma · Polegar preso", corretoNota: "Linha horizontal penetra entre costelas.", erroNota: "Dedos desiguais ou polegar exposto." }
+    },
+    {
+      id: "zona-shuto",
+      nome: "Shuto (Kaisho)",
+      kanji: "手刀",
+      traducao: "Faca da Mão (Mão em Sabre)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Faixa Amarela+",
+      katas: "Best Karate Vol. 1 p. 19 · Heian Nidan+, Bassai Dai, Kanku Dai",
+      execucao: "Com os dedos retos, estendidos e comprimidos uns contra os outros, o dorso da mão e o pulso formam uma linha reta contínua; o polegar dobra-se firme contra a palma sem dobrar em excesso a base. Usa-se o bordo exterior (lado do mínimo) para bloquear ou golpear têmpora, artéria carótida e costelas.",
+      pose: "kokutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("maoAberta", '<ellipse cx="182" cy="136" rx="46" ry="11" fill="rgba(245,196,0,0.38)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("maoAberta", "", '<circle cx="170" cy="90" r="14" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Comprimir o polegar firmemente contra o centro da palma para endurecer a faca.", "Manter os quatro dedos unidos como uma lâmina única sem dobrar o pulso."],
+      errosEvitar: ["Afastar os dedos ou deixar o polegar apontando para cima ao golpear."],
+      guiaAlinhamento: { titulo: "Lâmina Rígida da Borda Exterior", eixo: "M120,136 L244,136", anguloTexto: "Dedos unidos · Polegar recolhido", corretoNota: "Superfície firme como sabre para defesa e ataque.", erroNota: "Polegar solto ou pulso quebrado." }
+    },
+    {
+      id: "zona-haito",
+      nome: "Haito",
+      kanji: "背刀",
+      traducao: "Borda Interna da Mão (Lado do Indicador)",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Verde+",
+      katas: "Best Karate Vol. 1 p. 19 · Empi, Bassai Dai, Jion, Unsu",
+      execucao: "Forma da mão idêntica ao Shuto, mas utiliza a borda oposta centrada na articulação base do indicador, com o polegar firmemente dobrado por baixo sobre a palma para proteger-se do impacto. Eficaz nos mesmos alvos do Shuto (pescoço, têmpora, plexo).",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("maoAberta", '<ellipse cx="184" cy="90" rx="44" ry="11" fill="rgba(245,196,0,0.38)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("maoAberta", "", '<circle cx="170" cy="92" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Esconder o polegar firmemente contra a palma para que não colida com o alvo.", "Usar rotação do antebraço no último instante para aumentar a velocidade da borda."],
+      errosEvitar: ["Deixar o polegar exposto no trajeto do impacto — risco imediato de fratura/luxação."],
+      guiaAlinhamento: { titulo: "Borda Radial com Polegar Protegido", eixo: "M122,90 L246,90", anguloTexto: "Polegar escondido · Borda firme", corretoNota: "Golpe veloz de dentro para fora ou circular.", erroNota: "Polegar levantado sofrendo o choque." }
+    },
+    {
+      id: "zona-haishu",
+      nome: "Haishu",
+      kanji: "背手",
+      traducao: "Dorso da Mão Aberta",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Verde+",
+      katas: "Best Karate Vol. 1 p. 20 · Tekki Nidan, Bassai Dai, Jion",
+      execucao: "Toda a superfície dorsal da mão aberta com os dedos estendidos e comprimidos. Embora possa ser usada para chicotear em ataque ascendente ou lateral, sua aplicação predominante é em bloqueios rápidos (Haishu-uke) contra socos ou chutes.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("maoAberta", '<ellipse cx="180" cy="112" rx="34" ry="20" fill="rgba(245,196,0,0.38)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("maoAberta", "", '<circle cx="136" cy="112" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Manter mão e pulso completamente retos para não quebrar a extensão no bloqueio.", "Usar a mola do cotovelo ao interceptar o antebraço adversário."],
+      errosEvitar: ["Relaxar os dedos ou dobrar o pulso para trás durante a defesa."],
+      guiaAlinhamento: { titulo: "Plano Dorsal Rígido Mão-Pulso", eixo: "M52,112 L248,112", anguloTexto: "Pulso reto · Dedos unidos", corretoNota: "Superfície ampla desvia ataques limpos.", erroNota: "Mão mole e pulso quebrado." }
+    },
+    {
+      id: "zona-nukite",
+      nome: "Nukite & Nihon-nukite",
+      kanji: "貫手・二本貫手",
+      traducao: "Mão em Lança (4 Dedos ou 2 Dedos)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Faixa Laranja+",
+      katas: "Best Karate Vol. 1 p. 20 · Heian Nidan, Kanku Dai, Unsu",
+      execucao: "Os dedos estendidos mantêm-se tensos com as pontas ligeiramente niveladas (dobrando levemente o indicador/anular para alinhar ao médio); no Nihon-nukite usam-se apenas dois dedos (indicador+médio ou indicador+polegar). Perfura costelas, flancos, plexo solar, olhos ou garganta.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("maoAberta", '<ellipse cx="250" cy="114" rx="14" ry="22" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("maoAberta", "", '<circle cx="252" cy="114" r="18" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Nivelar as pontas dos dedos dobrando ligeiramente a falange distal do médio.", "Proteger o polegar encaixado na palma e rodar o antebraço na entrada."],
+      errosEvitar: ["Atingir com os dedos frouxos ou frouxidão no pulso — causa entorse imediata."],
+      guiaAlinhamento: { titulo: "Alinhamento Axial das Pontas dos Dedos", eixo: "M56,114 L262,114", anguloTexto: "Eixo reto · Ponta nivelada", corretoNota: "Penetração cirúrgica em zonas moles.", erroNota: "Dedos desnivelados e moles." }
+    },
+    {
+      id: "zona-teisho",
+      nome: "Teisho",
+      kanji: "底掌",
+      traducao: "Base da Palma da Mão",
+      grupo: "zonas-pontos",
+      faixa: "Intermediária · Faixa Verde+",
+      katas: "Best Karate Vol. 1 p. 21 · Bassai Dai, Jion, Chinte",
+      execucao: "Formada a partir da mão aberta dobrando o pulso totalmente para trás para expor a base dura e carnosa da palma (calcanhar da mão). Muito poderosa para varrer golpes do oponente para baixo/lado ou golpear diretamente o queixo e rosto.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pulso", '<circle cx="192" cy="134" r="18" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pulso", "", '<circle cx="222" cy="112" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Flexionar o pulso ao máximo para trás expondo a base rígida da palma.", "Encolher ligeiramente os dedos para fora da área de impacto."],
+      errosEvitar: ["Bater com o meio macio da palma ou deixar os dedos colidirem primeiro."],
+      guiaAlinhamento: { titulo: "Flexão Dorsal Expondo o Calcanhar da Palma", eixo: "M56,134 L192,134", anguloTexto: "Pulso dobrado 90° atrás", corretoNota: "Impacto ósseo pesado alinhado diretamente ao rádio/ulna.", erroNota: "Choque nos dedos estendidos." }
+    },
+    {
+      id: "zona-seiryuto",
+      nome: "Seiryuto",
+      kanji: "青龍刀",
+      traducao: "Mão em Mandíbula de Boi",
+      grupo: "zonas-pontos",
+      faixa: "Avançada · Faixa Azul+",
+      katas: "Best Karate Vol. 1 p. 21 · Unsu, bloqueios descendentes",
+      execucao: "Dobrando a mão lateralmente (desvio ulnar), a borda da palma próxima ao pulso forma uma curva proeminente e sólida. A parte da palma logo abaixo do dedo mínimo bloqueia com força ataques diretos ou golpeia rosto, têmpora e clavícula.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("maoAberta", '<ellipse cx="144" cy="138" rx="22" ry="11" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("maoAberta", "", '<circle cx="224" cy="132" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Curvar o pulso para fora para expor apenas a base da borda ulnar.", "Conectar o movimento de queda do braço com o abaixamento da anca."],
+      errosEvitar: ["Golpear com a ponta frouxa do dedo mínimo em vez da base rígida junto ao pulso."],
+      guiaAlinhamento: { titulo: "Curva da Base Ulnar do Pulso", eixo: "M124,138 L168,138", anguloTexto: "Desvio lateral rígido", corretoNota: "Concentra o corte perto do punho.", erroNota: "Impacto nos dedos frágeis." }
+    },
+    {
+      id: "zona-kumade",
+      nome: "Kumade",
+      kanji: "熊手",
+      traducao: "Mão de Urso",
+      grupo: "zonas-pontos",
+      faixa: "Superior · Faixa Marrom+",
+      katas: "Best Karate Vol. 1 p. 22 · Nijushiho, defesa pessoal",
+      execucao: "Os quatro dedos dobram-se fortemente até as pontas tocarem as almofadas da palma, com o polegar igualmente dobrado e preso. Toda a superfície exposta da palma e das falanges dobradas atinge com peso o rosto, maxilar ou orelha.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("punho", '<circle cx="196" cy="116" r="24" fill="rgba(245,196,0,0.38)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("punho", "", '<circle cx="236" cy="116" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Pressionar firmemente todas as pontas dos dedos contra a palma para criar uma placa sólida.", "Dobrar o polegar firme contra a lateral."],
+      errosEvitar: ["Deixar os dedos entreabertos no choque."],
+      guiaAlinhamento: { titulo: "Placa Aberta com Falanges Travadas", eixo: "M196,86 L196,146", anguloTexto: "Palma inteira exposta", corretoNota: "Impacto amplo esmagador contra o rosto.", erroNota: "Dedos soltos sem trava." }
+    },
+    {
+      id: "zona-washide",
+      nome: "Washide",
+      kanji: "鷲手",
+      traducao: "Mão de Águia (Bico de Águia)",
+      grupo: "zonas-pontos",
+      faixa: "Superior · Faixa Marrom+",
+      katas: "Best Karate Vol. 1 p. 22 · Gankaku, Unsu",
+      execucao: "As pontas dos cinco dedos e do polegar convergem comprimidas num único ponto firme em forma de bico de ave, com o pulso fletido. Usada para perfurar a garganta, têmporas ou pontos vitais específicos.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pulso", '<circle cx="212" cy="146" r="14" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pulso", "", '<circle cx="212" cy="146" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Unir firmemente todas as cinco pontas em apoio mútuo como um feixe sólido.", "Usar movimento seco de chicote do pulso/cotovelo."],
+      errosEvitar: ["Deixar um dedo mais longo que os outros — perde a resistência coletiva."],
+      guiaAlinhamento: { titulo: "Convergência das 5 Pontas em Bico", eixo: "M186,112 L212,148", anguloTexto: "5 dedos unidos em ponta", corretoNota: "Perfura zonas vitais sem dissipar energia.", erroNota: "Pontas desalinhadas." }
+    },
+    {
+      id: "zona-keito",
+      nome: "Keito",
+      kanji: "鶏頭",
+      traducao: "Pulso Cabeça de Galo",
+      grupo: "zonas-pontos",
+      faixa: "Superior · Faixa Preta",
+      katas: "Best Karate Vol. 1 p. 23 · Bloqueios ascendentes",
+      execucao: "A mão dobra-se para fora/cima (em forma de crista), com o polegar dobrado na junta e os demais dedos fletidos. A superfície de choque é a crista formada pelo polegar da base ao nó, muito eficaz para bloquear de baixo para cima o antebraço ou golpear a axila.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pulso", '<ellipse cx="164" cy="94" rx="22" ry="11" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pulso", "", '<circle cx="196" cy="128" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Tencionar fortemente a base do polegar dobrado formando uma crista dura.", "Subir em arco para levantar e desviar o braço atacante."],
+      errosEvitar: ["Frouxidão no polegar ou tentar enganchar com os dedos abertos."],
+      guiaAlinhamento: { titulo: "Crista Dorsal da Base do Polegar", eixo: "M138,94 L190,94", anguloTexto: "Desvio ascendente firme", corretoNota: "Controla e desvia o ataque de baixo para cima.", erroNota: "Pulso frouxo sem tensão." }
+    },
+    {
+      id: "zona-kakuto",
+      nome: "Kakuto (Koken)",
+      kanji: "鶴頭・孤拳",
+      traducao: "Pulso Dobrado / Cabeça de Grou",
+      grupo: "zonas-pontos",
+      faixa: "Avançada · Faixa Roxa+",
+      katas: "Best Karate Vol. 1 p. 23 · Heian Yodan/Godan, Jiin, Sochin",
+      execucao: "Dobrando a mão para dentro até o limite máximo com os dedos tensionados e comprimidos, o dorso arqueado do pulso torna-se uma arma compacta e poderosa — usada em bloqueios (Kakuto-uke) contra o antebraço ou em ataques à axila e queixo.",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pulso", '<path d="M148 100 Q176 80 206 96" fill="none" stroke="#F5C400" stroke-width="5" stroke-dasharray="5 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pulso", "", '<circle cx="222" cy="132" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Flexionar o punho ao máximo para expor o arco sólido dos ossos do carpo.", "Apoiar os dedos entre si para manter firmeza no dorso do pulso."],
+      errosEvitar: ["Dobrar apenas pela metade, reduzindo a projeção do arco do pulso."],
+      guiaAlinhamento: { titulo: "Arco Máximo do Carpo (Koken)", eixo: "M150,90 L204,90", anguloTexto: "Flexão máxima do pulso", corretoNota: "Golpeia ou bloqueia para cima com dureza óssea.", erroNota: "Pulso aberto perdendo o ângulo." }
+    },
+    {
+      id: "zona-ude",
+      nome: "Ude (Naiwan, Gaiwan, Haiwan, Shuwan)",
+      kanji: "腕（内腕・外腕・背腕・手腕）",
+      traducao: "Antebraço e suas Quatro Faces",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Todas as Faixas",
+      katas: "Best Karate Vol. 1 p. 24 · Todos os bloqueios (Age, Soto, Uchi, Gedan)",
+      execucao: "Principal zona de bloqueio do Karaté, usando as quatro faces perto do pulso: Naiwan (lado interno/radial), Gaiwan (lado externo/ulnar), Haiwan (parte superior/dorsal) e Shuwan (parte inferior/anterior). Também chamado Wanto (braço-espada) e Shubo (braço-bastão).",
+      pose: "zenkutsu",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("braco", '<ellipse cx="102" cy="144" rx="44" ry="14" fill="rgba(245,196,0,0.38)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("braco", "", '<circle cx="152" cy="144" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Rodar o antebraço no último terço do movimento para aumentar velocidade e desvio.", "Contactar preferencialmente nos 10 cm próximos ao pulso (zona mais sólida)."],
+      errosEvitar: ["Aparar ataques diretamente no meio do músculo sem rotação final."],
+      guiaAlinhamento: { titulo: "4 Superfícies Ósseas de Bloqueio", eixo: "M56,144 L148,144", anguloTexto: "Naiwan · Gaiwan · Haiwan · Shuwan", corretoNota: "Superfície óssea com rotação desvia impactos fortes.", erroNota: "Bloqueio passivo na musculatura média." }
+    },
+    {
+      id: "zona-hiji",
+      nome: "Hiji (Empi)",
+      kanji: "肘・猿臂",
+      traducao: "Cotovelo (Arma de Esmagamento)",
+      grupo: "zonas-pontos",
+      faixa: "Básica · Faixa Laranja+",
+      katas: "Best Karate Vol. 1 p. 24 · Heian Sandan, Tekki Shodan, Empi, Bassai",
+      execucao: "Dobrar profundamente o cotovelo aproxima o músculo e expõe a ponta óssea dura (Empi / Hiji) para golpes esmagadores de curta distância (Ate-waza): frontal (Mae), ascendente (Tate), recuado (Ushiro), circular (Mawashi) e descendente (Otoshi).",
+      pose: "kiba",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("braco", '<circle cx="242" cy="96" r="18" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("braco", "", '<circle cx="196" cy="96" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Dobrar o braço ao máximo pressionando o bíceps ao antebraço.", "Mover o cotovelo com o peso do tronco e rotação da anca (nunca só do ombro)."],
+      errosEvitar: ["Deixar o cotovelo pouco fletido e golpear com a parte traseira do braço."],
+      guiaAlinhamento: { titulo: "Ponta Óssea em Flexão Máxima", eixo: "M168,96 L252,96", anguloTexto: "Flexão fechada · Peso do corpo", corretoNota: "Impacto concentrado na ponta dura do olécrano.", erroNota: "Ângulo aberto perdendo densidade de choque." }
+    },
+    {
+      id: "zona-koshi",
+      nome: "Koshi (Josokutei)",
+      kanji: "虎趾・上足底",
+      traducao: "Bola do Pé (Metatarso)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Faixa Branca+",
+      katas: "Best Karate Vol. 1 p. 25 · Mae-geri, Mawashi-geri, Kanku Dai",
+      execucao: "Os dedos dos pés são dobrados totalmente para cima enquanto se mantém tensão firme no tornozelo e nas articulações dos dedos, projetando a almofada anterior da planta do pé (Josokutei). Direcionado ao queixo, peito, plexo, estômago ou virilha.",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pe", '<ellipse cx="104" cy="158" rx="18" ry="12" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pe", "", '<circle cx="80" cy="154" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Puxar todos os cinco dedos para cima ao máximo antes de estender o chute.", "Empurrar o tornozelo à frente para que a bola do pé ultrapasse os dedos."],
+      errosEvitar: ["Relaxar os dedos para frente e chutar os dedos contra o cotovelo ou quadril adversário."],
+      guiaAlinhamento: { titulo: "Metatarso Projetado e Dedos Recolhidos", eixo: "M104,132 L104,174", anguloTexto: "Dedos para cima · Tornozelo tenso", corretoNota: "Impacto seguro e penetrante mesmo em superfícies duras.", erroNota: "Dedos estendidos vulneráveis a fratura." }
+    },
+    {
+      id: "zona-sokuto",
+      nome: "Sokuto",
+      kanji: "足刀",
+      traducao: "Faca do Pé (Borda Externa)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Faixa Amarela+",
+      katas: "Best Karate Vol. 1 p. 25 · Yoko-geri (Keage / Kekomi), Heian Nidan+",
+      execucao: "Com os dedos curvados para cima, o dedão esticado acima e o tornozelo completamente dobrado lateralmente, utiliza-se o bordo exterior rígido do pé (como uma espada). Arma principal dos chutes laterais (Yoko-geri), Fumikiri e bloqueios baixos.",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pe", '<ellipse cx="136" cy="166" rx="34" ry="10" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pe", "", '<circle cx="152" cy="144" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Dobrar o tornozelo para dentro expondo a borda externa entre o quinto metatarso e o calcanhar.", "Manter o calcanhar ligeiramente avançado em relação à ponta dos dedos."],
+      errosEvitar: ["Chutar com a sola inteira ou com a ponta do pé apontada para frente em Yoko-geri."],
+      guiaAlinhamento: { titulo: "Borda Externa em Lâmina Lateral", eixo: "M96,166 L176,166", anguloTexto: "Tornozelo travado em 90°", corretoNota: "Faca do pé corta e empurra com máxima solidez.", erroNota: "Pé reto sem rotação do tornozelo." }
+    },
+    {
+      id: "zona-kakato",
+      nome: "Kakato (Ensho)",
+      kanji: "踵・円踵",
+      traducao: "Calcanhar",
+      grupo: "zonas-pontos",
+      faixa: "Básica · Faixa Laranja+",
+      katas: "Best Karate Vol. 1 p. 26 · Ushiro-geri, Fumikomi, Kakato-otoshi",
+      execucao: "O calcanhar sólido (também denominado Ensho) é a arma de impacto do pontapé recuado (Ushiro-geri), do pisão esmagador (Fumikomi), de quedas descendentes (Kakato-otoshi) e varreduras baixas de calcanhar.",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pe", '<circle cx="174" cy="158" r="18" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pe", "", '<circle cx="104" cy="158" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Apontar os dedos para baixo/dentro para expor a ponta maciça do calcâneo.", "Alinhar o impacto diretamente ao eixo da perna estendida."],
+      errosEvitar: ["Esticar o peito do pé e bater com a planta em vez do calcanhar."],
+      guiaAlinhamento: { titulo: "Alinhamento Calcâneo–Tíbia", eixo: "M176,42 L174,166", anguloTexto: "Calcanhar firme e exposto", corretoNota: "Transfere choque massivo com risco mínimo ao praticante.", erroNota: "Impacto raso sem exposição do calcanhar." }
+    },
+    {
+      id: "zona-haisoku",
+      nome: "Haisoku",
+      kanji: "背足",
+      traducao: "Peito do Pé (Dorso do Pé)",
+      grupo: "zonas-pontos",
+      faixa: "Básica · Faixa Amarela+",
+      katas: "Best Karate Vol. 1 p. 26 · Mawashi-geri, Kin-geri, Nami-ashi",
+      execucao: "Com o tornozelo completamente estendido, o pé e os dedos dobram-se para baixo expondo a superfície ampla do dorso do pé. Muito utilizado em ataques rápidos à virilha (Kin-geri), chicotes laterais em longo alcance (Mawashi-geri) e defesas em onda (Nami-gaeshi).",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pe", '<ellipse cx="114" cy="126" rx="28" ry="10" transform="rotate(-24 114 126)" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pe", "", '<circle cx="80" cy="148" r="15" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Estender totalmente o tornozelo mantendo os dedos comprimidos para baixo.", "Usar preferencialmente contra zonas moles ou laterais do pescoço/cabeça."],
+      errosEvitar: ["Chutar bloqueios de cotovelo com o peito do pé sem proteção (risco de lesão nos ossos do tarso)."],
+      guiaAlinhamento: { titulo: "Extensão Plena do Dorso do Pé", eixo: "M154,104 L82,148", anguloTexto: "Tornozelo esticado · Dedos baixos", corretoNota: "Ganha alcance extra e velocidade de chicote.", erroNota: "Tornozelo solto ou dedos abertos." }
+    },
+    {
+      id: "zona-tsumasaki",
+      nome: "Tsumasaki",
+      kanji: "爪先",
+      traducao: "Pontas dos Dedos do Pé",
+      grupo: "zonas-pontos",
+      faixa: "Avançada · Faixa Azul+",
+      katas: "Best Karate Vol. 1 p. 27 · Chutes penetrantes no abdómen/costelas",
+      execucao: "Os cinco dedos do pé são mantidos juntos e rigidamente tensionados enquanto o tornozelo se estende, golpeando diretamente com as pontas dos dedos comprimidas — aplicado primariamente na região média (plexo solar, costelas, bexiga).",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("pe", '<circle cx="76" cy="152" r="15" fill="rgba(245,196,0,0.42)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("pe", "", '<circle cx="76" cy="152" r="18" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Condicionar e apertar fortemente os dedos juntos num bloco único.", "Dirigir apenas a alvos moles do abdómen e tronco."],
+      errosEvitar: ["Relaxar os dedos no momento do contato ou mirar ossos duros."],
+      guiaAlinhamento: { titulo: "Feixe Unido das Pontas dos Dedos", eixo: "M156,112 L74,152", anguloTexto: "Tornozelo estendido · Ponta firme", corretoNota: "Penetração pontual profunda no plexo e costelas.", erroNota: "Dedos soltos sofrendo entorse." }
+    },
+    {
+      id: "zona-hizagashira",
+      nome: "Hizagashira (Shittsui)",
+      kanji: "膝頭・膝槌",
+      traducao: "Joelho (Martelo de Joelho)",
+      grupo: "zonas-pontos",
+      faixa: "Essencial · Faixa Laranja+",
+      katas: "Best Karate Vol. 1 p. 27 · Hiza-geri, Empi, Kanku Dai, Unsu",
+      execucao: "Como o cotovelo para os braços, a ponta sólida do joelho (Hizagashira / Shittsui — 'martelo de joelho') é letal a curta distância. Aplica-se puxando ou controlando o oponente contra o joelho direcionado à virilha, plexo, costelas ou coxa.",
+      pose: "chute",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("joelho", '<circle cx="142" cy="72" r="22" fill="rgba(245,196,0,0.4)" stroke="#F5C400" stroke-width="3" stroke-dasharray="4 3"/>', "", "correto"),
+      svgErro: criarSvgZona("joelho", "", '<circle cx="132" cy="148" r="16" stroke="#B5382A" stroke-width="2.5" stroke-dasharray="3 2" fill="rgba(181,56,42,0.18)"/>', "erro"),
+      pontosChave: ["Dobrar o joelho completamente aproximando o calcanhar do glúteo.", "Projetar a anca para a frente/cima somando o peso do corpo à ponta da patela."],
+      errosEvitar: ["Subir o joelho com o pé pendurado à frente e bater com a coxa em vez da ponta óssea."],
+      guiaAlinhamento: { titulo: "Vetor do Quadril através da Patela", eixo: "M220,126 L138,70", anguloTexto: "Calcanhar recolhido · Anca à frente", corretoNota: "Golpe de esmagamento pesadíssimo a curta distância.", erroNota: "Perna aberta sem projeção da anca." }
+    },
+    {
+      id: "pontos-vitais-frente",
+      nome: "Pontos Vitais — Região Anterior (1–33)",
+      kanji: "急所・前面",
+      traducao: "Mapa Anatómico Anterior (Jodan, Chudan, Gedan)",
+      grupo: "zonas-pontos",
+      faixa: "Teoria & Aplicação · Todas as Faixas",
+      katas: "Best Karate Vol. 1 pp. 138–139 · Estudo de precisão e Bunkai",
+      execucao: "Classificação oficial de Masatoshi Nakayama para os 33 pontos vitais anteriores. JODAN (1–11): 1. Sutura coronal (Tento) · 2. Fontanela frontal · 3. Têmpora (Kasumi) · 4. Glabela (Uto) · 5. Órbita ocular · 6. Globo ocular · 7. Filtro nasal (Jinchu) · 8. Atrás da orelha · 9. Centro do maxilar inferior · 10. Lateral do pescoço (Keimyaku) · 11. Mandíbula. CHUDAN (12–26): 12. Fossa supraclavicular · 13. Fúrcula esternal · 14. Ângulo esternal · 15. Processo xifoide · 16. Face interna do pulso · 17. 4.º espaço intercostal · 18. Parte posterior do braço · 19. Abaixo dos mamilos · 20. Plexo solar (Suigetsu) · 21. Face interna do cotovelo · 22. 7.º espaço intercostal · 23. 11.º espaço intercostal (costelas flutuantes) · 24. Ponto abaixo do umbigo (Myojo) · 25. Dorso do pulso · 26. Dorso da mão. GEDAN (27–33): 27. Testículos (Kinteki) · 28. Região inguinal (Yako) · 29. Lateral inferior da coxa · 30. Fíbula/perónio · 31. Maléolo medial · 32. Peito do pé (Kori) · 33. Bordo externo do pé.",
+      pose: "shizen",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("corpoFrente",
+        '<g fill="#F5C400" stroke="#191613" stroke-width="1">' +
+        '<circle cx="160" cy="24" r="3.5"/><circle cx="148" cy="34" r="3.5"/><circle cx="160" cy="34" r="3.5"/><circle cx="160" cy="43" r="3.5"/>' +
+        '<circle cx="160" cy="68" r="4"/><circle cx="160" cy="88" r="4.5"/><circle cx="146" cy="96" r="3.5"/><circle cx="174" cy="96" r="3.5"/>' +
+        '<circle cx="160" cy="112" r="4"/><circle cx="160" cy="134" r="4.5"/><circle cx="132" cy="162" r="3.5"/><circle cx="188" cy="162" r="3.5"/>' +
+        '</g><text x="16" y="42" font-size="9" fill="#191613" font-weight="700">JODAN 1-11</text><text x="16" y="102" font-size="9" fill="#191613" font-weight="700">CHUDAN 12-26</text><text x="16" y="168" font-size="9" fill="#191613" font-weight="700">GEDAN 27-33</text>',
+        "", "correto"),
+      svgErro: criarSvgZona("corpoFrente", "",
+        '<g stroke="#B5382A" stroke-width="2" fill="rgba(181,56,42,0.18)">' +
+        '<rect x="134" y="54" width="52" height="18" rx="4"/><rect x="130" y="140" width="24" height="34" rx="4"/>' +
+        '</g><text x="14" y="198" font-size="9" fill="#B5382A" font-weight="700">Golpe fora de alvo em área muscular densa</text>',
+        "erro"),
+      pontosChave: [
+        "Jodan (1–11): Têmpora, glabela, abaixo do nariz (Jinchu), lateral do pescoço e mandíbula exigem precisão com Ippon-ken, Shuto, Uraken ou Seiken.",
+        "Chudan (12–26): Plexo solar (Suigetsu #20), costelas intercostais (#17, #22, #23) e ponto abaixo do umbigo (#24) são os alvos principais de Oi-zuki, Gyaku-zuki, Mae-geri e Yoko-geri.",
+        "Gedan (27–33): Região inguinal (#28), testículos (#27), fíbula (#30) e peito do pé (#32) são alvos de defesa pessoal imediata com Hiza-geri, Kin-geri e Fumikomi."
+      ],
+      errosEvitar: [
+        "Treinar velocidade sem controle de distância (Sun-dome) sobre zonas vitais reais durante o Kumite.",
+        "Atacar indiscriminadamente grandes massas musculares em vez dos eixos anatómicos vulneráveis."
+      ],
+      guiaAlinhamento: { titulo: "Divisão Anatómica 3 Níveis (33 Pontos)", eixo: "M160,20 L160,204", anguloTexto: "Jodan 1-11 · Chudan 12-26 · Gedan 27-33", corretoNota: "Todo o Kihon visa atingir exatamente esses pontos vitais com o vetor certo.", erroNota: "Golpe impreciso dispersa energia em músculos ou ossos protegidos." }
+    },
+    {
+      id: "pontos-vitais-costas",
+      nome: "Pontos Vitais — Região Posterior (1–16)",
+      kanji: "急所・後面",
+      traducao: "Mapa Anatómico Posterior (Nuca, Coluna e Pernas)",
+      grupo: "zonas-pontos",
+      faixa: "Teoria & Aplicação · Faixa Roxa+",
+      katas: "Best Karate Vol. 1 pp. 140–141 · Bunkai, contra-ataque após giro",
+      execucao: "Classificação oficial de Masatoshi Nakayama para os 16 pontos vitais posteriores. JODAN (1–3): 1. Sutura coronal · 2. Atrás da orelha (Dokko) · 3. Terceiro espaço intervertebral cervical (nuca/Keichu). CHUDAN (4–12): 4. Dorso da mão · 5. Dorso do pulso · 6. Face posterior do braço · 7. Espinha da escápula (Kassatsu) · 8. Entre a 5.ª e a 6.ª vértebras torácicas · 9. 4.º espaço intercostal · 10. Face interna do cotovelo · 11. 9.ª e 11.ª vértebras torácicas / zona renal · 12. Face interna do pulso. GEDAN (13–16): 13. Ponta da coluna/cóccix (Bitei) · 14. Prega glútea · 15. Músculo sóleo/tendão posterior (Fukurahagi) · 16. Bordo externo do pé.",
+      pose: "shizen",
+      bracosCorretos: "",
+      bracosErro: "",
+      svgCorreto: criarSvgZona("corpoCostas",
+        '<g fill="#F5C400" stroke="#191613" stroke-width="1">' +
+        '<circle cx="160" cy="24" r="3.5"/><circle cx="146" cy="38" r="3.5"/><circle cx="160" cy="50" r="4"/>' +
+        '<circle cx="148" cy="72" r="3.5"/><circle cx="172" cy="72" r="3.5"/><circle cx="160" cy="80" r="4"/>' +
+        '<circle cx="148" cy="100" r="4"/><circle cx="172" cy="100" r="4"/><circle cx="160" cy="126" r="4.5"/>' +
+        '<circle cx="142" cy="134" r="3.5"/><circle cx="178" cy="134" r="3.5"/><circle cx="132" cy="182" r="3.5"/><circle cx="188" cy="182" r="3.5"/>' +
+        '</g><text x="14" y="46" font-size="9" fill="#191613" font-weight="700">JODAN 1-3</text><text x="14" y="102" font-size="9" fill="#191613" font-weight="700">CHUDAN 4-12</text><text x="14" y="178" font-size="9" fill="#191613" font-weight="700">GEDAN 13-16</text>',
+        "", "correto"),
+      svgErro: criarSvgZona("corpoCostas", "",
+        '<g stroke="#B5382A" stroke-width="2" fill="rgba(181,56,42,0.18)">' +
+        '<rect x="136" y="60" width="48" height="46" rx="4"/>' +
+        '</g><text x="14" y="198" font-size="9" fill="#B5382A" font-weight="700">Impacto sem controle em região lombar/coluna</text>',
+        "erro"),
+      pontosChave: [
+        "Jodan (1–3): Nuca/3.ª vértebra (#3) e atrás da orelha (#2) são alvos críticos após esquiva ou Mawarikomi.",
+        "Chudan (4–12): Região escapular (#7), vértebras torácicas (#8, #11) e rins aplicam-se em Bunkai após tomada de costas.",
+        "Gedan (13–16): Cóccix (#13), prega glútea (#14) e músculo sóleo (#15) desequilibram instantaneamente quando atacados por trás ou em varredura."
+      ],
+      errosEvitar: [
+        "Aplicar golpes reais à nuca ou coluna vertebral fora de demonstração controlada — zonas de extremo risco."
+      ],
+      guiaAlinhamento: { titulo: "Eixo Vertebral e Cadeia Posterior (16 Pontos)", eixo: "M160,20 L160,196", anguloTexto: "Jodan 1-3 · Chudan 4-12 · Gedan 13-16", corretoNota: "Precisão letal em contra-ataques pelas costas ou ângulo cego.", erroNota: "Ataques descontrolados na cadeia posterior." }
     }
   ];
 
