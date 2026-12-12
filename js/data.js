@@ -3714,7 +3714,7 @@ window.DOJO_DATA = (function () {
     },
     {
       id: "zona-ude",
-      nome: "Ude (Naiwan, Gaiwan, Haiwan, Shuwan)",
+      nome: "Ude / Wan (Naiwan, Gaiwan, Haiwan, Shuwan)",
       kanji: "腕（内腕・外腕・背腕・手腕）",
       traducao: "Antebraço e suas Quatro Faces",
       grupo: "zonas-pontos",
