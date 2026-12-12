@@ -54,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v25";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v26";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
