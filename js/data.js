@@ -3750,8 +3750,8 @@ window.DOJO_DATA = (function () {
     },
     {
       id: "zona-koshi",
-      nome: "Koshi (Josokutei)",
-      kanji: "虎趾・上足底",
+      nome: "Koshi (Chusoku / Josokutei)",
+      kanji: "虎趾・中足・上足底",
       traducao: "Bola do Pé (Metatarso)",
       grupo: "zonas-pontos",
       faixa: "Essencial · Faixa Branca+",
