@@ -732,6 +732,7 @@ window.DOJO_DATA = (function () {
       katas: cfg.katas,
       execucao: cfg.execucao,
       fotoUrl: cfg.fotoUrl || ("assets/fotos/tecnicas/" + cfg.id + ".jpg"),
+      ilustracaoUrl: cfg.ilustracaoUrl || (cfg.grupo === "zonas-pontos" ? "assets/ilustracoes/zonas/" + cfg.id + ".jpg" : ""),
       pontosChave: cfg.pontosChave,
       errosEvitar: cfg.errosEvitar,
       guiaAlinhamento: cfg.guiaAlinhamento,

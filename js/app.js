@@ -54,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v21";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v22";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -747,9 +747,12 @@
 
     grid.innerHTML = filtradas.map(function (t) {
       var sel = t.id === state.tecnicaAtivaId ? " is-selected" : "";
+      var thumbHtml = t.ilustracaoUrl
+        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="tecnica-card-img">'
+        : t.svgCorreto;
       return (
         '<button type="button" class="tecnica-card' + sel + '" data-tecnica-id="' + t.id + '">' +
-        '  <div class="tecnica-card-thumb">' + t.svgCorreto + "</div>" +
+        '  <div class="tecnica-card-thumb">' + thumbHtml + "</div>" +
         "  <div>" +
         '    <span class="rotulo-pequeno">' + t.grupoLabel + "</span>" +
         "    <h3>" + t.nome + "</h3>" +
@@ -792,9 +795,14 @@
         "    <p style='margin:0 auto;font-size:14px;color:var(--tinta-suave);'>Guarde a foto real da academia no caminho abaixo para vê-la aqui automaticamente (inclusive offline após carregar):</p>" +
         "    <code>" + t.fotoUrl + "</code>" +
         '    <div style="margin-top:12px;">' +
-        '      <button type="button" class="btn-secundario" id="btn-voltar-svg">Ver Ilustração SVG</button>' +
+        '      <button type="button" class="btn-secundario" id="btn-voltar-svg">' + (t.ilustracaoUrl ? "Ver Ilustração" : "Ver Ilustração SVG") + "</button>" +
         "    </div>" +
         "  </div>" +
+        "</div>";
+    } else if (t.ilustracaoUrl) {
+      midiaHtml =
+        '<div class="midia-palco">' +
+        '  <img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="foto-real-img">' +
         "</div>";
     } else {
       // Modo SVG com Lente de Alinhamento do Sensei (sobreposição proporcional entre Erro e Correto)
@@ -832,7 +840,7 @@
       '  <span class="detalhe-kanji">' + t.kanji + "</span>" +
       "</div>" +
       '<div class="segmento-tabs" role="group" aria-label="Modo de visualização">' +
-      '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "svg" ? "is-active" : "") + '" data-midia="svg">Ilustração SVG</button>' +
+      '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "svg" ? "is-active" : "") + '" data-midia="svg">' + (t.ilustracaoUrl ? "Ilustração Anatómica" : "Ilustração SVG") + "</button>" +
       '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "foto" ? "is-active" : "") + '" data-midia="foto">Fotografia Real</button>' +
       "</div>" +
       midiaHtml +

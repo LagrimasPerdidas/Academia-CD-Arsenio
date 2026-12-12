@@ -8,7 +8,7 @@
  * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v21";
+const CACHE_SHELL = "cd-arsenio-shell-v22";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [
@@ -145,8 +145,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Fotografias de técnicas: Cache sob demanda + atualização em segundo plano
-  if (url.pathname.includes("/assets/fotos/")) {
+  // Fotografias e ilustrações de técnicas: Cache sob demanda + atualização em segundo plano
+  if (url.pathname.includes("/assets/fotos/") || url.pathname.includes("/assets/ilustracoes/")) {
     event.respondWith(
       caches.open(CACHE_FOTOS).then((cache) =>
         cache.match(req).then((cached) => {

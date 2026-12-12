@@ -136,7 +136,9 @@ window.DOJO_QUIZ = (function () {
       tipo: "tecnica",
       titulo: "Qual técnica Shotokan está representada nesta ilustração Kyohan?",
       dica: alvo.pontosChave[0],
-      svgHtml: alvo.svgCorreto,
+      svgHtml: alvo.ilustracaoUrl
+        ? '<img src="' + alvo.ilustracaoUrl + '" alt="Ilustração de ' + alvo.nome + '" class="foto-real-img" style="max-height:230px;">'
+        : alvo.svgCorreto,
       corretaId: alvo.id,
       explicacao: alvo.nome + " (" + alvo.traducao + ") — " + alvo.execucao,
       opcoes: opcoes.map(function (t) { return { id: t.id, label: t.nome + " — " + t.traducao }; })

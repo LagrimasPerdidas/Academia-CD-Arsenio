@@ -1061,6 +1061,14 @@ button, input {
   display: block;
 }
 
+.tecnica-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #FAF6EC;
+  display: block;
+}
+
 .tecnica-card h3 {
   font-size: 17px;
   margin: 0;
