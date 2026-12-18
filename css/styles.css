@@ -658,6 +658,16 @@ button, input {
   background: var(--washi);
   border-radius: var(--radius-md);
   padding: 10px;
+  overflow: hidden;
+}
+
+.destaque-ilustracao-img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+  border-radius: 10px;
+  background: #FAF6EC;
 }
 
 /* Cena 3: O PICO — Lente de Alinhamento do Sensei (Madeira Escura) */
@@ -801,17 +811,34 @@ button, input {
   overflow: hidden;
   border: 1px solid rgba(245, 196, 0, 0.2);
   background: var(--washi);
+  aspect-ratio: 4 / 3;
 }
 
 .lente-camada {
   width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lente-camada svg {
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
 .lente-camada-top {
   position: absolute;
   inset: 0;
+  background: #FAF6EC;
   clip-path: inset(0 100% 0 0);
+}
+
+.lente-ilustracao-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #FAF6EC;
 }
 
 .lente-feixe-barra {
@@ -1952,6 +1979,15 @@ button, input {
   width: 100%;
   height: auto;
   max-height: 290px;
+}
+
+.instrutor-tec-img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+  border-radius: 10px;
+  background: #FAF6EC;
 }
 
 .instrutor-postura-tabs {

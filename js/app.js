@@ -54,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v31";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v32";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -605,6 +605,9 @@
     var destaque = document.getElementById("inicio-tecnica-destaque");
     if (destaque) {
       var t = DATA.TECNICAS[0]; // Kiba-dachi como destaque inicial
+      var midiaDestaque = t.ilustracaoUrl
+        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="destaque-ilustracao-img">'
+        : t.svgCorreto;
       destaque.innerHTML =
         "<div>" +
         '  <span class="eyebrow eyebrow-ouro">Técnica em Destaque · ' + t.grupoLabel + "</span>" +
@@ -612,7 +615,7 @@
         "  <p>" + t.execucao + "</p>" +
         '  <button type="button" class="btn-ouro-pequeno" data-abrir-tecnica="' + t.id + '">Abrir Ficha Completa →</button>' +
         "</div>" +
-        '<div class="destaque-svg-wrap">' + t.svgCorreto + "</div>";
+        '<div class="destaque-svg-wrap">' + midiaDestaque + "</div>";
     }
   }
 
@@ -626,7 +629,8 @@
     if (!cena || !camadaErro || !camadaCorreta || !feixe) return;
 
     var STORAGE_PICO = "cd_arsenio_pico_ultimo_v1";
-    var pool = DATA.TECNICAS;
+    var comIlustracao = DATA.TECNICAS.filter(function (t) { return Boolean(t.ilustracaoUrl); });
+    var pool = comIlustracao.length ? comIlustracao : DATA.TECNICAS;
     var ultimoId = "";
     try {
       ultimoId = localStorage.getItem(STORAGE_PICO) || "";
@@ -649,7 +653,9 @@
       } catch (e) { /* noop */ }
 
       camadaErro.innerHTML = t.svgErro;
-      camadaCorreta.innerHTML = t.svgCorreto;
+      camadaCorreta.innerHTML = t.ilustracaoUrl
+        ? '<img src="' + t.ilustracaoUrl + '" alt="Postura correta de ' + t.nome + '" class="lente-ilustracao-img">'
+        : t.svgCorreto;
 
       var nomeEl = document.getElementById("pico-tec-nome");
       var kanjiEl = document.getElementById("pico-tec-kanji");
@@ -1587,7 +1593,13 @@
         '      <button type="button" class="btn-ouro-pequeno" id="inst-tec-prox" ' + (idxTec === DATA.TECNICAS.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
         "    </div>" +
         "  </div>" +
-        '  <div class="instrutor-visual-col instrutor-tec-svg-box">' + (mostraErro ? t.svgErro : t.svgCorreto) + "</div>" +
+        '  <div class="instrutor-visual-col instrutor-tec-svg-box">' +
+        (mostraErro
+          ? t.svgErro
+          : (t.ilustracaoUrl
+              ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="instrutor-tec-img">'
+              : t.svgCorreto)) +
+        "</div>" +
         "</div>";
     }
 
