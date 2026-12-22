@@ -54,7 +54,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v32";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v33";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -652,10 +652,21 @@
         localStorage.setItem(STORAGE_PICO, t.id);
       } catch (e) { /* noop */ }
 
-      camadaErro.innerHTML = t.svgErro;
-      camadaCorreta.innerHTML = t.ilustracaoUrl
-        ? '<img src="' + t.ilustracaoUrl + '" alt="Postura correta de ' + t.nome + '" class="lente-ilustracao-img">'
-        : t.svgCorreto;
+      if (t.ilustracaoUrl) {
+        camadaErro.innerHTML =
+          '<div class="lente-ilustracao-erro-wrap">' +
+          '  <img src="' + t.ilustracaoUrl + '" alt="Referência para corrigir erro comum em ' + t.nome + '" class="lente-ilustracao-img lente-ilustracao-erro">' +
+          '  <span class="lente-selo-erro">✕ Erro Comum</span>' +
+          "</div>";
+        camadaCorreta.innerHTML =
+          '<div class="lente-ilustracao-correta-wrap">' +
+          '  <img src="' + t.ilustracaoUrl + '" alt="Postura correta de ' + t.nome + '" class="lente-ilustracao-img">' +
+          '  <span class="lente-selo-correto">✓ Postura Correta</span>' +
+          "</div>";
+      } else {
+        camadaErro.innerHTML = t.svgErro;
+        camadaCorreta.innerHTML = t.svgCorreto;
+      }
 
       var nomeEl = document.getElementById("pico-tec-nome");
       var kanjiEl = document.getElementById("pico-tec-kanji");
@@ -1594,11 +1605,11 @@
         "    </div>" +
         "  </div>" +
         '  <div class="instrutor-visual-col instrutor-tec-svg-box">' +
-        (mostraErro
-          ? t.svgErro
-          : (t.ilustracaoUrl
-              ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="instrutor-tec-img">'
-              : t.svgCorreto)) +
+        (t.ilustracaoUrl
+          ? '<div class="' + (mostraErro ? "instrutor-tec-erro-wrap" : "instrutor-tec-correto-wrap") + '">' +
+            '  <img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="instrutor-tec-img' + (mostraErro ? " is-erro" : "") + '">' +
+            "</div>"
+          : (mostraErro ? t.svgErro : t.svgCorreto)) +
         "</div>" +
         "</div>";
     }

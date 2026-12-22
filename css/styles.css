@@ -838,7 +838,59 @@ button, input {
   height: 100%;
   object-fit: contain;
   display: block;
+  background: transparent;
+}
+
+.lente-ilustracao-erro-wrap,
+.lente-ilustracao-correta-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lente-ilustracao-erro-wrap {
+  background: #F6E2DE;
+  box-shadow: inset 0 0 0 2px rgba(181, 56, 42, 0.35);
+}
+
+.lente-ilustracao-correta-wrap {
   background: #FAF6EC;
+}
+
+.lente-ilustracao-erro-wrap .lente-ilustracao-img,
+.lente-ilustracao-correta-wrap .lente-ilustracao-img {
+  mix-blend-mode: multiply;
+}
+
+.lente-ilustracao-erro {
+  filter: grayscale(0.35) contrast(0.9) brightness(0.96);
+  transform: rotate(-1.4deg) scale(0.985);
+}
+
+.lente-selo-erro,
+.lente-selo-correto {
+  position: absolute;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.lente-selo-erro {
+  right: 10px;
+  background: var(--erro);
+  color: #FFFFFF;
+}
+
+.lente-selo-correto {
+  left: 10px;
+  background: var(--ouro);
+  color: var(--hinoki);
 }
 
 .lente-feixe-barra {
@@ -1981,13 +2033,35 @@ button, input {
   max-height: 290px;
 }
 
+.instrutor-tec-correto-wrap,
+.instrutor-tec-erro-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.instrutor-tec-correto-wrap {
+  background: #FAF6EC;
+}
+
+.instrutor-tec-erro-wrap {
+  background: #F6E2DE;
+  box-shadow: inset 0 0 0 2px rgba(181, 56, 42, 0.4);
+}
+
 .instrutor-tec-img {
   width: 100%;
   max-height: 320px;
   object-fit: contain;
   display: block;
   border-radius: 10px;
-  background: #FAF6EC;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+.instrutor-tec-img.is-erro {
+  filter: grayscale(0.35) contrast(0.9) brightness(0.96);
+  transform: rotate(-1.4deg) scale(0.985);
 }
 
 .instrutor-postura-tabs {
