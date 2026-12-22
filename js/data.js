@@ -5839,6 +5839,137 @@ window.DOJO_DATA = (function () {
     }
   };
 
+  var GRUPOS_GRADUACAO = [
+    {
+      nivel: 1,
+      id: "grupo-iniciacao",
+      titulo: "Grupo 1 · Branco, Amarelo e Laranja",
+      subtitulo: "Iniciação",
+      descricao: "Acesso exclusivo às técnicas e katas dos graus Branco, Amarelo e Laranja (Série Taikyoku, Heian Shodan e Heian Nidan)."
+    },
+    {
+      nivel: 2,
+      id: "grupo-formacao",
+      titulo: "Grupo 2 · Verde e Azul",
+      subtitulo: "Formação Progressiva",
+      descricao: "Acesso às técnicas e katas de Cinto Verde e Azul, mais todo o conteúdo dos graus inferiores (Branco, Amarelo e Laranja)."
+    },
+    {
+      nivel: 3,
+      id: "grupo-avancado",
+      titulo: "Grupo 3 · Vermelho, Castanho e Dans",
+      subtitulo: "Acesso Total Sem Restrições",
+      descricao: "Acesso completo a todas as técnicas, todos os 32 katas e todas as funcionalidades do sistema, sem limitações."
+    }
+  ];
+
+  var GRADUACOES = [
+    {
+      id: "branco",
+      nome: "Cinto Branco",
+      kyuDan: "9º Kyu",
+      grupoNivel: 1,
+      grupoTitulo: "Grupo 1 · Iniciação",
+      cor: "#F7F5F0",
+      borda: "#BDB5A6",
+      textoClaro: false
+    },
+    {
+      id: "amarelo",
+      nome: "Cinto Amarelo",
+      kyuDan: "8º Kyu",
+      grupoNivel: 1,
+      grupoTitulo: "Grupo 1 · Iniciação",
+      cor: "#F5C400",
+      borda: "#C89B00",
+      textoClaro: false
+    },
+    {
+      id: "laranja",
+      nome: "Cinto Laranja",
+      kyuDan: "7º Kyu",
+      grupoNivel: 1,
+      grupoTitulo: "Grupo 1 · Iniciação",
+      cor: "#E57A1F",
+      borda: "#B85C0F",
+      textoClaro: true
+    },
+    {
+      id: "verde",
+      nome: "Cinto Verde",
+      kyuDan: "6º Kyu",
+      grupoNivel: 2,
+      grupoTitulo: "Grupo 2 · Formação",
+      cor: "#2E7D4F",
+      borda: "#1E5836",
+      textoClaro: true
+    },
+    {
+      id: "azul",
+      nome: "Cinto Azul",
+      kyuDan: "5º Kyu",
+      grupoNivel: 2,
+      grupoTitulo: "Grupo 2 · Formação",
+      cor: "#1F5E9C",
+      borda: "#143F6B",
+      textoClaro: true
+    },
+    {
+      id: "vermelho",
+      nome: "Cinto Vermelho",
+      kyuDan: "4º Kyu",
+      grupoNivel: 3,
+      grupoTitulo: "Grupo 3 · Acesso Total",
+      cor: "#C23028",
+      borda: "#8D1F19",
+      textoClaro: true
+    },
+    {
+      id: "castanho",
+      nome: "Cinto Castanho",
+      kyuDan: "3º–1º Kyu",
+      grupoNivel: 3,
+      grupoTitulo: "Grupo 3 · Acesso Total",
+      cor: "#6E4427",
+      borda: "#4A2C18",
+      textoClaro: true
+    },
+    {
+      id: "dan",
+      nome: "Cinto Preto (Dans)",
+      kyuDan: "1º Dan em diante",
+      grupoNivel: 3,
+      grupoTitulo: "Grupo 3 · Acesso Total",
+      cor: "#191613",
+      borda: "#F5C400",
+      textoClaro: true,
+      temOuro: true
+    }
+  ];
+
+  function obterNivelTecnica(t) {
+    if (!t) return 3;
+    var f = (t.faixa || "").toLowerCase();
+    if (/(branca|amarela|laranja|todas|etiqueta|recuperação)/.test(f) || /^iniciante/.test(f)) {
+      return 1;
+    }
+    if (/(azul|verde)/.test(f) || (/^formação/.test(f) && !/roxa/.test(f))) {
+      return 2;
+    }
+    return 3;
+  }
+
+  function obterNivelKata(k) {
+    if (!k) return 3;
+    if (k.nivel === "iniciacao" || k.id === "heian-shodan" || k.id === "heian-nidan") {
+      return 1;
+    }
+    if (k.id === "heian-sandan" || k.id === "heian-yondan") {
+      return 2;
+    }
+    return 3;
+  }
+
   return {
     ACADEMIA: {
       nome: "Academia C.D. Arsénio Shotokan",
@@ -5848,6 +5979,10 @@ window.DOJO_DATA = (function () {
       conviccao:
         "A técnica ganha forma quando o corpo obedece à mente, mas o verdadeiro Karaté começa quando a disciplina se torna parte de quem eu sou dentro e fora do dojo."
     },
+    GRUPOS_GRADUACAO: GRUPOS_GRADUACAO,
+    GRADUACOES: GRADUACOES,
+    obterNivelTecnica: obterNivelTecnica,
+    obterNivelKata: obterNivelKata,
     GRUPOS_TECNICOS: GRUPOS_TECNICOS,
     TECNICAS: TECNICAS,
     KATAS: KATAS,

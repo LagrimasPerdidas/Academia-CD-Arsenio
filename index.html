@@ -33,6 +33,11 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn-faixa-header" id="btn-trocar-graduacao" hidden aria-label="Alterar graduação ou faixa">
+          <span class="faixa-dot" id="header-faixa-dot" aria-hidden="true"></span>
+          <span id="header-faixa-nome">Faixa</span>
+          <small class="faixa-trocar-txt">· Trocar</small>
+        </button>
         <span class="status-pill" id="status-conexao" aria-live="polite">
           <span class="status-dot"></span>
           <span class="status-label">Online</span>
@@ -44,6 +49,40 @@
       </div>
     </div>
   </header>
+
+  <!-- =========================================================
+       PÁGINA PRINCIPAL DE IDENTIFICAÇÃO POR GRADUAÇÃO / FAIXA
+       ========================================================= -->
+  <section id="portal-graduacao" class="portal-graduacao" hidden aria-labelledby="portal-titulo">
+    <div class="container portal-container">
+      <div class="portal-cabecalho">
+        <div class="portal-brand-badge">
+          <img src="assets/logo-academia.png" alt="Emblema C.D. Arsénio Shotokan" class="portal-logo" onerror="this.hidden=true;">
+          <div>
+            <span class="eyebrow" style="margin-bottom:4px;">Academia C.D. Arsénio Shotokan</span>
+            <h1 id="portal-titulo">Identificação da Graduação</h1>
+          </div>
+        </div>
+        <p class="portal-sub">
+          Cadastre a sua <strong>faixa / graduação</strong> abaixo. O guia será ajustado automaticamente às técnicas e katas correspondentes ao seu grau.
+        </p>
+      </div>
+
+      <div id="portal-grupos-lista" class="portal-grupos-lista">
+        <!-- Renderizado dinamicamente por app.js -->
+      </div>
+
+      <div class="portal-rodape-acoes" id="portal-rodape-acoes">
+        <div class="portal-selecao-resumo" id="portal-selecao-resumo">
+          Selecione uma graduação acima para continuar.
+        </div>
+        <div class="portal-botoes-row">
+          <button type="button" class="btn-secundario" id="btn-portal-cancelar" hidden>← Voltar ao Guia</button>
+          <button type="button" class="btn-primario" id="btn-portal-confirmar" disabled>Entrar e Ver Técnicas →</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main id="app-main">
     <!-- =========================================================
@@ -105,15 +144,15 @@
               </div>
               <div class="placa-metricas">
                 <div>
-                  <strong data-fx="contar" data-fx-fim="6" class="tabular">0</strong>
+                  <strong id="inicio-metrica-grupos" data-fx="contar" data-fx-fim="6" class="tabular">0</strong>
                   <span>Grupos Kihon</span>
                 </div>
                 <div>
-                  <strong data-fx="contar" data-fx-fim="186" class="tabular">0</strong>
+                  <strong id="inicio-metrica-tecnicas" data-fx="contar" data-fx-fim="186" class="tabular">0</strong>
                   <span>Técnicas Kihon</span>
                 </div>
                 <div>
-                  <strong data-fx="contar" data-fx-fim="32" class="tabular">0</strong>
+                  <strong id="inicio-metrica-katas" data-fx="contar" data-fx-fim="32" class="tabular">0</strong>
                   <span>Katas no Guia</span>
                 </div>
               </div>
@@ -289,6 +328,7 @@
         </header>
 
         <div class="barra-pesquisa-wrap">
+          <div id="tecnicas-faixa-banner" class="faixa-acesso-banner" hidden></div>
           <label for="tecnicas-busca" class="sr-only">Pesquisar técnica por nome, tradução ou execução</label>
           <input type="search" id="tecnicas-busca" class="campo-busca" placeholder="Pesquisar (ex.: Kiba, Oi-zuki, calcanhar, defesa)...">
         </div>
@@ -327,6 +367,8 @@
           </div>
           <p class="view-sub">Da série Taikyoku completa aos Heians e Katas Superiores, com Mapa Embusen interativo, passos e vídeo.</p>
         </header>
+
+        <div id="katas-faixa-banner" class="faixa-acesso-banner" hidden></div>
 
         <div class="filtros-pills" id="katas-niveis" role="tablist" aria-label="Filtrar katas por nível">
           <button type="button" class="pill is-active" data-nivel="todos">Todos (32)</button>

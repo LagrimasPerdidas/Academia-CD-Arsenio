@@ -98,9 +98,16 @@ window.DOJO_QUIZ = (function () {
   }
 
   function gerarPergunta() {
-    var tecnicas = window.DOJO_DATA.TECNICAS;
-    var katas = window.DOJO_DATA.KATAS;
-    var usarKata = Math.random() < 0.35;
+    var acesso = window.DOJO_ACESSO;
+    var tecnicas = (acesso && acesso.obterTecnicasPermitidas)
+      ? acesso.obterTecnicasPermitidas()
+      : window.DOJO_DATA.TECNICAS;
+    var katas = (acesso && acesso.obterKatasPermitidos)
+      ? acesso.obterKatasPermitidos()
+      : window.DOJO_DATA.KATAS;
+    if (!tecnicas.length) tecnicas = window.DOJO_DATA.TECNICAS;
+    if (!katas.length) katas = window.DOJO_DATA.KATAS;
+    var usarKata = katas.length >= 2 && Math.random() < 0.35;
 
     if (usarKata) {
       var alvoKata = katas[Math.floor(Math.random() * katas.length)];
@@ -237,6 +244,12 @@ window.DOJO_QUIZ = (function () {
 
   return {
     iniciar: iniciar,
-    atualizarResumoGlobal: atualizarResumoGlobal
+    atualizarResumoGlobal: atualizarResumoGlobal,
+    reiniciarQuiz: function () {
+      pontuacao = 0;
+      respondidas = 0;
+      sequencia = 0;
+      renderQuiz(true);
+    }
   };
 })();
