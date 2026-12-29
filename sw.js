@@ -8,7 +8,7 @@
  * - Vídeos MP4/streams de Katas: direto à rede para não encher cache.
  */
 
-const CACHE_SHELL = "cd-arsenio-shell-v37";
+const CACHE_SHELL = "cd-arsenio-shell-v39";
 const CACHE_FOTOS = "cd-arsenio-fotos-v1";
 
 const SHELL_ASSETS = [
@@ -18,6 +18,8 @@ const SHELL_ASSETS = [
   "./css/sites-incriveis.css",
   "./css/styles.css",
   "./js/sites-incriveis.js",
+  "./js/data-katas.js",
+  "./js/data-teoria.js",
   "./js/data.js",
   "./js/quiz.js",
   "./js/app.js",

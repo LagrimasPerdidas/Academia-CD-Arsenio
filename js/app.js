@@ -14,13 +14,7 @@
   var DATA = window.DOJO_DATA;
   if (!DATA) return;
 
-  var STORAGE_GRADUACAO = "cd_arsenio_graduacao_v1";
-
   var state = {
-    graduacaoId: null,
-    graduacaoRascunhoId: null,
-    portalAberto: false,
-
     abaAtiva: "inicio",
     historicoAbas: [],
     grupoFiltro: "todas",
@@ -35,6 +29,9 @@
     kataSubAba: "embusen",     // "embusen" | "passos" | "video"
     kataPassoIdx: 0,
     kataVideoIdx: 0,
+    kataAutoPlay: false,
+    kataVelocidadeMs: 2200,
+    kataContagemVoz: false,
 
     teoriaSubAba: "termos",    // "termos" | "numeracao" | "historia" | "estilos" | "dojokun" | "kata"
     teoriaBusca: "",
@@ -45,255 +42,6 @@
     instrutorPassoIdx: 0,
     instrutorModoPostura: "correto"
   };
-
-  /* ========================================================================
-     0. Identificação de Graduação e Restrição de Acesso por Faixa
-     ======================================================================== */
-  function carregarGraduacaoSalva() {
-    try {
-      var salvo = localStorage.getItem(STORAGE_GRADUACAO);
-      if (salvo && DATA.GRADUACOES && DATA.GRADUACOES.some(function (g) { return g.id === salvo; })) {
-        return salvo;
-      }
-    } catch (e) { /* noop */ }
-    return null;
-  }
-
-  function salvarGraduacao(id) {
-    try {
-      localStorage.setItem(STORAGE_GRADUACAO, id);
-    } catch (e) { /* noop */ }
-  }
-
-  function obterGraduacaoPorId(id) {
-    if (!DATA.GRADUACOES) return null;
-    return DATA.GRADUACOES.find(function (g) { return g.id === id; }) || null;
-  }
-
-  function obterGraduacaoAtual() {
-    return obterGraduacaoPorId(state.graduacaoId);
-  }
-
-  function obterNivelAcesso() {
-    var grad = obterGraduacaoAtual();
-    return grad ? grad.grupoNivel : 0;
-  }
-
-  function tecnicaPermitida(t) {
-    var nivel = obterNivelAcesso();
-    if (!nivel || !t) return false;
-    if (nivel >= 3) return true;
-    var req = typeof DATA.obterNivelTecnica === "function" ? DATA.obterNivelTecnica(t) : 1;
-    return req <= nivel;
-  }
-
-  function kataPermitido(k) {
-    var nivel = obterNivelAcesso();
-    if (!nivel || !k) return false;
-    if (nivel >= 3) return true;
-    var req = typeof DATA.obterNivelKata === "function" ? DATA.obterNivelKata(k) : 1;
-    return req <= nivel;
-  }
-
-  function obterTecnicasPermitidas() {
-    return DATA.TECNICAS.filter(tecnicaPermitida);
-  }
-
-  function obterKatasPermitidos() {
-    return DATA.KATAS.filter(kataPermitido);
-  }
-
-  window.DOJO_ACESSO = {
-    obterGraduacaoAtual: obterGraduacaoAtual,
-    obterNivelAcesso: obterNivelAcesso,
-    tecnicaPermitida: tecnicaPermitida,
-    kataPermitido: kataPermitido,
-    obterTecnicasPermitidas: obterTecnicasPermitidas,
-    obterKatasPermitidos: obterKatasPermitidos
-  };
-
-  function atualizarBadgeGraduacaoHeader() {
-    var btn = document.getElementById("btn-trocar-graduacao");
-    var dot = document.getElementById("header-faixa-dot");
-    var nome = document.getElementById("header-faixa-nome");
-    var btnInstrutor = document.getElementById("btn-abrir-instrutor-top");
-    var grad = obterGraduacaoAtual();
-
-    if (btn) {
-      btn.hidden = !grad || state.portalAberto;
-    }
-    if (btnInstrutor) {
-      btnInstrutor.hidden = !grad || state.portalAberto;
-    }
-    if (grad && dot && nome) {
-      dot.style.background = grad.cor;
-      dot.style.borderColor = grad.borda;
-      nome.textContent = grad.nome;
-    }
-  }
-
-  function renderPortalGraduacao() {
-    var listaEl = document.getElementById("portal-grupos-lista");
-    var resumoEl = document.getElementById("portal-selecao-resumo");
-    var btnConfirmar = document.getElementById("btn-portal-confirmar");
-    var btnCancelar = document.getElementById("btn-portal-cancelar");
-    if (!listaEl || !DATA.GRUPOS_GRADUACAO || !DATA.GRADUACOES) return;
-
-    var escolhidaId = state.graduacaoRascunhoId || state.graduacaoId;
-    var escolhida = obterGraduacaoPorId(escolhidaId);
-
-    listaEl.innerHTML = DATA.GRUPOS_GRADUACAO.map(function (grp) {
-      var faixas = DATA.GRADUACOES.filter(function (f) { return f.grupoNivel === grp.nivel; });
-      var qtdTec = DATA.TECNICAS.filter(function (t) {
-        return grp.nivel >= 3 || DATA.obterNivelTecnica(t) <= grp.nivel;
-      }).length;
-      var qtdKatas = DATA.KATAS.filter(function (k) {
-        return grp.nivel >= 3 || DATA.obterNivelKata(k) <= grp.nivel;
-      }).length;
-
-      return (
-        '<section class="portal-grupo-card portal-grupo-' + grp.nivel + '">' +
-        '  <div class="portal-grupo-topo">' +
-        "    <div>" +
-        '      <span class="rotulo-pequeno" style="color:var(--ouro-texto);">' + grp.subtitulo + "</span>" +
-        "      <h2>" + grp.titulo + "</h2>" +
-        "    </div>" +
-        '    <span class="portal-grupo-cota tabular">' + qtdTec + " técnicas · " + qtdKatas + " katas</span>" +
-        "  </div>" +
-        '  <p class="portal-grupo-desc">' + grp.descricao + "</p>" +
-        '  <div class="portal-faixas-grid">' +
-        faixas.map(function (f) {
-          var sel = escolhidaId === f.id ? " is-selected" : "";
-          return (
-            '<button type="button" class="portal-faixa-btn' + sel + '" data-portal-faixa="' + f.id + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
-            '  <span class="portal-obi-barra" style="background:' + f.cor + ";border-color:" + f.borda + ';" aria-hidden="true">' +
-            (f.temOuro ? '<span class="portal-obi-ouro"></span>' : "") +
-            "  </span>" +
-            '  <span class="portal-faixa-info">' +
-            "    <strong>" + f.nome + "</strong>" +
-            "    <small>" + f.kyuDan + "</small>" +
-            "  </span>" +
-            '  <span class="portal-faixa-check" aria-hidden="true">' + (sel ? "✓" : "Selecionar") + "</span>" +
-            "</button>"
-          );
-        }).join("") +
-        "  </div>" +
-        "</section>"
-      );
-    }).join("");
-
-    listaEl.querySelectorAll("[data-portal-faixa]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.graduacaoRascunhoId = btn.getAttribute("data-portal-faixa");
-        renderPortalGraduacao();
-      });
-    });
-
-    if (resumoEl) {
-      if (escolhida) {
-        var nTec = DATA.TECNICAS.filter(function (t) {
-          return escolhida.grupoNivel >= 3 || DATA.obterNivelTecnica(t) <= escolhida.grupoNivel;
-        }).length;
-        var nKatas = DATA.KATAS.filter(function (k) {
-          return escolhida.grupoNivel >= 3 || DATA.obterNivelKata(k) <= escolhida.grupoNivel;
-        }).length;
-        resumoEl.innerHTML =
-          '<span class="portal-resumo-dot" style="background:' + escolhida.cor + ";border-color:" + escolhida.borda + ';"></span>' +
-          "<span>Selecionado: <strong>" + escolhida.nome + " (" + escolhida.kyuDan + ")</strong> — " +
-          (escolhida.grupoNivel >= 3
-            ? "Acesso completo a todas as " + nTec + " técnicas e " + nKatas + " katas, sem restrições."
-            : "Acesso liberado para " + nTec + " técnicas e " + nKatas + " katas deste grau.") +
-          "</span>";
-      } else {
-        resumoEl.textContent = "Selecione uma graduação acima para continuar.";
-      }
-    }
-
-    if (btnConfirmar) {
-      btnConfirmar.disabled = !escolhida;
-    }
-    if (btnCancelar) {
-      btnCancelar.hidden = !state.graduacaoId;
-    }
-  }
-
-  function abrirPortalGraduacao(permitirCancelar) {
-    var portal = document.getElementById("portal-graduacao");
-    var main = document.getElementById("app-main");
-    var bottomNav = document.querySelector(".bottom-nav");
-    if (!portal) return;
-
-    state.portalAberto = true;
-    state.graduacaoRascunhoId = permitirCancelar ? state.graduacaoId : null;
-    portal.hidden = false;
-    if (main) main.hidden = true;
-    if (bottomNav) bottomNav.hidden = true;
-    document.body.classList.add("modo-portal");
-    atualizarBadgeGraduacaoHeader();
-    renderPortalGraduacao();
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  function confirmarGraduacao(id) {
-    var grad = obterGraduacaoPorId(id);
-    if (!grad) return;
-
-    state.graduacaoId = grad.id;
-    state.graduacaoRascunhoId = grad.id;
-    state.portalAberto = false;
-    salvarGraduacao(grad.id);
-
-    state.grupoFiltro = "todas";
-    state.buscaTexto = "";
-    var buscaInput = document.getElementById("tecnicas-busca");
-    if (buscaInput) buscaInput.value = "";
-    state.kataNivelFiltro = "todos";
-    state.historicoAbas = [];
-
-    var permitidas = obterTecnicasPermitidas();
-    if (permitidas.length) state.tecnicaAtivaId = permitidas[0].id;
-    var katasPermitidos = obterKatasPermitidos();
-    if (katasPermitidos.length) state.kataAtivoId = katasPermitidos[0].id;
-
-    var portal = document.getElementById("portal-graduacao");
-    var main = document.getElementById("app-main");
-    var bottomNav = document.querySelector(".bottom-nav");
-    if (portal) portal.hidden = true;
-    if (main) main.hidden = false;
-    if (bottomNav) bottomNav.hidden = false;
-    document.body.classList.remove("modo-portal");
-
-    atualizarBadgeGraduacaoHeader();
-    atualizarFiltrosTecnicasUI();
-    atualizarFiltrosKatasUI();
-    renderInicio();
-    renderTecnicas();
-    renderKatas();
-    renderTeoria();
-    if (typeof atualizarPicoPorGraduacao === "function") {
-      atualizarPicoPorGraduacao();
-    }
-    if (window.DOJO_QUIZ && typeof window.DOJO_QUIZ.reiniciarQuiz === "function") {
-      window.DOJO_QUIZ.reiniciarQuiz();
-    }
-
-    irParaAba("tecnicas", { semHistorico: true });
-  }
-
-  function fecharPortalSemAlterar() {
-    if (!state.graduacaoId) return;
-    var portal = document.getElementById("portal-graduacao");
-    var main = document.getElementById("app-main");
-    var bottomNav = document.querySelector(".bottom-nav");
-    state.portalAberto = false;
-    if (portal) portal.hidden = true;
-    if (main) main.hidden = false;
-    if (bottomNav) bottomNav.hidden = false;
-    document.body.classList.remove("modo-portal");
-    atualizarBadgeGraduacaoHeader();
-  }
-
-  var atualizarPicoPorGraduacao = null;
 
   /* ========================================================================
      1. Estado de Ligação & Service Worker
@@ -309,7 +57,7 @@
 
   var CHAVE_PWA_INSTALADO = "cd_arsenio_pwa_instalado";
   var URL_PRODUCAO = "https://cdarsenio.vercel.app";
-  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v37";
+  var VERSAO_APP_LOCAL = "cd-arsenio-shell-v39";
   var promptInstalacao = null;
   var swReg = null;
   var atualizacaoDisponivel = false;
@@ -704,7 +452,125 @@
       });
     }
 
+    ["btn-pacote-offline", "btn-pacote-offline-modal"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", descarregarPacoteOffline);
+    });
+
+    atualizarEstadoPacoteOffline();
     atualizarBotoesInstalar();
+  }
+
+  var CACHE_FOTOS_NOME = "cd-arsenio-fotos-v1";
+  var baixandoPacoteOffline = false;
+
+  function obterUrlsIlustracoes() {
+    var mapa = Object.create(null);
+    DATA.TECNICAS.forEach(function (t) {
+      if (t.ilustracaoUrl) mapa[t.ilustracaoUrl] = true;
+    });
+    return Object.keys(mapa);
+  }
+
+  function atualizarUIEstadoOffline(textoBtn, textoModal, concluido, desativar) {
+    ["btn-pacote-offline", "btn-pacote-offline-modal"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.textContent = textoBtn;
+      btn.disabled = Boolean(desativar);
+      btn.classList.toggle("is-pronto", Boolean(concluido));
+    });
+    var st = document.getElementById("offline-pacote-status");
+    if (st && textoModal) st.textContent = textoModal;
+  }
+
+  function atualizarEstadoPacoteOffline() {
+    var urls = obterUrlsIlustracoes();
+    if (!("caches" in window)) {
+      atualizarUIEstadoOffline("Offline indisponível", "Cache do navegador indisponível neste modo.", false, true);
+      return Promise.resolve(0);
+    }
+    return window.caches.open(CACHE_FOTOS_NOME).then(function (cache) {
+      return Promise.all(urls.map(function (u) { return cache.match(u); })).then(function (matches) {
+        var emCache = matches.filter(Boolean).length;
+        var total = urls.length;
+        if (emCache >= total && total > 0) {
+          atualizarUIEstadoOffline(
+            "✓ Offline pronto (" + emCache + "/" + total + ")",
+            "Todas as " + total + " ilustrações estão guardadas para uso sem internet.",
+            true,
+            false
+          );
+        } else {
+          atualizarUIEstadoOffline(
+            "↓ Guardar Offline (" + emCache + "/" + total + ")",
+            emCache + " de " + total + " ilustrações guardadas neste dispositivo.",
+            false,
+            false
+          );
+        }
+        return emCache;
+      });
+    }).catch(function () { return 0; });
+  }
+
+  function descarregarPacoteOffline() {
+    if (baixandoPacoteOffline) return;
+    if (!navigator.onLine) {
+      atualizarUIEstadoOffline("Sem internet", "Ligue-se à internet para descarregar as ilustrações.", false, false);
+      setTimeout(atualizarEstadoPacoteOffline, 2600);
+      return;
+    }
+    if (!("caches" in window)) return;
+
+    baixandoPacoteOffline = true;
+    var urls = obterUrlsIlustracoes();
+    var total = urls.length;
+
+    window.caches.open(CACHE_FOTOS_NOME).then(function (cache) {
+      var concluidas = 0;
+      var fila = urls.slice();
+
+      function processarProxima() {
+        if (!fila.length) return Promise.resolve();
+        var url = fila.shift();
+        return cache.match(url).then(function (cached) {
+          if (cached) {
+            concluidas++;
+            atualizarUIEstadoOffline(
+              "A preparar " + concluidas + "/" + total + "...",
+              "A verificar e guardar ilustrações (" + concluidas + " de " + total + ")...",
+              false,
+              true
+            );
+            return processarProxima();
+          }
+          return fetch(url).then(function (res) {
+            if (res && res.ok) return cache.put(url, res);
+            return null;
+          }).catch(function () { return null; }).then(function () {
+            concluidas++;
+            atualizarUIEstadoOffline(
+              "A guardar " + concluidas + "/" + total + "...",
+              "A descarregar para o Dojo: " + concluidas + " de " + total + " ilustrações...",
+              false,
+              true
+            );
+            return processarProxima();
+          });
+        });
+      }
+
+      var workers = [];
+      for (var i = 0; i < 6; i++) workers.push(processarProxima());
+      return Promise.all(workers);
+    }).then(function () {
+      baixandoPacoteOffline = false;
+      return atualizarEstadoPacoteOffline();
+    }).catch(function () {
+      baixandoPacoteOffline = false;
+      atualizarEstadoPacoteOffline();
+    });
   }
 
   function registrarServiceWorker() {
@@ -784,8 +650,129 @@
     });
   }
 
+  var navegandoViaHash = false;
+
+  function gerarHashEstadoAtual() {
+    if (state.abaAtiva === "tecnicas") {
+      return "#tecnicas/" + encodeURIComponent(state.tecnicaAtivaId);
+    }
+    if (state.abaAtiva === "katas") {
+      return "#katas/" + encodeURIComponent(state.kataAtivoId);
+    }
+    if (state.abaAtiva === "teoria") {
+      return "#teoria/" + encodeURIComponent(state.teoriaSubAba || "termos");
+    }
+    if (state.abaAtiva === "treino") {
+      return "#treino";
+    }
+    return "#inicio";
+  }
+
+  function sincronizarHashUrl(substituir) {
+    if (navegandoViaHash || !window.history || typeof window.location === "undefined") return;
+    var novoHash = gerarHashEstadoAtual();
+    if (window.location.hash === novoHash) return;
+    if (!window.location.hash && novoHash === "#inicio" && substituir) return;
+    try {
+      if (substituir && window.history.replaceState) {
+        window.history.replaceState(null, "", novoHash);
+      } else {
+        window.location.hash = novoHash;
+      }
+    } catch (e) { /* noop */ }
+  }
+
+  function partilharOuCopiarLink(titulo, hashAlvo, btn) {
+    var base = window.location.href.split("#")[0];
+    var urlCompleta = base + hashAlvo;
+    var textoOriginal = btn ? btn.textContent : "";
+
+    var confirmarCopia = function () {
+      if (!btn) return;
+      btn.textContent = "✓ Link copiado!";
+      setTimeout(function () {
+        btn.textContent = textoOriginal || "🔗 Partilhar";
+      }, 2000);
+    };
+
+    if (navigator.share) {
+      navigator.share({ title: titulo + " · C.D. Arsénio Shotokan", url: urlCompleta })
+        .catch(function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(urlCompleta).then(confirmarCopia).catch(function () { /* noop */ });
+          }
+        });
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(urlCompleta).then(confirmarCopia).catch(function () { /* noop */ });
+    } else {
+      window.prompt("Copie o link direto:", urlCompleta);
+    }
+  }
+
+  function aplicarHashUrl() {
+    var raw = (window.location.hash || "").replace(/^#/, "").trim();
+    if (!raw) return false;
+
+    var aba = "inicio";
+    var param = "";
+
+    if (raw.indexOf("=") !== -1) {
+      var kv = raw.split("=");
+      var chave = kv[0].toLowerCase();
+      var val = decodeURIComponent(kv.slice(1).join("="));
+      if (chave === "tecnica" || chave === "tecnicas") { aba = "tecnicas"; param = val; }
+      else if (chave === "kata" || chave === "katas") { aba = "katas"; param = val; }
+      else if (chave === "teoria") { aba = "teoria"; param = val; }
+      else if (chave === "aba") { aba = val; }
+    } else {
+      var partes = raw.split("/");
+      aba = partes[0].toLowerCase();
+      param = partes[1] ? decodeURIComponent(partes[1]) : "";
+    }
+
+    if (aba === "tecnica") aba = "tecnicas";
+    if (aba === "kata") aba = "katas";
+    if (!NOMES_ABAS[aba]) return false;
+
+    navegandoViaHash = true;
+    try {
+      if (aba === "tecnicas" && param) {
+        var tec = DATA.TECNICAS.find(function (t) { return t.id === param; });
+        if (tec) {
+          state.tecnicaAtivaId = tec.id;
+          state.grupoFiltro = "todas";
+          atualizarFiltrosTecnicasUI();
+          renderTecnicas();
+        }
+      } else if (aba === "katas" && param) {
+        var kata = DATA.KATAS.find(function (k) { return k.id === param; });
+        if (kata) {
+          state.kataAtivoId = kata.id;
+          state.kataNivelFiltro = "todos";
+          state.kataPassoIdx = 0;
+          state.kataVideoIdx = 0;
+          atualizarFiltrosKatasUI();
+          renderKatas();
+        }
+      } else if (aba === "teoria" && param) {
+        if (["termos", "numeracao", "historia", "estilos", "dojokun", "kata"].indexOf(param) !== -1) {
+          state.teoriaSubAba = param;
+          renderTeoria();
+        }
+      }
+      irParaAba(aba, { semHistorico: true, semHash: true });
+    } finally {
+      navegandoViaHash = false;
+    }
+    return true;
+  }
+
   function irParaAba(aba, opcoes) {
     var semHistorico = opcoes && opcoes.semHistorico;
+    var semHash = opcoes && opcoes.semHash;
     if (!semHistorico && state.abaAtiva && state.abaAtiva !== aba) {
       state.historicoAbas.push(state.abaAtiva);
       if (state.historicoAbas.length > 15) state.historicoAbas.shift();
@@ -808,6 +795,7 @@
     });
 
     atualizarBotaoVoltar();
+    if (!semHash) sincronizarHashUrl(false);
     window.scrollTo({ top: 0, behavior: "instant" });
     if (aba === "inicio") {
       window.dispatchEvent(new Event("resize"));
@@ -825,16 +813,13 @@
      3. Aba Início — Grupos, Destaque & Movimento-Assinatura (Scroll Lente)
      ======================================================================== */
   function renderInicio() {
-    var tecPermitidas = obterTecnicasPermitidas();
-    var katasPermitidos = obterKatasPermitidos();
-    var nivelUsuario = obterNivelAcesso();
+    var tecPermitidas = DATA.TECNICAS;
+    var katasPermitidos = DATA.KATAS;
 
     var mGrupos = document.getElementById("inicio-metrica-grupos");
     var mTec = document.getElementById("inicio-metrica-tecnicas");
     var mKatas = document.getElementById("inicio-metrica-katas");
-    var gruposAtivos = DATA.GRUPOS_TECNICOS.filter(function (g) {
-      return tecPermitidas.some(function (t) { return t.grupo === g.id; });
-    });
+    var gruposAtivos = DATA.GRUPOS_TECNICOS;
     if (mGrupos) {
       mGrupos.setAttribute("data-fx-fim", String(gruposAtivos.length));
       mGrupos.textContent = String(gruposAtivos.length);
@@ -870,7 +855,7 @@
       grid.querySelectorAll("[data-ir-grupo]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           state.grupoFiltro = btn.getAttribute("data-ir-grupo");
-          var primeira = obterTecnicasPermitidas().find(function (t) { return t.grupo === state.grupoFiltro; });
+          var primeira = DATA.TECNICAS.find(function (t) { return t.grupo === state.grupoFiltro; });
           if (primeira) state.tecnicaAtivaId = primeira.id;
           atualizarFiltrosTecnicasUI();
           renderTecnicas();
@@ -882,9 +867,9 @@
     // Técnica em Destaque
     var destaque = document.getElementById("inicio-tecnica-destaque");
     if (destaque) {
-      var t = tecPermitidas[0] || DATA.TECNICAS[0]; // Kiba-dachi como destaque inicial
+      var t = DATA.TECNICAS[0]; // Kiba-dachi como destaque inicial
       var midiaDestaque = t.ilustracaoUrl
-        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="destaque-ilustracao-img">'
+        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="destaque-ilustracao-img" decoding="async">'
         : t.svgCorreto;
       destaque.innerHTML =
         "<div>" +
@@ -895,23 +880,6 @@
         "</div>" +
         '<div class="destaque-svg-wrap">' + midiaDestaque + "</div>";
     }
-
-    // Atualiza bloqueio visual nos cartões do trilho de Katas
-    document.querySelectorAll("[data-nav-kata-nivel]").forEach(function (btn) {
-      var nv = btn.getAttribute("data-nav-kata-nivel");
-      var bloqueado = nv === "superiores" && nivelUsuario > 0 && nivelUsuario < 3;
-      btn.disabled = bloqueado;
-      btn.classList.toggle("is-bloqueado", bloqueado);
-      if (bloqueado) {
-        btn.textContent = "🔒 Disponível a partir de Vermelho / Castanho / Dan";
-      } else if (nv === "iniciacao") {
-        btn.textContent = "Abrir Taikyokus →";
-      } else if (nv === "formacao") {
-        btn.textContent = nivelUsuario === 1 ? "Abrir Heians (1 e 2) →" : nivelUsuario === 2 ? "Abrir Heians (1 a 4) →" : "Abrir Heians →";
-      } else if (nv === "superiores") {
-        btn.textContent = "Abrir Superiores →";
-      }
-    });
   }
 
   function iniciarMovimentoAssinaturaScroll() {
@@ -925,10 +893,8 @@
 
     var STORAGE_PICO = "cd_arsenio_pico_ultimo_v1";
     function obterPoolPico() {
-      var permitidas = obterTecnicasPermitidas();
-      var base = permitidas.length ? permitidas : DATA.TECNICAS;
-      var comIlustracao = base.filter(function (t) { return Boolean(t.ilustracaoUrl); });
-      return comIlustracao.length ? comIlustracao : base;
+      var comIlustracao = DATA.TECNICAS.filter(function (t) { return Boolean(t.ilustracaoUrl); });
+      return comIlustracao.length ? comIlustracao : DATA.TECNICAS;
     }
 
     var ultimoId = "";
@@ -954,15 +920,19 @@
       } catch (e) { /* noop */ }
 
       if (t.ilustracaoUrl) {
+        var erroResumo = (t.guiaAlinhamento && t.guiaAlinhamento.erroNota) || (t.errosEvitar && t.errosEvitar[0]) || "";
+        var corrResumo = (t.guiaAlinhamento && t.guiaAlinhamento.corretoNota) || (t.pontosChave && t.pontosChave[0]) || "";
         camadaErro.innerHTML =
           '<div class="lente-ilustracao-erro-wrap">' +
           '  <img src="' + t.ilustracaoUrl + '" alt="Referência para corrigir erro comum em ' + t.nome + '" class="lente-ilustracao-img lente-ilustracao-erro">' +
           '  <span class="lente-selo-erro">✕ Erro Comum</span>' +
+          (erroResumo ? '  <span class="lente-dica-flutuante is-erro">' + erroResumo + "</span>" : "") +
           "</div>";
         camadaCorreta.innerHTML =
           '<div class="lente-ilustracao-correta-wrap">' +
           '  <img src="' + t.ilustracaoUrl + '" alt="Postura correta de ' + t.nome + '" class="lente-ilustracao-img">' +
           '  <span class="lente-selo-correto">✓ Postura Correta</span>' +
+          (corrResumo ? '  <span class="lente-dica-flutuante is-correta">' + corrResumo + "</span>" : "") +
           "</div>";
       } else {
         camadaErro.innerHTML = t.svgErro;
@@ -993,12 +963,6 @@
     }
 
     aplicarTecnicaPico(tecnicaAtual);
-
-    atualizarPicoPorGraduacao = function () {
-      if (!tecnicaPermitida(tecnicaAtual)) {
-        aplicarTecnicaPico(escolherTecnicaDiferente(""));
-      }
-    };
 
     var btnTrocar = document.getElementById("btn-pico-trocar");
     if (btnTrocar) {
@@ -1042,8 +1006,10 @@
 
   function obterTecnicasFiltradas() {
     var termo = state.buscaTexto.trim().toLowerCase();
-    return obterTecnicasPermitidas().filter(function (t) {
-      var bateGrupo = state.grupoFiltro === "todas" || t.grupo === state.grupoFiltro;
+    return DATA.TECNICAS.filter(function (t) {
+      var bateGrupo =
+        state.grupoFiltro === "todas" ||
+        (state.grupoFiltro === "sem-ilustracao" ? !t.ilustracaoUrl : t.grupo === state.grupoFiltro);
       if (!bateGrupo) return false;
       if (!termo) return true;
       var texto = (t.nome + " " + t.traducao + " " + t.execucao + " " + t.grupoLabel + " " + (t.katas || "")).toLowerCase();
@@ -1051,44 +1017,22 @@
     });
   }
 
-  function renderBannerFaixa(elId, tipo) {
-    var banner = document.getElementById(elId);
-    if (!banner) return;
-    var grad = obterGraduacaoAtual();
-    if (!grad) {
-      banner.hidden = true;
-      return;
-    }
-    var qtd = tipo === "katas" ? obterKatasPermitidos().length : obterTecnicasPermitidas().length;
-    var total = tipo === "katas" ? DATA.KATAS.length : DATA.TECNICAS.length;
-    var labelTipo = tipo === "katas" ? "katas" : "técnicas";
-    var textoAcesso = grad.grupoNivel >= 3
-      ? "Acesso total liberado (" + qtd + " / " + total + " " + labelTipo + ")."
-      : "Acesso do seu grau: " + qtd + " de " + total + " " + labelTipo + " disponíveis.";
-
-    banner.hidden = false;
-    banner.innerHTML =
-      '<div class="faixa-banner-info">' +
-      '  <span class="faixa-dot" style="background:' + grad.cor + ";border-color:" + grad.borda + ';" aria-hidden="true"></span>' +
-      "  <div>" +
-      "    <strong>" + grad.nome + " (" + grad.kyuDan + ")</strong> · <span>" + grad.grupoTitulo + "</span>" +
-      "    <div class=\"faixa-banner-sub\">" + textoAcesso + "</div>" +
-      "  </div>" +
-      "</div>" +
-      '<button type="button" class="btn-secundario btn-banner-trocar" data-abrir-portal>Trocar Faixa</button>';
-  }
-
   function renderTecnicas() {
     var grid = document.getElementById("tecnicas-grid");
     if (!grid) return;
 
-    renderBannerFaixa("tecnicas-faixa-banner", "tecnicas");
-
     var filtradas = obterTecnicasFiltradas();
+    var resumoContEl = document.getElementById("tecnicas-resumo-contagem");
+    if (resumoContEl) {
+      var qtdIlust = filtradas.filter(function (t) { return Boolean(t.ilustracaoUrl); }).length;
+      resumoContEl.textContent =
+        filtradas.length + " técnicas exibidas · " + qtdIlust + " com ilustração anatómica · " +
+        (filtradas.length - qtdIlust) + " em diagrama SVG";
+    }
 
     if (!filtradas.length) {
       grid.innerHTML =
-        '<div class="painel-card" style="grid-column:1/-1;"><p>Nenhuma técnica disponível no seu grau para “' +
+        '<div class="painel-card" style="grid-column:1/-1;"><p>Nenhuma técnica encontrada para “' +
         state.buscaTexto +
         '”. Tente outro termo ou limpe os filtros.</p></div>';
       return;
@@ -1101,7 +1045,7 @@
     grid.innerHTML = filtradas.map(function (t) {
       var sel = t.id === state.tecnicaAtivaId ? " is-selected" : "";
       var thumbHtml = t.ilustracaoUrl
-        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="tecnica-card-img">'
+        ? '<img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="tecnica-card-img" loading="lazy" decoding="async">'
         : t.svgCorreto;
       return (
         '<button type="button" class="tecnica-card' + sel + '" data-tecnica-id="' + t.id + '">' +
@@ -1119,6 +1063,7 @@
       btn.addEventListener("click", function () {
         state.tecnicaAtivaId = btn.getAttribute("data-tecnica-id");
         renderTecnicas();
+        if (state.abaAtiva === "tecnicas") sincronizarHashUrl(false);
         if (window.innerWidth <= 900) {
           document.getElementById("tecnica-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -1132,8 +1077,7 @@
     var painel = document.getElementById("tecnica-detalhe");
     if (!painel) return;
     var filtradas = obterTecnicasFiltradas();
-    var permitidas = obterTecnicasPermitidas();
-    var listaNav = filtradas.length ? filtradas : (permitidas.length ? permitidas : DATA.TECNICAS);
+    var listaNav = filtradas.length ? filtradas : DATA.TECNICAS;
     var idxAtual = listaNav.findIndex(function (item) { return item.id === state.tecnicaAtivaId; });
     if (idxAtual < 0) idxAtual = 0;
     var t = listaNav[idxAtual];
@@ -1154,9 +1098,35 @@
         "  </div>" +
         "</div>";
     } else if (t.ilustracaoUrl) {
+      var mostrarCorretoIlust = state.lenteProgresso >= 50;
+      var pctLenteIlust = state.lenteProgresso;
+      var notaLenteIlust = pctLenteIlust >= 55 ? t.guiaAlinhamento.corretoNota : t.guiaAlinhamento.erroNota;
+      var erroNotaCurta = t.guiaAlinhamento.erroNota || (t.errosEvitar && t.errosEvitar[0]) || "";
+
       midiaHtml =
-        '<div class="midia-palco">' +
-        '  <img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="foto-real-img">' +
+        '<div class="segmento-tabs" role="group" aria-label="Alternar Postura">' +
+        '  <button type="button" class="seg-btn ' + (mostrarCorretoIlust ? "is-active" : "") + '" data-postura="correto">Postura Correta</button>' +
+        '  <button type="button" class="seg-btn is-erro ' + (!mostrarCorretoIlust ? "is-active" : "") + '" data-postura="erro">Erro Comum</button>' +
+        "</div>" +
+        '<div class="midia-palco detalhe-lente-palco">' +
+        '  <div class="lente-ilustracao-erro-wrap detalhe-lente-erro-camada">' +
+        '    <img src="' + t.ilustracaoUrl + '" alt="Referência de erro comum em ' + t.nome + '" class="foto-real-img lente-ilustracao-erro" decoding="async">' +
+        '    <span class="lente-selo-erro">✕ Erro Comum</span>' +
+        (erroNotaCurta ? '    <span class="lente-dica-flutuante is-erro">' + erroNotaCurta + "</span>" : "") +
+        "  </div>" +
+        '  <div class="lente-ilustracao-correta-wrap detalhe-lente-correta-camada" id="detalhe-lente-correta-wrap" style="clip-path:inset(0 ' + (100 - pctLenteIlust) + '% 0 0);">' +
+        '    <img src="' + t.ilustracaoUrl + '" alt="Ilustração anatómica de ' + t.nome + '" class="foto-real-img" decoding="async">' +
+        '    <span class="lente-selo-correto">✓ Postura Correta</span>' +
+        "  </div>" +
+        '  <div class="lente-feixe-barra" id="detalhe-lente-feixe" style="left:' + pctLenteIlust + '%;" aria-hidden="true"></div>' +
+        "</div>" +
+        '<div class="lente-controle-box">' +
+        '  <div class="lente-controle-topo">' +
+        "    <span>Lente do Sensei: " + t.guiaAlinhamento.titulo + "</span>" +
+        '    <span class="rotulo-pequeno" style="color:var(--ouro-texto);">' + t.guiaAlinhamento.anguloTexto + "</span>" +
+        "  </div>" +
+        '  <input type="range" min="0" max="100" value="' + pctLenteIlust + '" class="lente-slider" id="slider-lente-tecnica" aria-label="Deslizar entre Erro Comum e Postura Correta">' +
+        '  <p class="lente-nota" id="lente-nota-tecnica">' + notaLenteIlust + "</p>" +
         "</div>";
     } else {
       // Modo SVG com Lente de Alinhamento do Sensei (sobreposição proporcional entre Erro e Correto)
@@ -1191,7 +1161,10 @@
       "    <h2>" + t.nome + "</h2>" +
       "    <p style='margin:0;color:var(--tinta-suave);font-size:14px;'>" + t.traducao + "</p>" +
       "  </div>" +
-      '  <span class="detalhe-kanji">' + t.kanji + "</span>" +
+      '  <div class="detalhe-topo-direita">' +
+      '    <span class="detalhe-kanji">' + t.kanji + "</span>" +
+      '    <button type="button" class="btn-partilhar-link" id="btn-partilhar-tecnica" title="Copiar ou partilhar link direto">🔗 Partilhar</button>' +
+      "  </div>" +
       "</div>" +
       '<div class="segmento-tabs" role="group" aria-label="Modo de visualização">' +
       '  <button type="button" class="seg-btn ' + (state.tecnicaModoMidia === "svg" ? "is-active" : "") + '" data-midia="svg">' + (t.ilustracaoUrl ? "Ilustração Anatómica" : "Ilustração SVG") + "</button>" +
@@ -1236,7 +1209,22 @@
       slider.addEventListener("input", function () {
         state.lenteProgresso = parseInt(slider.value, 10);
         state.tecnicaModoPostura = state.lenteProgresso >= 50 ? "correto" : "erro";
-        renderDetalheTecnica();
+        var wrapCorreta = document.getElementById("detalhe-lente-correta-wrap");
+        var feixeDetalhe = document.getElementById("detalhe-lente-feixe");
+        var notaEl = document.getElementById("lente-nota-tecnica");
+        if (wrapCorreta && feixeDetalhe) {
+          wrapCorreta.style.clipPath = "inset(0 " + (100 - state.lenteProgresso) + "% 0 0)";
+          feixeDetalhe.style.left = state.lenteProgresso + "%";
+          if (notaEl) {
+            notaEl.textContent = state.lenteProgresso >= 55 ? t.guiaAlinhamento.corretoNota : t.guiaAlinhamento.erroNota;
+          }
+          painel.querySelectorAll("[data-postura]").forEach(function (b) {
+            var p = b.getAttribute("data-postura");
+            b.classList.toggle("is-active", (p === "correto" && state.lenteProgresso >= 50) || (p === "erro" && state.lenteProgresso < 50));
+          });
+        } else {
+          renderDetalheTecnica();
+        }
       });
     }
 
@@ -1248,6 +1236,13 @@
       });
     }
 
+    var btnPartilharTec = document.getElementById("btn-partilhar-tecnica");
+    if (btnPartilharTec) {
+      btnPartilharTec.addEventListener("click", function () {
+        partilharOuCopiarLink(t.nome, "#tecnicas/" + encodeURIComponent(t.id), btnPartilharTec);
+      });
+    }
+
     var btnTecAnt = document.getElementById("btn-tec-ant");
     var btnTecProx = document.getElementById("btn-tec-prox");
     if (btnTecAnt) {
@@ -1255,6 +1250,7 @@
         if (idxAtual > 0) {
           state.tecnicaAtivaId = listaNav[idxAtual - 1].id;
           renderTecnicas();
+          if (state.abaAtiva === "tecnicas") sincronizarHashUrl(false);
         }
       });
     }
@@ -1263,6 +1259,7 @@
         if (idxAtual < listaNav.length - 1) {
           state.tecnicaAtivaId = listaNav[idxAtual + 1].id;
           renderTecnicas();
+          if (state.abaAtiva === "tecnicas") sincronizarHashUrl(false);
         }
       });
     }
@@ -1272,22 +1269,21 @@
      5. Aba Katas (Taikyoku 1–5, Heian 1–5, Superiores)
      ======================================================================== */
   function atualizarFiltrosKatasUI() {
-    var katasPermitidos = obterKatasPermitidos();
-    var qtdIni = katasPermitidos.filter(function (k) { return k.nivel === "iniciacao"; }).length;
-    var qtdForm = katasPermitidos.filter(function (k) { return k.nivel === "formacao"; }).length;
-    var qtdSup = katasPermitidos.filter(function (k) { return k.nivel === "superiores"; }).length;
+    var qtdIni = DATA.KATAS.filter(function (k) { return k.nivel === "iniciacao"; }).length;
+    var qtdForm = DATA.KATAS.filter(function (k) { return k.nivel === "formacao"; }).length;
+    var qtdSup = DATA.KATAS.filter(function (k) { return k.nivel === "superiores"; }).length;
 
     document.querySelectorAll("#katas-niveis .pill").forEach(function (pill) {
       var nv = pill.getAttribute("data-nivel");
       if (nv === "todos") {
-        pill.textContent = "Todos (" + katasPermitidos.length + ")";
+        pill.textContent = "Todos (" + DATA.KATAS.length + ")";
       } else if (nv === "iniciacao") {
         pill.textContent = "Iniciação · Taikyoku (" + qtdIni + ")";
       } else if (nv === "formacao") {
         pill.textContent = "Formação · Heian (" + qtdForm + ")";
       } else if (nv === "superiores") {
         pill.textContent = "Superiores (" + qtdSup + ")";
-        pill.hidden = qtdSup === 0;
+        pill.hidden = false;
       }
       pill.classList.toggle("is-active", nv === state.kataNivelFiltro);
     });
@@ -1297,7 +1293,6 @@
     var lista = document.getElementById("katas-lista");
     if (!lista) return;
 
-    renderBannerFaixa("katas-faixa-banner", "katas");
     atualizarFiltrosKatasUI();
 
     var niveis = [
@@ -1306,16 +1301,9 @@
       { id: "superiores", titulo: "Superiores · Sentei & Avançados (21 Katas)" }
     ];
 
-    var katasPermitidos = obterKatasPermitidos();
-    var katasVisiveis = katasPermitidos.filter(function (k) {
+    var katasVisiveis = DATA.KATAS.filter(function (k) {
       return state.kataNivelFiltro === "todos" || k.nivel === state.kataNivelFiltro;
     });
-
-    if (!katasVisiveis.length) {
-      state.kataNivelFiltro = "todos";
-      katasVisiveis = katasPermitidos;
-      atualizarFiltrosKatasUI();
-    }
 
     if (!katasVisiveis.some(function (k) { return k.id === state.kataAtivoId; }) && katasVisiveis.length) {
       state.kataAtivoId = katasVisiveis[0].id;
@@ -1345,10 +1333,12 @@
     lista.innerHTML = html;
     lista.querySelectorAll("[data-kata-id]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        pararAutoPlayKata();
         state.kataAtivoId = btn.getAttribute("data-kata-id");
         state.kataPassoIdx = 0;
         state.kataVideoIdx = 0;
         renderKatas();
+        if (state.abaAtiva === "katas") sincronizarHashUrl(false);
         if (window.innerWidth <= 900) {
           document.getElementById("kata-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -1391,11 +1381,168 @@
     return m ? m[1] : null;
   }
 
+  var timerKataAutoPlay = null;
+  var kataAutoPlayDestino = null; // "kata" | "instrutor"
+
+  var CONTAGEM_JAPONESA = [
+    "", "Ichi", "Ni", "San", "Shi", "Go", "Roku", "Shichi", "Hachi", "Ku", "Ju",
+    "Ju-ichi", "Ju-ni", "Ju-san", "Ju-shi", "Ju-go", "Ju-roku", "Ju-shichi", "Ju-hachi", "Ju-ku", "Ni-ju"
+  ];
+
+  function pararAutoPlayKata() {
+    if (timerKataAutoPlay) {
+      clearInterval(timerKataAutoPlay);
+      timerKataAutoPlay = null;
+    }
+    state.kataAutoPlay = false;
+    kataAutoPlayDestino = null;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    }
+  }
+
+  function pronunciarPassoKata(passo) {
+    if (!state.kataContagemVoz || !passo || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var num = passo.numero || 1;
+      var palavraNum = num < CONTAGEM_JAPONESA.length ? CONTAGEM_JAPONESA[num] : String(num);
+      var texto = palavraNum + (passo.kiai ? "! Kiai!" : "");
+      var utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = "pt-PT";
+      utter.rate = state.kataVelocidadeMs <= 1400 ? 1.15 : 0.95;
+      window.speechSynthesis.speak(utter);
+    } catch (e) { /* noop */ }
+  }
+
+  function alternarAutoPlayKata(destino) {
+    if (state.kataAutoPlay) {
+      pararAutoPlayKata();
+      if (destino === "instrutor") renderModoInstrutor();
+      else renderDetalheKata();
+      return;
+    }
+
+    var alvoId = destino === "instrutor" ? state.instrutorId : state.kataAtivoId;
+    var k = DATA.KATAS.find(function (item) { return item.id === alvoId; }) || DATA.KATAS[0];
+    if (!k || !k.passos || !k.passos.length) return;
+
+    if (destino === "instrutor" && state.instrutorPassoIdx >= k.passos.length - 1) {
+      state.instrutorPassoIdx = 0;
+    } else if (destino !== "instrutor" && state.kataPassoIdx >= k.passos.length - 1) {
+      state.kataPassoIdx = 0;
+    }
+
+    state.kataAutoPlay = true;
+    kataAutoPlayDestino = destino;
+    var passoInicial = k.passos[destino === "instrutor" ? state.instrutorPassoIdx : state.kataPassoIdx];
+    pronunciarPassoKata(passoInicial);
+
+    timerKataAutoPlay = setInterval(function () {
+      if (!state.kataAutoPlay) {
+        pararAutoPlayKata();
+        return;
+      }
+      var idxAtual = destino === "instrutor" ? state.instrutorPassoIdx : state.kataPassoIdx;
+      if (idxAtual < k.passos.length - 1) {
+        if (destino === "instrutor") {
+          state.instrutorPassoIdx++;
+          pronunciarPassoKata(k.passos[state.instrutorPassoIdx]);
+          renderModoInstrutor();
+        } else {
+          state.kataPassoIdx++;
+          pronunciarPassoKata(k.passos[state.kataPassoIdx]);
+          renderDetalheKata();
+        }
+      } else {
+        pararAutoPlayKata();
+        if (destino === "instrutor") renderModoInstrutor();
+        else renderDetalheKata();
+      }
+    }, state.kataVelocidadeMs);
+
+    if (destino === "instrutor") renderModoInstrutor();
+    else renderDetalheKata();
+  }
+
+  function construirChipsTecnicasDoPasso(passo) {
+    if (!passo) return "";
+    var textoPasso = ((passo.tecnica || "") + " " + (passo.base || "")).toLowerCase();
+    var encontradas = [];
+    var vistos = Object.create(null);
+
+    for (var i = 0; i < DATA.TECNICAS.length; i++) {
+      var t = DATA.TECNICAS[i];
+      if (vistos[t.id]) continue;
+      var nomeBase = t.nome.split("(")[0].split("/")[0].trim().toLowerCase();
+      if (nomeBase.length < 4) continue;
+      if (textoPasso.indexOf(nomeBase) !== -1) {
+        vistos[t.id] = true;
+        encontradas.push(t);
+        if (encontradas.length >= 3) break;
+      }
+    }
+
+    if (!encontradas.length) return "";
+    return (
+      '<div class="passo-tecnicas-links">' +
+      '  <span class="passo-links-label">Ver técnica:</span>' +
+      encontradas.map(function (tec) {
+        return '<button type="button" class="btn-chip-tecnica" data-abrir-tecnica="' + tec.id + '">' + tec.nome + " →</button>";
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function renderBarraAutoPlayKata(destino) {
+    var ativo = state.kataAutoPlay && kataAutoPlayDestino === destino;
+    var labelVel = state.kataVelocidadeMs === 3200 ? "Lento" : state.kataVelocidadeMs === 1350 ? "Exame" : "Normal";
+    return (
+      '<div class="kata-autoplay-bar">' +
+      '  <button type="button" class="' + (destino === "instrutor" ? "btn-ouro-pequeno" : "btn-primario") + ' btn-autoplay-toggle" data-autoplay-destino="' + destino + '">' +
+      (ativo ? "⏸ Pausar" : "▶ Reproduzir Passos") +
+      "  </button>" +
+      '  <button type="button" class="' + (destino === "instrutor" ? "btn-inst-modo" : "btn-secundario") + ' btn-autoplay-vel" data-ciclo-vel="' + destino + '">Ritmo: ' + labelVel + "</button>" +
+      '  <button type="button" class="' + (destino === "instrutor" ? "btn-inst-modo" : "btn-secundario") + (state.kataContagemVoz ? " is-active" : "") + '" data-toggle-voz="' + destino + '">🔊 Contagem' + (state.kataContagemVoz ? " ON" : "") + "</button>" +
+      "</div>"
+    );
+  }
+
+  function ligarEventosAutoPlay(container, destino) {
+    if (!container) return;
+    var btnPlay = container.querySelector('[data-autoplay-destino="' + destino + '"]');
+    if (btnPlay) {
+      btnPlay.addEventListener("click", function () {
+        alternarAutoPlayKata(destino);
+      });
+    }
+    var btnVel = container.querySelector('[data-ciclo-vel="' + destino + '"]');
+    if (btnVel) {
+      btnVel.addEventListener("click", function () {
+        state.kataVelocidadeMs = state.kataVelocidadeMs === 2200 ? 1350 : state.kataVelocidadeMs === 1350 ? 3200 : 2200;
+        if (state.kataAutoPlay) {
+          pararAutoPlayKata();
+          alternarAutoPlayKata(destino);
+          return;
+        }
+        if (destino === "instrutor") renderModoInstrutor();
+        else renderDetalheKata();
+      });
+    }
+    var btnVoz = container.querySelector('[data-toggle-voz="' + destino + '"]');
+    if (btnVoz) {
+      btnVoz.addEventListener("click", function () {
+        state.kataContagemVoz = !state.kataContagemVoz;
+        if (destino === "instrutor") renderModoInstrutor();
+        else renderDetalheKata();
+      });
+    }
+  }
+
   function renderDetalheKata() {
     var box = document.getElementById("kata-detalhe");
     if (!box) return;
-    var katasPermitidos = obterKatasPermitidos();
-    var k = katasPermitidos.find(function (item) { return item.id === state.kataAtivoId; }) || katasPermitidos[0] || DATA.KATAS[0];
+    var k = DATA.KATAS.find(function (item) { return item.id === state.kataAtivoId; }) || DATA.KATAS[0];
     var passos = k.passos;
     if (state.kataPassoIdx >= passos.length) state.kataPassoIdx = 0;
     var passoAtual = passos[state.kataPassoIdx];
@@ -1448,6 +1595,7 @@
         "</div>";
     } else if (state.kataSubAba === "passos") {
       corpoSubAba =
+        renderBarraAutoPlayKata("kata") +
         '<div class="passos-controles">' +
         '  <button type="button" class="btn-secundario" id="btn-kata-ant" ' + (state.kataPassoIdx === 0 ? "disabled" : "") + ">← Anterior</button>" +
         '  <strong class="tabular">Passo ' + passoAtual.numero + " (" + (state.kataPassoIdx + 1) + "/" + passos.length + ")</strong>" +
@@ -1457,6 +1605,7 @@
         "  <strong>" + passoAtual.tecnica + "</strong> · " + passoAtual.base +
         (passoAtual.kiai ? ' <span class="tag-kiai">KIAI!</span>' : "") +
         "  <div style='font-size:13px;color:var(--tinta-suave);margin-top:4px;'>Direção: " + passoAtual.direcao + "</div>" +
+        construirChipsTecnicasDoPasso(passoAtual) +
         "</div>" +
         '<div class="passos-lista">' +
         passos.map(function (p, idx) {
@@ -1472,6 +1621,7 @@
     } else {
       // Embusen + passo ativo
       corpoSubAba =
+        renderBarraAutoPlayKata("kata") +
         '<div class="embusen-box">' +
         construirSvgEmbusen(k, passoAtual.numero) +
         "</div>" +
@@ -1484,6 +1634,7 @@
         "  <strong>" + passoAtual.tecnica + "</strong> — " + passoAtual.base +
         (passoAtual.kiai ? ' <span class="tag-kiai">KIAI!</span>' : "") +
         "  <div style='font-size:13px;color:var(--tinta-suave);margin-top:4px;'>" + passoAtual.direcao + "</div>" +
+        construirChipsTecnicasDoPasso(passoAtual) +
         "</div>";
     }
 
@@ -1494,7 +1645,10 @@
       "    <h2>" + k.nome + "</h2>" +
       "    <p style='margin:0;color:var(--tinta-suave);font-size:14px;'>" + k.resumo + "</p>" +
       "  </div>" +
-      '  <span class="detalhe-kanji">' + k.kanji + "</span>" +
+      '  <div class="detalhe-topo-direita">' +
+      '    <span class="detalhe-kanji">' + k.kanji + "</span>" +
+      '    <button type="button" class="btn-partilhar-link" id="btn-partilhar-kata" title="Copiar ou partilhar link direto">🔗 Partilhar</button>' +
+      "  </div>" +
       "</div>" +
       '<div class="segmento-tabs" role="group" aria-label="Visualização do Kata">' +
       '  <button type="button" class="seg-btn ' + (state.kataSubAba === "embusen" ? "is-active" : "") + '" data-kata-sub="embusen">Mapa Embusen</button>' +
@@ -1505,10 +1659,21 @@
 
     box.querySelectorAll("[data-kata-sub]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.kataSubAba = btn.getAttribute("data-kata-sub");
+        var novaSub = btn.getAttribute("data-kata-sub");
+        if (novaSub === "video") pararAutoPlayKata();
+        state.kataSubAba = novaSub;
         renderDetalheKata();
       });
     });
+
+    var btnPartilharKata = document.getElementById("btn-partilhar-kata");
+    if (btnPartilharKata) {
+      btnPartilharKata.addEventListener("click", function () {
+        partilharOuCopiarLink(k.nome, "#katas/" + encodeURIComponent(k.id), btnPartilharKata);
+      });
+    }
+
+    ligarEventosAutoPlay(box, "kata");
 
     var ant = document.getElementById("btn-kata-ant");
     var prox = document.getElementById("btn-kata-prox");
@@ -1804,9 +1969,7 @@
                 '  <div class="teoria-kata-rodape">' +
                 '    <span class="tabular">' + infoMov + "</span>" +
                 (ref
-                  ? (kataPermitido(ref)
-                      ? '<button type="button" class="link-acao" data-abrir-kata-teoria="' + item.id + '">Abrir no Estúdio →</button>'
-                      : '<span class="rotulo-pequeno" style="color:var(--tinta-suave);">🔒 Grau superior</span>')
+                  ? '<button type="button" class="link-acao" data-abrir-kata-teoria="' + item.id + '">Abrir no Estúdio →</button>'
                   : "") +
                 "  </div>" +
                 "</article>"
@@ -1891,10 +2054,7 @@
      7. Modo Instrutor (Dojo) — Alto Contraste em Ecrã Inteiro
      ======================================================================== */
   function abrirModoInstrutor() {
-    if (!obterGraduacaoAtual()) {
-      abrirPortalGraduacao(false);
-      return;
-    }
+    pararAutoPlayKata();
     var modal = document.getElementById("modo-instrutor");
     if (!modal) return;
     modal.hidden = false;
@@ -1903,6 +2063,7 @@
   }
 
   function fecharModoInstrutor() {
+    pararAutoPlayKata();
     var modal = document.getElementById("modo-instrutor");
     if (!modal) return;
     modal.hidden = true;
@@ -1913,10 +2074,8 @@
     var corpo = document.getElementById("instrutor-conteudo");
     if (!corpo) return;
 
-    var katasDisp = obterKatasPermitidos();
-    var tecDisp = obterTecnicasPermitidas();
-    if (!katasDisp.length) katasDisp = DATA.KATAS;
-    if (!tecDisp.length) tecDisp = DATA.TECNICAS;
+    var katasDisp = DATA.KATAS;
+    var tecDisp = DATA.TECNICAS;
 
     if (state.instrutorTipo === "kata" && !katasDisp.some(function (k) { return k.id === state.instrutorId; })) {
       state.instrutorId = katasDisp[0].id;
@@ -1955,6 +2114,7 @@
         '      <strong class="tabular instrutor-contador">Passo #' + p.numero + " (" + (state.instrutorPassoIdx + 1) + "/" + k.passos.length + ")</strong>" +
         '      <button type="button" class="btn-ouro-pequeno" id="inst-prox" ' + (state.instrutorPassoIdx === k.passos.length - 1 ? "disabled" : "") + ">Próximo →</button>" +
         "    </div>" +
+        renderBarraAutoPlayKata("instrutor") +
         '    <div class="instrutor-select-bar instrutor-select-passo">' +
         '      <select id="inst-passo-seletor" aria-label="Ir direto para o passo do Kata">' + opcoesPassos + "</select>" +
         "    </div>" +
@@ -2010,6 +2170,7 @@
     var seletor = document.getElementById("inst-seletor");
     if (seletor) {
       seletor.addEventListener("change", function () {
+        pararAutoPlayKata();
         var partes = seletor.value.split(":");
         state.instrutorTipo = partes[0];
         state.instrutorId = partes[1];
@@ -2018,6 +2179,8 @@
         renderModoInstrutor();
       });
     }
+
+    ligarEventosAutoPlay(corpo, "instrutor");
 
     corpo.querySelectorAll("[data-inst-postura]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -2061,12 +2224,6 @@
      ======================================================================== */
   function iniciarEventos() {
     document.addEventListener("click", function (ev) {
-      var abrirPortalBtn = ev.target.closest("[data-abrir-portal]");
-      if (abrirPortalBtn) {
-        abrirPortalGraduacao(true);
-        return;
-      }
-
       var voltarBtn = ev.target.closest("[data-voltar-aba]");
       if (voltarBtn) {
         voltarAbaAnterior();
@@ -2075,21 +2232,13 @@
 
       var nav = ev.target.closest("[data-nav-aba]");
       if (nav) {
-        if (!obterGraduacaoAtual()) {
-          abrirPortalGraduacao(false);
-          return;
-        }
         irParaAba(nav.getAttribute("data-nav-aba"));
         return;
       }
 
       var abrirTec = ev.target.closest("[data-abrir-tecnica]");
       if (abrirTec) {
-        var tecAlvoId = abrirTec.getAttribute("data-abrir-tecnica");
-        var tecAlvo = DATA.TECNICAS.find(function (item) { return item.id === tecAlvoId; });
-        if (tecAlvo && tecnicaPermitida(tecAlvo)) {
-          state.tecnicaAtivaId = tecAlvo.id;
-        }
+        state.tecnicaAtivaId = abrirTec.getAttribute("data-abrir-tecnica");
         state.grupoFiltro = "todas";
         atualizarFiltrosTecnicasUI();
         renderTecnicas();
@@ -2099,9 +2248,7 @@
 
       var navKataNivel = ev.target.closest("[data-nav-kata-nivel]");
       if (navKataNivel) {
-        var nv = navKataNivel.getAttribute("data-nav-kata-nivel");
-        if (nv === "superiores" && obterNivelAcesso() < 3) return;
-        state.kataNivelFiltro = nv;
+        state.kataNivelFiltro = navKataNivel.getAttribute("data-nav-kata-nivel");
         atualizarFiltrosKatasUI();
         renderKatas();
         irParaAba("katas");
@@ -2136,6 +2283,7 @@
       pill.addEventListener("click", function () {
         state.teoriaSubAba = pill.getAttribute("data-teoria-aba");
         renderTeoria();
+        if (state.abaAtiva === "teoria") sincronizarHashUrl(false);
       });
     });
 
@@ -2164,25 +2312,15 @@
       }
     });
 
-    var btnTrocarGrad = document.getElementById("btn-trocar-graduacao");
-    if (btnTrocarGrad) {
-      btnTrocarGrad.addEventListener("click", function () {
-        abrirPortalGraduacao(true);
-      });
-    }
-
-    var btnPortalConfirmar = document.getElementById("btn-portal-confirmar");
-    if (btnPortalConfirmar) {
-      btnPortalConfirmar.addEventListener("click", function () {
-        var idEscolhido = state.graduacaoRascunhoId || state.graduacaoId;
-        if (idEscolhido) confirmarGraduacao(idEscolhido);
-      });
-    }
-
-    var btnPortalCancelar = document.getElementById("btn-portal-cancelar");
-    if (btnPortalCancelar) {
-      btnPortalCancelar.addEventListener("click", fecharPortalSemAlterar);
-    }
+    window.addEventListener("hashchange", function () {
+      if (!window.location.hash) {
+        navegandoViaHash = true;
+        irParaAba("inicio", { semHistorico: true, semHash: true });
+        navegandoViaHash = false;
+        return;
+      }
+      aplicarHashUrl();
+    });
 
     window.addEventListener("online", atualizarStatusConexao);
     window.addEventListener("offline", atualizarStatusConexao);
@@ -2193,25 +2331,13 @@
     registrarServiceWorker();
     iniciarInstalacaoPWA();
 
-    var salva = carregarGraduacaoSalva();
-    if (salva) {
-      state.graduacaoId = salva;
-      state.graduacaoRascunhoId = salva;
-    }
-
     renderInicio();
     renderTecnicas();
     renderKatas();
     renderTeoria();
     if (window.DOJO_QUIZ) window.DOJO_QUIZ.iniciar();
     iniciarEventos();
+    aplicarHashUrl();
     iniciarMovimentoAssinaturaScroll();
-
-    if (salva) {
-      atualizarBadgeGraduacaoHeader();
-      irParaAba("tecnicas", { semHistorico: true });
-    } else {
-      abrirPortalGraduacao(false);
-    }
   });
 })();

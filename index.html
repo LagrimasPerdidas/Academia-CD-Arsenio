@@ -33,11 +33,6 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn-faixa-header" id="btn-trocar-graduacao" hidden aria-label="Alterar graduação ou faixa">
-          <span class="faixa-dot" id="header-faixa-dot" aria-hidden="true"></span>
-          <span id="header-faixa-nome">Faixa</span>
-          <small class="faixa-trocar-txt">· Trocar</small>
-        </button>
         <span class="status-pill" id="status-conexao" aria-live="polite">
           <span class="status-dot"></span>
           <span class="status-label">Online</span>
@@ -49,40 +44,6 @@
       </div>
     </div>
   </header>
-
-  <!-- =========================================================
-       PÁGINA PRINCIPAL DE IDENTIFICAÇÃO POR GRADUAÇÃO / FAIXA
-       ========================================================= -->
-  <section id="portal-graduacao" class="portal-graduacao" hidden aria-labelledby="portal-titulo">
-    <div class="container portal-container">
-      <div class="portal-cabecalho">
-        <div class="portal-brand-badge">
-          <img src="assets/logo-academia.png" alt="Emblema C.D. Arsénio Shotokan" class="portal-logo" onerror="this.hidden=true;">
-          <div>
-            <span class="eyebrow" style="margin-bottom:4px;">Academia C.D. Arsénio Shotokan</span>
-            <h1 id="portal-titulo">Identificação da Graduação</h1>
-          </div>
-        </div>
-        <p class="portal-sub">
-          Cadastre a sua <strong>faixa / graduação</strong> abaixo. O guia será ajustado automaticamente às técnicas e katas correspondentes ao seu grau.
-        </p>
-      </div>
-
-      <div id="portal-grupos-lista" class="portal-grupos-lista">
-        <!-- Renderizado dinamicamente por app.js -->
-      </div>
-
-      <div class="portal-rodape-acoes" id="portal-rodape-acoes">
-        <div class="portal-selecao-resumo" id="portal-selecao-resumo">
-          Selecione uma graduação acima para continuar.
-        </div>
-        <div class="portal-botoes-row">
-          <button type="button" class="btn-secundario" id="btn-portal-cancelar" hidden>← Voltar ao Guia</button>
-          <button type="button" class="btn-primario" id="btn-portal-confirmar" disabled>Entrar e Ver Técnicas →</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <main id="app-main">
     <!-- =========================================================
@@ -328,7 +289,6 @@
         </header>
 
         <div class="barra-pesquisa-wrap">
-          <div id="tecnicas-faixa-banner" class="faixa-acesso-banner" hidden></div>
           <label for="tecnicas-busca" class="sr-only">Pesquisar técnica por nome, tradução ou execução</label>
           <input type="search" id="tecnicas-busca" class="campo-busca" placeholder="Pesquisar (ex.: Kiba, Oi-zuki, calcanhar, defesa)...">
         </div>
@@ -341,6 +301,11 @@
           <button type="button" class="pill" data-grupo="defesas">Defesas</button>
           <button type="button" class="pill" data-grupo="movimentacoes">Movimentações</button>
           <button type="button" class="pill" data-grupo="zonas-pontos">Zonas &amp; Pontos Vitais</button>
+          <button type="button" class="pill" data-grupo="sem-ilustracao">Por ilustrar (SVG)</button>
+        </div>
+        <div class="tecnicas-resumo-bar">
+          <p class="tecnicas-resumo-linha tabular" id="tecnicas-resumo-contagem"></p>
+          <button type="button" class="btn-pacote-offline" id="btn-pacote-offline">↓ Guardar Offline</button>
         </div>
 
         <div class="tecnicas-layout">
@@ -367,8 +332,6 @@
           </div>
           <p class="view-sub">Da série Taikyoku completa aos Heians e Katas Superiores, com Mapa Embusen interativo, passos e vídeo.</p>
         </header>
-
-        <div id="katas-faixa-banner" class="faixa-acesso-banner" hidden></div>
 
         <div class="filtros-pills" id="katas-niveis" role="tablist" aria-label="Filtrar katas por nível">
           <button type="button" class="pill is-active" data-nivel="todos">Todos (32)</button>
@@ -444,11 +407,18 @@
             <div class="checklist-progresso-box">
               <div class="resumo-topo">
                 <span>Evolução</span>
-                <strong class="tabular" id="checklist-contador">0 / 9</strong>
+                <strong class="tabular" id="checklist-contador">0 / 15</strong>
               </div>
               <div class="barra-trilha">
                 <div class="barra-preenchimento" id="checklist-barra" style="width: 0%"></div>
               </div>
+            </div>
+
+            <div class="filtros-pills checklist-filtros" id="checklist-filtros" role="group" aria-label="Filtrar checklist por etapa">
+              <button type="button" class="pill is-active" data-chk-nivel="todos">Todos</button>
+              <button type="button" class="pill" data-chk-nivel="iniciacao">Iniciação</button>
+              <button type="button" class="pill" data-chk-nivel="formacao">Formação</button>
+              <button type="button" class="pill" data-chk-nivel="superiores">Superiores</button>
             </div>
 
             <ul class="checklist-itens" id="checklist-lista"></ul>
@@ -506,6 +476,14 @@
 
       <div id="instalar-status-box" class="instalar-status-box"></div>
 
+      <div id="offline-pacote-box" class="offline-pacote-box">
+        <div>
+          <strong>Pacote Offline para o Dojo</strong>
+          <small id="offline-pacote-status">A verificar cache de ilustrações...</small>
+        </div>
+        <button type="button" class="btn-secundario" id="btn-pacote-offline-modal">↓ Guardar Tudo Offline</button>
+      </div>
+
       <div class="instalar-link-box">
         <span class="rotulo-pequeno">Link do Aplicativo para Partilhar com Alunos</span>
         <div class="instalar-link-row">
@@ -554,6 +532,8 @@
   </div>
 
   <script src="js/sites-incriveis.js" defer></script>
+  <script src="js/data-katas.js" defer></script>
+  <script src="js/data-teoria.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/quiz.js" defer></script>
   <script src="js/app.js" defer></script>
